@@ -53,6 +53,15 @@ código não passa pelo `_headers` e precisa mandar o cabeçalho ela mesma.
   `development` só deve aceitar PR com os checks verdes
   ([`TESTING.md`](TESTING.md#ci)).
 
+## Buscadores
+
+O build escreve `/sitemap.xml` com as páginas estáticas, menos a 404
+(`site/integrations/sitemap.ts`). O Painel nunca entra. Os endereços dos sitemaps do
+WordPress redirecionam para ele (`site/integrations/edge-rules.ts`).
+
+O `public/robots.txt` não tem regra para robôs de IA: quem as põe é a Cloudflare, na
+zona, na frente do arquivo do site. Não desligue essa opção na virada.
+
 ## Configuração na Cloudflare
 
 Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.

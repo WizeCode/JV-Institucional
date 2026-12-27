@@ -83,10 +83,33 @@ export function checkPage(contract: PageContract) {
             "og:type": path === "/" ? "website" : "article",
             "og:title": title,
             "og:description": description,
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "twitter:card": "summary_large_image",
         }))
             await expect
                 .soft(meta(page, name), name)
                 .toHaveAttribute("content", content)
+    })
+
+    test(`${path} tem imagem de compartilhamento`, async ({ page }) => {
+        await page.goto(path)
+        await expect(meta(page, "og:image:alt")).toHaveAttribute(
+            "content",
+            /\S+ \S+/
+        )
+        const image = meta(page, "og:image")
+        await expect(image).toHaveCount(1)
+        const url = new URL((await image.getAttribute("content")) ?? "")
+        expect(url.origin).toBe(CANONICAL_ORIGIN)
+        // Served by the local site, at the size it declares.
+        expect(
+            await page.evaluate(async (path) => {
+                const file = await (await fetch(path)).blob()
+                const { width, height } = await createImageBitmap(file)
+                return { type: file.type, width, height }
+            }, url.pathname)
+        ).toEqual({ type: "image/jpeg", width: 1200, height: 630 })
     })
 
     if (path === "/") return

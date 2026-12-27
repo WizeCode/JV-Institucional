@@ -3,6 +3,7 @@ import react from "@astrojs/react"
 import { defineConfig, envField, fontProviders } from "astro/config"
 import { edgeRules } from "./site/integrations/edge-rules"
 import { publishCheck } from "./site/integrations/publish-check"
+import { sitemap } from "./site/integrations/sitemap"
 
 // Production takes its key from the environment of the build. Everything else
 // uses the official test key, which goes with the test secret of the Preview.
@@ -25,7 +26,7 @@ export default defineConfig({
     adapter: cloudflare({ imageService: "compile" }),
     // Not used; without this the adapter creates a KV namespace on deploy.
     session: false,
-    integrations: [react(), edgeRules(), publishCheck()],
+    integrations: [react(), sitemap(), edgeRules(), publishCheck()],
     env: {
         schema: {
             TURNSTILE_SITE_KEY: envField.string({
