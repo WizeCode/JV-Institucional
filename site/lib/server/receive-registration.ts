@@ -6,6 +6,7 @@ import { POLICY_VERSION } from "@/site/data/privacy-policy.data"
 import type { FormFailure, FormResult } from "@/site/lib/forms"
 import { isPreview, readFormConfig } from "./config"
 import { errorName, log } from "./log"
+import { sendFailureAlert, sendRegistrationNotice } from "./notices"
 
 const MAX_BYTES = 64 * 1024
 
@@ -94,8 +95,11 @@ async function handle(request: Request) {
         await saved
     } catch (error) {
         log("registration_not_saved", { reason: errorName(error) })
+        // After the answer, which does not wait for any e-mail.
+        waitUntil(sendFailureAlert())
         return refuse("failed")
     }
+    waitUntil(sendRegistrationNotice(data, request.url))
     return answer({ success: true }, 200)
 }
 

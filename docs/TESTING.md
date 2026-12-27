@@ -57,8 +57,9 @@ A suíte sobe, ao lado do site, um D1 local com as migrações do repositório e
 que faz o papel do Turnstile e do emissor do Access (`e2e/site/stub.mjs`). Cada execução
 começa com o banco vazio. O que nenhuma tela mostra (formato gravado, versão da Política,
 origem) é lido direto desse D1, por `e2e/support/database.ts`; o que uma tela mostra é
-conferido na tela. Só os sites que a suíte sobe recebem formulário; o envio para
-qualquer outro endereço é bloqueado.
+conferido na tela. A caixa de e-mail é simulada pelo motor local: nada é enviado, e
+`e2e/support/mailbox.ts` lê o que sairia. Só os sites que a suíte sobe recebem formulário;
+o envio para qualquer outro endereço é bloqueado.
 
 | Endereço | O que é |
 | --- | --- |
@@ -66,6 +67,7 @@ qualquer outro endereço é bloqueado.
 | `STAGING_URL` | homologação, com o emissor de teste |
 | `NO_DATABASE_URL` | homologação com o banco sem tabelas: toda consulta falha |
 | `EMPTY_URL` | homologação com o banco sempre vazio |
+| `NO_MAIL_URL` | homologação em que todo envio de e-mail falha |
 | `INCOMPLETE_URL` | produção sem parte da configuração |
 | `TEST_ISSUER_URL` | produção configurada, por engano, com o emissor de teste |
 
@@ -83,6 +85,7 @@ diferença; se difere sem querer, corrija o site.
 | Referência | De onde veio |
 | --- | --- |
 | `politica-de-privacidade` | WordPress, lido da página pública em dezembro de 2026: o `innerText` do conteúdo principal numa janela de 1440 px |
+| `colecao` | WordPress, dezembro de 2026: o `innerText` de `/colecao` seguido do de seu único catálogo |
 | `formulario` | WordPress, lido do mesmo jeito em dezembro de 2026 |
 | `header`, `footer` | versão A do protótipo aprovado |
 
