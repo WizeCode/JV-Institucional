@@ -202,6 +202,24 @@ test("aceite retirado em outra aba impede o Lead", async ({
     expect(meta.calls).not.toContainEqual(lead)
 })
 
+test("aceite dado em outra aba vale para o Lead desta", async ({
+    page,
+    context,
+    meta,
+}) => {
+    await page.goto(`${PRODUCTION}/formulario`)
+    await fillForm(page)
+    const other = await context.newPage()
+    await other.goto(PRODUCTION + PAGE)
+    await accept(other).click()
+    await other.close()
+
+    meta.calls.length = 0
+    await send(page)
+    await expect(success(page)).toBeVisible()
+    await expect.poll(() => meta.calls).toEqual([...loaded, lead])
+})
+
 test("o Painel não tem aviso nem Pixel, mesmo com aceite", async ({
     page,
     meta,

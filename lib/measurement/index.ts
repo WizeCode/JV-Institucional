@@ -15,5 +15,8 @@ export function startMeasurement() {
 
 /** Only after the server confirms that the Cadastro was saved. */
 export function trackLead() {
-    if (hasMarketingConsent()) window.fbq?.("track", "Lead")
+    if (!hasMarketingConsent()) return
+    // Accepted in another tab: this one has no Pixel yet.
+    startMeasurement()
+    window.fbq?.("track", "Lead")
 }
