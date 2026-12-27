@@ -2,6 +2,10 @@ import type { Locator, Page } from "@playwright/test"
 import { expectContrast } from "../../support/readability"
 import { expect, test } from "../../support/test"
 
+/** The cookie notice lies over the bottom of the screen until answered. */
+const answerNotice = (page: Page) =>
+    page.getByRole("button", { name: "Negar" }).click()
+
 const photo = (page: Page) =>
     page.getByRole("img", { name: "Colar e anel com pedra verde" })
 const opener = (page: Page) =>
@@ -61,6 +65,7 @@ test.describe("no celular", () => {
 
     test("começa fechada e se abre uma vez, ao aparecer", async ({ page }) => {
         await page.goto("/")
+        await answerNotice(page)
         await page.waitForTimeout(3_000)
         await expect(opener(page)).toBeAttached()
 
@@ -85,6 +90,7 @@ for (const width of [320, 360, 430, 768, 821])
     }) => {
         await page.setViewportSize({ width, height: 1400 })
         await page.goto("/")
+        await answerNotice(page)
         const main = page.getByRole("main")
         const links = [
             main.getByRole("link", { name: "Quero revender" }).first(),
