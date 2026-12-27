@@ -1,6 +1,9 @@
 import { isUnder18 } from "@/lib/date"
+import { matcher } from "../search"
 import type {
+    ExportedRegistration,
     NewRegistration,
+    RegistrationFilter,
     RegistrationStatus,
     RegistrationStore,
     Review,
@@ -30,7 +33,6 @@ interface SummaryRow {
 }
 
 interface RecordRow extends SummaryRow {
-    expires_at: string | null
     cpf: string
     email: string
     phone: string
@@ -79,6 +81,57 @@ const isMinor = ({ birth_date, sent_at }: SummaryRow) =>
     /^\d{4}-\d{2}-\d{2}$/.test(birth_date ?? "") &&
     isUnder18(birth_date!, new Date(sent_at))
 
+const toDetails = (row: RecordRow): ExportedRegistration => ({
+    firstName: row.first_name,
+    lastName: row.last_name,
+    cpf: row.cpf,
+    city: row.city,
+    email: row.email,
+    phone: row.phone,
+    birthDate: row.birth_date,
+    address: row.address,
+    zipCode: row.zip_code,
+    instagram: row.instagram,
+    hasCreditRestriction: answer(row.has_credit_restriction),
+    hasDriversLicense: answer(row.has_drivers_license),
+    about: row.about,
+    isMinor: isMinor(row),
+    sentAt: new Date(row.sent_at),
+    status: row.status,
+    note: row.note,
+    sentBefore: row.sent_before === 1,
+})
+
+/**
+ * The rows of a filter, from the newest to the oldest. The search is made here,
+ * and not in SQL: SQLite does not ignore accents, and the Cadastros are few.
+ */
+async function select(
+    database: D1Binding,
+    { status, search }: RegistrationFilter
+) {
+    const { results } = await database
+        .prepare(
+            `SELECT *, ${SENT_BEFORE}
+             FROM registrations AS r
+             WHERE ?1 IS NULL OR status = ?1
+             ORDER BY sent_at DESC, rowid DESC`
+        )
+        .bind(status ?? null)
+        .all<RecordRow>()
+    if (!search) return results
+    const matches = matcher(search)
+    return results.filter((row) =>
+        matches({
+            name: `${row.first_name} ${row.last_name}`,
+            city: row.city,
+            email: row.email,
+            cpf: row.cpf,
+            phone: row.phone,
+        })
+    )
+}
+
 /** The tables are in `migrations/`. */
 export const createD1Store = (database: D1Binding): RegistrationStore => ({
     async add(registration: NewRegistration) {
@@ -110,19 +163,9 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
             .run()
     },
 
-    async list(status) {
-        const { results } = await database
-            .prepare(
-                `SELECT id, sent_at, status, first_name, last_name, city,
-                        birth_date,
-                        ${SENT_BEFORE}
-                 FROM registrations AS r
-                 WHERE ?1 IS NULL OR status = ?1
-                 ORDER BY sent_at DESC, rowid DESC`
-            )
-            .bind(status ?? null)
-            .all<SummaryRow>()
-        return results.map((row) => ({
+    async list(filter = {}) {
+        const rows = await select(database, filter)
+        return rows.map((row) => ({
             id: row.id,
             name: `${row.first_name} ${row.last_name}`,
             city: row.city,
@@ -133,6 +176,18 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
         }))
     },
 
+    async export(filter, email) {
+        const rows = await select(database, filter)
+        await database
+            .prepare(
+                `INSERT INTO audit_log (action, email, done_at, quantity)
+                 VALUES ('export', ?, ?, ?)`
+            )
+            .bind(email, new Date().toISOString(), rows.length)
+            .run()
+        return rows.map(toDetails)
+    },
+
     async find(id) {
         const { results } = await database
             .prepare(
@@ -141,7 +196,7 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
                  WHERE id = ?`
             )
             .bind(id)
-            .all<RecordRow>()
+            .all<RecordRow & { expires_at: string | null }>()
         const row = results[0]
         if (!row) return null
         const others = await database
@@ -153,25 +208,8 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
             .bind(row.cpf, id)
             .all<Pick<SummaryRow, "id" | "sent_at" | "status">>()
         return {
-            firstName: row.first_name,
-            lastName: row.last_name,
-            cpf: row.cpf,
-            city: row.city,
-            email: row.email,
-            phone: row.phone,
-            birthDate: row.birth_date,
-            address: row.address,
-            zipCode: row.zip_code,
-            instagram: row.instagram,
-            hasCreditRestriction: answer(row.has_credit_restriction),
-            hasDriversLicense: answer(row.has_drivers_license),
-            about: row.about,
-            isMinor: isMinor(row),
-            sentAt: new Date(row.sent_at),
-            status: row.status,
-            note: row.note,
+            ...toDetails(row),
             expiresAt: row.expires_at ? new Date(row.expires_at) : null,
-            sentBefore: row.sent_before === 1,
             others: others.results.map((other) => ({
                 id: other.id,
                 sentAt: new Date(other.sent_at),

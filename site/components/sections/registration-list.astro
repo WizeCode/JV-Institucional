@@ -3,19 +3,23 @@ import type {
     RegistrationStatus,
     RegistrationSummary,
 } from "@/lib/registration"
+import { buttonVariants } from "@/lib/button-variants"
 import { cn } from "@/lib/utils"
 import Flag from "@/site/components/ui/flag.astro"
+import { SEARCH_MAX } from "@/site/lib/panel-filter"
 import { formatDay } from "@/site/lib/panel-format"
 
 /**
- * The Cadastros in the order they come, the filter by status, or why there are
- * none.
+ * The Cadastros in the order they come, the search, the filter by status and the
+ * export, or why there are none. What is searched only travels in forms sent by
+ * POST.
  *
  * ```astro
  * <RegistrationList
  *     data={registrationList}
  *     registrations={registrations}
  *     status={status}
+ *     search={search}
  *     isDeleted={isDeleted}
  * />
  * ```
@@ -26,10 +30,13 @@ export interface RegistrationListData {
     statuses: Record<RegistrationStatus, string>
     flags: { sentBefore: string; minor: string }
     filter: { label: string; all: string }
+    search: { label: string; hint: string; submit: string; clear: string }
+    export: string
     /** Shown right after a deletion. */
     deleted: string
     empty: { title: string; description: string }
     emptyFilter: { title: string; description: string }
+    emptySearch: { title: string; description: string }
 }
 
 interface Props {
@@ -37,21 +44,39 @@ interface Props {
     registrations: RegistrationSummary[]
     /** The one being shown; all of them when absent. */
     status?: RegistrationStatus
+    /** What is being searched. */
+    search?: string
     /** A Cadastro has just been deleted. */
     isDeleted?: boolean
 }
 
-const { data, registrations, status: current, isDeleted = false } = Astro.props
+const {
+    data,
+    registrations,
+    status: current,
+    search,
+    isDeleted = false,
+} = Astro.props
 const { title, columns, statuses, flags, filter } = data
-const empty = current ? data.emptyFilter : data.empty
-const filters = [
-    { label: filter.all, href: "/painel", isCurrent: !current },
-    ...Object.entries(statuses).map(([status, label]) => ({
+const empty = search
+    ? data.emptySearch
+    : current
+      ? data.emptyFilter
+      : data.empty
+const hrefOf = (status: string) =>
+    status ? `/painel?status=${status}` : "/painel"
+const filters = [["", filter.all], ...Object.entries(statuses)].map(
+    ([status, label]) => ({
+        status,
         label,
-        href: `/painel?status=${status}`,
-        isCurrent: status === current,
-    })),
-]
+        isCurrent: status === (current ?? ""),
+    })
+)
+const filterClass = (isCurrent: boolean) =>
+    cn(
+        "flex min-h-11 cursor-pointer items-center rounded-xl border-2 border-chrome px-4 font-semibold",
+        isCurrent && "bg-chrome text-chrome-foreground"
+    )
 const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
 ---
 
@@ -63,26 +88,90 @@ const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
         </p>
     )
 }
+<form method="post" action="/painel" role="search" class="mt-6 max-w-xl">
+    {current && <input type="hidden" name="status" value={current} />}
+    <label for="search" class="font-semibold">{data.search.label}</label>
+    <p id="search-hint" class="text-sm text-muted-foreground">
+        {data.search.hint}
+    </p>
+    <div class="mt-2 flex flex-wrap gap-2">
+        <input
+            id="search"
+            type="search"
+            name="q"
+            value={search}
+            maxlength={SEARCH_MAX}
+            autocomplete="off"
+            aria-describedby="search-hint"
+            class="min-h-11 min-w-0 grow basis-48 rounded-xl border border-muted-foreground px-3"
+        />
+        <button type="submit" class={buttonVariants({ size: "compact" })}>
+            {data.search.submit}
+        </button>
+    </div>
+    {
+        search && (
+            <p class="mt-2">
+                <a
+                    href={hrefOf(current ?? "")}
+                    class="underline underline-offset-4"
+                >
+                    {data.search.clear}
+                </a>
+            </p>
+        )
+    }
+</form>
 <nav aria-label={filter.label} class="mt-6">
-    <ul class="flex flex-wrap gap-2">
-        {
-            filters.map(({ label, href, isCurrent }) => (
-                <li>
-                    <a
-                        href={href}
-                        aria-current={isCurrent ? "page" : undefined}
-                        class={cn(
-                            "flex min-h-11 items-center rounded-xl border-2 border-chrome px-4 font-semibold",
-                            isCurrent && "bg-chrome text-chrome-foreground"
-                        )}
-                    >
-                        {label}
-                    </a>
-                </li>
-            ))
-        }
-    </ul>
+    {
+        /* With a search on, the filter is a form too: a link would lose it. */
+        search ? (
+            <form method="post" action="/painel">
+                <input type="hidden" name="q" value={search} />
+                <ul class="flex flex-wrap gap-2">
+                    {filters.map(({ status, label, isCurrent }) => (
+                        <li>
+                            <button
+                                type="submit"
+                                name="status"
+                                value={status}
+                                aria-current={isCurrent ? "page" : undefined}
+                                class={filterClass(isCurrent)}
+                            >
+                                {label}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </form>
+        ) : (
+            <ul class="flex flex-wrap gap-2">
+                {filters.map(({ status, label, isCurrent }) => (
+                    <li>
+                        <a
+                            href={hrefOf(status)}
+                            aria-current={isCurrent ? "page" : undefined}
+                            class={filterClass(isCurrent)}
+                        >
+                            {label}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        )
+    }
 </nav>
+{
+    registrations.length > 0 && (
+        <form method="post" action="/painel/exportar" class="mt-6">
+            <input type="hidden" name="q" value={search} />
+            <input type="hidden" name="status" value={current} />
+            <button type="submit" class={buttonVariants({ size: "compact" })}>
+                {data.export}
+            </button>
+        </form>
+    )
+}
 {
     registrations.length === 0 ? (
         <div class="mt-8 max-w-[48ch] space-y-3">
