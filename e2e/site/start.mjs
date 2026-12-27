@@ -143,7 +143,8 @@ async function serve(url, root) {
         if (await fetch(url).catch(() => null)) return
         await new Promise((done) => setTimeout(done, 250))
     }
-    throw new Error(`${url} não respondeu`)
+    console.error(`${url} não respondeu`)
+    stop(1)
 }
 
 if (skipBuild) {

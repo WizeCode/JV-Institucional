@@ -57,8 +57,8 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
 1. Crie o banco D1 `jadevine-cadastros-staging`.
 2. Crie o Worker `jadevine-institucional`, ligue-o a este repositório, com `main`
    como branch de produção, os builds de prévia **ligados** e os comandos acima. O
-   Node vem do `.nvmrc`. O build da `main` falha enquanto ela não tiver o site, e é o
-   esperado.
+   Node vem do `.nvmrc`. A `main` ainda não publica nada: os dois comandos terminam
+   sem fazer nada fora da `development`.
 3. Desligue o `workers.dev`, de produção e de Preview. Não ligue rota nem domínio de
    produção.
 4. Publique uma versão provisória em produção, que só responde 404 com `noindex` e não

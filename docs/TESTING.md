@@ -32,7 +32,7 @@ mudar o código, reinicie-o.
 | --- | --- |
 | `E2E_BASE_URL` | testa outro endereço |
 | `E2E_WORKERS` | quantos testes rodam ao mesmo tempo |
-| `E2E_SKIP_BUILD=1` | usa o último build |
+| `E2E_SKIP_BUILD=1` | usa os últimos builds feitos pela suíte |
 | `E2E_CHROMIUM_PATH` | usa um Chromium já instalado, onde o Playwright não consegue baixar o dele |
 
 O relatório fica em `playwright-report/`.
