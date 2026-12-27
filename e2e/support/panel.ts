@@ -1,5 +1,6 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 import { STAGING_URL, STUB_URL } from "../site/ports.mjs"
+import { fullName, type Candidate } from "./registration"
 import { expect, test } from "./test"
 import { stagingURL } from "./env"
 
@@ -44,4 +45,29 @@ export async function readPanel(
     })
     expect(response.status()).toBe(200)
     return response.text()
+}
+
+/** From the list to the record, as the client does. */
+export async function openRecord(page: Page, data: Candidate) {
+    await page.goto(PANEL)
+    await page.getByRole("link", { name: fullName(data) }).click()
+}
+
+/**
+ * A made up CPF with valid check digits, so that a test decides which Cadastros
+ * share one.
+ */
+export function randomCpf() {
+    const digits = Array.from({ length: 9 }, () =>
+        Math.floor(Math.random() * 10)
+    )
+    for (let round = 0; round < 2; round++) {
+        const sum = digits.reduce(
+            (total, digit, index) =>
+                total + digit * (digits.length + 1 - index),
+            0
+        )
+        digits.push(((sum * 10) % 11) % 10)
+    }
+    return digits.join("")
 }

@@ -1,5 +1,5 @@
 import { EMPTY_URL, STAGING_URL } from "../../site/ports.mjs"
-import { PANEL, requireLocalSite, signIn } from "../../support/panel"
+import { PANEL, randomCpf, requireLocalSite, signIn } from "../../support/panel"
 import { checkReadability } from "../../support/readability"
 import { body, fullName, post } from "../../support/registration"
 import { expect, test } from "../../support/test"
@@ -11,7 +11,11 @@ test("mostra nome, cidade, data e status, do mais novo para o mais antigo", asyn
     page,
     request,
 }) => {
-    const [older, newer] = [body(), body()]
+    // A CPF of their own: a repeated one is marked beside the name.
+    const [older, newer] = [
+        body({ cpf: randomCpf() }),
+        body({ cpf: randomCpf() }),
+    ]
     for (const data of [older, newer])
         expect((await post(request, data, { site: STAGING_URL })).ok()).toBe(
             true

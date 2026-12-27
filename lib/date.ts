@@ -3,11 +3,18 @@ import { applyPattern } from "./mask"
 /** A year before this one is a typing mistake. */
 const FIRST_BIRTH_YEAR = 1900
 
-/** `2026-12-27`: the day it is now where JadeVine is. */
-const today = () =>
+/** `2026-12-27`: the day of an instant where JadeVine is. */
+const dayOf = (instant: Date) =>
     new Intl.DateTimeFormat("en-CA", {
         timeZone: "America/Sao_Paulo",
-    }).format(new Date())
+    }).format(instant)
+
+/** Born on 29 February, someone turns 18 on 1 March of a common year. */
+export function isUnder18(birthDate: string, at: Date) {
+    const day = dayOf(at)
+    const adultIfBornBy = `${Number(day.slice(0, 4)) - 18}${day.slice(4)}`
+    return birthDate > adultIfBornBy
+}
 
 /** `1990-05-20` → `20/05/1990`. */
 export const formatIsoDate = (value: string) =>
@@ -38,7 +45,9 @@ export function birthDateToIso(value: string) {
     const date = new Date(`${iso}T00:00:00Z`)
     const exists =
         !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso)
-    return exists && Number(year) >= FIRST_BIRTH_YEAR && iso <= today()
+    return exists &&
+        Number(year) >= FIRST_BIRTH_YEAR &&
+        iso <= dayOf(new Date())
         ? iso
         : null
 }

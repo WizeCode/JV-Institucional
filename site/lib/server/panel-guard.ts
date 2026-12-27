@@ -37,6 +37,9 @@ function refuse(reason: keyof typeof refusals, status: number) {
 export const panelGuard: MiddlewareHandler = async (context, next) => {
     if (!/^\/painel(\/|$)/.test(context.routePattern)) return next()
 
+    const { origin } = new URL(context.request.url)
+    const isChange = !["GET", "HEAD"].includes(context.request.method)
+
     async function handle() {
         const config = readPanelConfig()
         if (!config) return refuse("unavailable", 503)
@@ -46,13 +49,17 @@ export const panelGuard: MiddlewareHandler = async (context, next) => {
             log("identity_refused", { reason: check.refusal })
             return refuse("forbidden", 403)
         }
+        // A change must come from the Painel itself: the browser sends the origin
+        // in every one, and another site cannot fake it.
+        if (isChange && context.request.headers.get("origin") !== origin)
+            return refuse("origin", 403)
         context.locals.panel = { ...check, store: config.store }
         return next()
     }
 
     const answer = await handle().catch((error: unknown) => {
         log("unexpected_error", { route: "panel", reason: errorName(error) })
-        return refuse("failed", 500)
+        return refuse(isChange ? "notSaved" : "failed", 500)
     })
     const response = new Response(answer.body, answer)
     for (const [name, value] of Object.entries(HEADERS))
