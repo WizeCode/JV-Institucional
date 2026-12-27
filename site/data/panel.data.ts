@@ -1,4 +1,5 @@
 import logo from "@/site/assets/brand-mark.png"
+import type { RegistrationMissingData } from "@/site/components/sections/registration-missing.astro"
 import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
 import type { RegistrationListData } from "@/site/components/sections/registration-list.astro"
 import type { PanelHeaderData } from "@/site/components/layout/panel-header.astro"
@@ -36,8 +37,10 @@ export const registrationList: RegistrationListData = {
     },
 }
 
+const back = { label: "Voltar aos Cadastros", href: "/painel" }
+
 export const registrationRecord: RegistrationRecordData = {
-    back: { label: "Voltar aos Cadastros", href: "/painel" },
+    back,
     sentAt: "Enviado em",
     whatsapp: "Abrir o WhatsApp",
     fieldsTitle: "Dados da Candidata",
@@ -62,10 +65,10 @@ export const registrationRecord: RegistrationRecordData = {
     flags,
 }
 
-export const notFound = {
+export const registrationMissing: RegistrationMissingData = {
     title: "Cadastro não encontrado",
     description: "Ele pode ter sido excluído, ou o endereço está incompleto.",
-    back: { label: "Voltar aos Cadastros", href: "/painel" },
+    back,
 }
 
 /** Answers without a page. They must not say anything about the Cadastros. */

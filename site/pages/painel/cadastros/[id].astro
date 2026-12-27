@@ -1,10 +1,11 @@
 ---
 import { reviewSchema } from "@/lib/registration/schema"
+import RegistrationMissing from "@/site/components/sections/registration-missing.astro"
 import RegistrationRecord from "@/site/components/sections/registration-record.astro"
 import {
     metadata,
-    notFound,
     refusals,
+    registrationMissing,
     registrationRecord,
 } from "@/site/data/panel.data"
 import PanelLayout from "@/site/layouts/panel-layout.astro"
@@ -36,18 +37,7 @@ if (!record) Astro.response.status = 404
                 isSaved={Astro.url.searchParams.has("salvo")}
             />
         ) : (
-            <div class="max-w-[48ch] space-y-3">
-                <h1 class="text-3xl">{notFound.title}</h1>
-                <p>{notFound.description}</p>
-                <p>
-                    <a
-                        href={notFound.back.href}
-                        class="underline underline-offset-4"
-                    >
-                        {notFound.back.label}
-                    </a>
-                </p>
-            </div>
+            <RegistrationMissing data={registrationMissing} />
         )
     }
 </PanelLayout>
