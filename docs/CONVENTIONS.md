@@ -110,8 +110,8 @@ barra é redirecionado de forma permanente (308). A Cloudflare responderia 307, 
 é temporário, então `site/integrations/edge-rules.ts` gera no build uma regra para
 cada página. Página nova não precisa de nada: a regra dela sai sozinha.
 
-As seções `#faq` e `#contato` da home mantêm o nome que tinham no WordPress, porque
-há links para elas.
+As seções `#faq` e `#contato` da home (#5) precisam ter o nome que tinham no
+WordPress, porque há links para elas.
 
 ## 8. Idioma e comentários
 

@@ -1,15 +1,9 @@
 ---
-import PageTop from "@/site/components/sections/page-top.astro"
-import ButtonLink from "@/site/components/ui/button-link.astro"
+import MessageTop from "@/site/components/sections/message-top.astro"
 import { hero, metadata } from "@/site/data/home.data"
 import BaseLayout from "@/site/layouts/base-layout.astro"
 ---
 
 <BaseLayout {...metadata} canonical="/">
-    <PageTop title={hero.title}>
-        <p class="mt-6 mb-8 max-w-[40ch] text-xl text-chrome-muted">
-            {hero.description}
-        </p>
-        <ButtonLink href={hero.link.href}>{hero.link.label}</ButtonLink>
-    </PageTop>
+    <MessageTop data={hero} />
 </BaseLayout>

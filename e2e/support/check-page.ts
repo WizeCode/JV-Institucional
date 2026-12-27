@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 import { expected, type Difference } from "../contract/differences"
 import { baseURL } from "./env"
-import { expectContrast, expectNoSideScroll, SCREENS } from "./readability"
+import { checkReadability } from "./readability"
 import { expect, test } from "./test"
 import { expectReferenceText } from "./text"
 
@@ -63,18 +63,7 @@ export function checkPage(contract: PageContract) {
         )
     })
 
-    for (const { screen, viewport } of SCREENS)
-        test.describe(`no ${screen}`, () => {
-            test.use({ viewport })
-
-            test(`${path} tem contraste e não rola para o lado`, async ({
-                page,
-            }) => {
-                await page.goto(path)
-                await expectContrast(page)
-                await expectNoSideScroll(page)
-            })
-        })
+    checkReadability(path)
 
     test(`${path} tem título, descrição e dados de compartilhamento`, async ({
         page,

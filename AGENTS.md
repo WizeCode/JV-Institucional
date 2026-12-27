@@ -71,7 +71,7 @@ Use `cva()` + `VariantProps` e componha com `cn()`. **Nunca use `!important`.**
 | `site/lib/` | o que liga as páginas às rotas; em `server/`, só o que roda no Worker |
 | `site/integrations/` | o que roda no build |
 | `site/assets/` | imagens e fontes processadas no build |
-| `lib/` | fontes de verdade compartilhadas, validação e adaptadores |
+| `lib/` | fontes de verdade compartilhadas (inclusive a aparência dos botões), validação e adaptadores |
 | `public/` | arquivos servidos como estão |
 | `e2e/` | suíte e textos de referência |
 

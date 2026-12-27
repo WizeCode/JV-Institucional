@@ -41,7 +41,7 @@ const iconButton = "grid size-11 place-items-center rounded-xl"
         popover
         role="dialog"
         aria-label={title}
-        class="inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(20rem,85%)] flex-col overflow-y-auto bg-chrome px-6 py-3.5 text-chrome-foreground backdrop:bg-black/60 open:flex lg:open:hidden"
+        class="inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(20rem,85%)] flex-col overflow-y-auto bg-chrome px-6 py-3.5 text-chrome-foreground backdrop:bg-foreground/70 open:flex lg:open:hidden"
     >
         <button
             type="button"
@@ -81,5 +81,10 @@ const iconButton = "grid size-11 place-items-center rounded-xl"
     const panel = document.getElementById("mobile-menu")
     panel?.addEventListener("click", ({ target }) => {
         if ((target as Element).closest("a")) panel.hidePopover()
+    })
+    // The keyboard must not walk through the page hidden behind it.
+    panel?.addEventListener("focusout", ({ relatedTarget }) => {
+        if (relatedTarget && !panel.contains(relatedTarget as Node))
+            panel.hidePopover()
     })
 </script>

@@ -58,7 +58,9 @@ for (const path of ["/", PAGE, "/endereco-que-nao-existe"])
             expect(link).toMatch(/^(https:\/\/wa\.me\/|tel:\+)5534984345298\b/)
 
         const text = await page.locator("body").innerText()
-        const phones = text.match(/\(?\b34\)?\s*9[\d.\s-]{7,}\d/g)
+        const phones = text.match(
+            /(\+?55\s*)?(\(?\d{2}\)?\s*)?\b9?\s?\d{4}[\s.-]?\d{4}\b/g
+        )
         expect(new Set(phones)).toEqual(new Set(["34 98434-5298"]))
     })
 
@@ -84,9 +86,9 @@ test.describe("cabeçalho no computador", () => {
             .focus()
         for (const { name } of [...menuLinks, formLink]) {
             await page.keyboard.press("Tab")
-            await expect(
-                header(page).getByRole("link", { name, exact: true })
-            ).toBeFocused()
+            const link = header(page).getByRole("link", { name, exact: true })
+            await expect(link).toBeFocused()
+            await expect(link).toHaveCSS("outline-style", "solid")
         }
     })
 })
@@ -158,6 +160,13 @@ test.describe("menu no celular", () => {
             await expect(link(page, name)).toBeFocused()
         }
 
+        // Past the last link, the menu does not stay over the page.
+        await page.keyboard.press("Tab")
+        await expect(menu(page)).toBeHidden()
+
+        await opener(page).focus()
+        await page.keyboard.press("Enter")
+        await page.keyboard.press("Tab")
         await page.keyboard.press("Escape")
         await expect(menu(page)).toBeHidden()
         await expect(opener(page)).toBeFocused()

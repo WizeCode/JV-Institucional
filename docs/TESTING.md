@@ -75,8 +75,8 @@ checkPage({
 ```
 
 `checkPage()` cobre a resposta 200, o conteúdo sem JavaScript, o texto palavra por
-palavra, o contraste e a ausência de rolagem lateral no computador e no celular, o
-título, a descrição, o endereço canônico, os dados de compartilhamento e o
+palavra, o contraste e a ausência de rolagem lateral em três larguras (1440, 821 e
+360 px), o título, a descrição, o endereço canônico, os dados de compartilhamento e o
 redirecionamento da barra final.
 
 O contraste é medido pelo axe: 4,5:1 no texto comum e 3:1 no grande. Texto que ele
