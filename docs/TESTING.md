@@ -18,7 +18,7 @@ npm run test:e2e
 | Comando | O que faz |
 | --- | --- |
 | `npm run test:e2e` | build e suíte inteira |
-| `npm run test:e2e:pages` | rotas, textos, metadados, contraste, redirecionamento e 404 |
+| `npm run test:e2e:pages` | rotas, textos, metadados, sitemap, contraste, redirecionamento e 404 |
 | `npm run test:e2e:interaction` | menus, rodapé, Maleta, perguntas e teclado |
 | `npm run test:e2e:forms` | formulário, rota que o recebe e logs |
 | `npm run test:e2e:panel` | acesso ao Painel, lista, busca, exportação, ficha, Análise, exclusão e prazo |
