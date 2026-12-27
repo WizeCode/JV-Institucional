@@ -1,0 +1,45 @@
+---
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+
+/**
+ * Questions that open to show the answer. The browser does it (`<details>`),
+ * without JavaScript.
+ *
+ * ```astro
+ * <Faq data={content} />
+ * ```
+ */
+export interface FaqData {
+    /** Name of the section in the address. */
+    id: string
+    title: string
+    questions: { question: string; answer: string }[]
+}
+
+interface Props {
+    data: FaqData
+}
+
+const { id, title, questions } = Astro.props.data
+---
+
+<section
+    id={id}
+    class="content-width grid gap-x-[clamp(1.75rem,6vw,5.625rem)] gap-y-8 py-[clamp(3.75rem,8vw,6.875rem)] lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)]"
+>
+    <SectionHeading>{title}</SectionHeading>
+    <ul class="border-b border-foreground/25">
+        {
+            questions.map(({ question, answer }) => (
+                <li class="border-t border-foreground/25">
+                    <details class="group">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-xl leading-tight font-semibold after:mr-1 after:size-2.75 after:shrink-0 after:-translate-y-0.5 after:rotate-45 after:border-r-2 after:border-b-2 after:transition-transform group-open:after:translate-y-1 group-open:after:rotate-225 motion-reduce:after:transition-none [&::-webkit-details-marker]:hidden">
+                            {question}
+                        </summary>
+                        <p class="max-w-[62ch] pr-10 pb-6">{answer}</p>
+                    </details>
+                </li>
+            ))
+        }
+    </ul>
+</section>

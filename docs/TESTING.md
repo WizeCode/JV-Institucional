@@ -19,7 +19,7 @@ npm run test:e2e
 | --- | --- |
 | `npm run test:e2e` | build e suíte inteira |
 | `npm run test:e2e:pages` | rotas, textos, metadados, contraste, redirecionamento e 404 |
-| `npm run test:e2e:interaction` | menus, rodapé e teclado |
+| `npm run test:e2e:interaction` | menus, rodapé, Maleta, perguntas e teclado |
 | `npm run test:e2e:forms` | formulário, rota que o recebe e logs |
 | `npm run test:e2e:panel` | acesso ao Painel e lista de Cadastros |
 | `npm run test:e2e -- -- --headed` | o que vem depois do segundo `--` vai para o Playwright |
@@ -87,7 +87,8 @@ diferença; se difere sem querer, corrija o site.
 | `politica-de-privacidade` | WordPress, lido da página pública em dezembro de 2026: o `innerText` do conteúdo principal numa janela de 1440 px |
 | `colecao` | WordPress, dezembro de 2026: o `innerText` de `/colecao` seguido do de seu único catálogo |
 | `formulario` | WordPress, lido do mesmo jeito em dezembro de 2026 |
-| `header`, `footer` | versão A do protótipo aprovado |
+| `home`, `header`, `footer` | versão A do protótipo aprovado |
+| `home-faq` | versão A do protótipo aprovado: as perguntas e respostas, todas abertas |
 
 ### Como ligar a comparação de uma página
 
@@ -136,6 +137,9 @@ As que não são texto, e por isso não aparecem nessa lista:
 | --- | --- |
 | Na Política de Privacidade, o título é `h1` | a página não tinha `h1` |
 | O protótipo não tinha menu no celular; o site tem | a spec pede navegação no celular (#2) |
+| As perguntas da home usam o texto do protótipo, e não o do WordPress, como pedia a #5 | o texto antigo destoava da home nova e tinha erros de português |
+| Na home, a faixa de 30% usa um tom mais escuro que o do protótipo | texto branco sobre o tom original não chegava a 4,5:1 |
+| Na home, o botão da Maleta fica abaixo do desenho, e não sobre a sombra | ele encostava na alça em telas pequenas |
 | No formulário, o exemplo de e-mail é fictício | o do WordPress era um endereço real |
 | O telefone da Política não é diferença | o texto do WordPress não cita telefone |
 

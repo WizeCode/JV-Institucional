@@ -12,9 +12,9 @@ const normalize = (text: string) =>
         .join("\n")
 
 /**
- * Compares what the visitor reads, word for word, with the text taken from the
- * WordPress site. Only the declared differences are accepted, and one that no
- * longer matches the reference fails.
+ * Compares what the visitor reads, word for word, with the reference text. Only
+ * the declared differences are accepted, and one that no longer matches the
+ * reference fails. It waits for the text a script changes as the page opens.
  */
 export async function expectReferenceText(
     element: Locator,
@@ -29,5 +29,7 @@ export async function expectReferenceText(
         )
         text = text.replace(difference.before, () => expected(difference))
     }
-    expect(normalize(await element.innerText())).toBe(normalize(text))
+    await expect
+        .poll(async () => normalize(await element.innerText()))
+        .toBe(normalize(text))
 }

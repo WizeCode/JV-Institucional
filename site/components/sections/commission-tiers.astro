@@ -1,0 +1,63 @@
+---
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+
+/**
+ * The three commission tiers, as bars that grow.
+ *
+ * ```astro
+ * <CommissionTiers data={content} />
+ * ```
+ */
+interface Tier {
+    rate: string
+    range: string
+}
+
+export interface CommissionTiersData {
+    title: string
+    description: string
+    /** From the lowest to the highest. */
+    tiers: [Tier, Tier, Tier]
+}
+
+interface Props {
+    data: CommissionTiersData
+}
+
+const { title, description, tiers } = Astro.props.data
+const BARS = [
+    "h-[52%] bg-primary text-primary-foreground",
+    "h-[76%] bg-accent text-chrome-foreground",
+    "h-full bg-chrome text-chrome-foreground",
+]
+---
+
+<section class="bg-muted py-[clamp(3.75rem,8vw,6.875rem)]">
+    <div
+        class="content-width grid items-end gap-[clamp(1.75rem,6vw,5.625rem)] lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)]"
+    >
+        <div>
+            <SectionHeading>{title}</SectionHeading>
+            <p class="mt-4.5">{description}</p>
+        </div>
+        <ul
+            class="grid h-[clamp(18.75rem,32vw,25.625rem)] grid-cols-3 items-end gap-2.5"
+        >
+            {
+                tiers.map(({ rate, range }, index) => (
+                    <li
+                        class:list={[
+                            "flex flex-col justify-between rounded-t-2xl px-[clamp(0.625rem,1.6vw,1.375rem)] py-4.5 leading-tight",
+                            BARS[index],
+                        ]}
+                    >
+                        <strong class="block text-[clamp(2.125rem,5vw,4.25rem)] leading-none font-bold tracking-[-0.03em]">
+                            {rate}
+                        </strong>
+                        <span class="block">{range}</span>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>
