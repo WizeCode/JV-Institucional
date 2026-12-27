@@ -156,6 +156,28 @@ test("a ficha mostra quando o Cadastro será apagado, ou que não será", async 
     await expect(deadline).toBeVisible()
 })
 
+test("a ficha avisa quando a exclusão já é na próxima madrugada", async ({
+    page,
+    request,
+}) => {
+    const data = await sentAt(request, twoYearsAgo() - DAY)
+    await setStatus(page, data, "Aprovada")
+    await expect(page.getByText("na próxima madrugada")).toHaveCount(0)
+    await setStatus(page, data, "Recusada")
+    await expect(page.getByText("na próxima madrugada")).toBeVisible()
+    await expect(page.getByText("a partir de")).toHaveCount(0)
+})
+
+test("o banco recusa um importado sem data de importação legível", async ({
+    request,
+}) => {
+    const data = await sentAt(request, twoYearsAgo())
+    for (const date of ["", "27/12/2026", "2026-12-27"])
+        await expect(markImported(data.lastName, date)).rejects.toThrow(
+            /CHECK constraint/
+        )
+})
+
 test("quem enviou em 29 de fevereiro tem o prazo até 1º de março", async ({
     page,
     request,

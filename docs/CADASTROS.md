@@ -78,11 +78,11 @@ recusada que passaram do prazo:
   ficha usam a mesma, então a data mostrada é a que vale. Se uma data não puder ser lida, o
   Cadastro fica.
 - Mudar o status muda o prazo na hora: um Cadastro antigo que deixa de ser aprovado é
-  apagado na próxima rotina.
+  apagado na próxima rotina, e a ficha avisa.
 - A rotina começa em `site/worker.ts`, e o horário está no `cloudflare.config.ts`. **A
   Cloudflare não a executa em Preview**: na homologação nada é apagado sozinho.
 
-**Registro:** a tabela `audit_log` guarda a ação (`delete`, `expire` ou `export`), o e-mail
+**Registro:** a tabela `audit_log` guarda a ação (`delete` ou `expire`; `export` está reservado à exportação), o e-mail
 de quem fez, a data e a quantidade, sem nada da Candidata, nem o identificador do Cadastro.
 A rotina entra como `expire`, sem e-mail, e só quando apaga algo. A exclusão e o registro
 são gravados juntos: ou os dois, ou nenhum. Nenhuma tela mostra o registro.

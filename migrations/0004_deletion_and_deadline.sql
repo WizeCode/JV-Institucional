@@ -11,6 +11,9 @@ CREATE TABLE audit_log (
 ) STRICT;
 
 -- When a Cadastro was brought from the old site: ISO 8601, in UTC. The deadline
--- of an imported one counts from it too.
+-- of an imported one counts from it too, so a date in any other format is refused.
 ALTER TABLE registrations ADD COLUMN imported_at TEXT
-    CHECK ((imported_at IS NOT NULL) = (source = 'import'));
+    CHECK (
+        (imported_at IS NOT NULL) = (source = 'import')
+        AND imported_at IS strftime('%Y-%m-%dT%H:%M:%fZ', imported_at)
+    );
