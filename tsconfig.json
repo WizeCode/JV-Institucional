@@ -12,11 +12,12 @@
         "resolveJsonModule": true,
         "isolatedModules": true,
         "incremental": true,
+        "jsx": "react-jsx",
         "paths": {
             "@/*": ["./*"]
         }
     },
-    "include": ["**/*.ts"],
+    "include": ["**/*.ts", "**/*.tsx"],
     "exclude": [
         "node_modules",
         "site",

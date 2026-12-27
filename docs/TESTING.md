@@ -1,8 +1,9 @@
 # Testes e CI
 
-Há **um só ponto de teste**: o site construído, em produção e em homologação, rodando no motor da Cloudflare
-(`workerd`) e visto por HTTP e pelo navegador. Não há teste unitário. Nenhum teste
-chama terceiros nem usa dado real: o navegador só alcança o próprio site.
+Há **um só ponto de teste**: o site construído, em produção e em homologação, rodando
+no motor da Cloudflare (`workerd`) e visto por HTTP e pelo navegador. Não há teste
+unitário. Nenhum teste chama terceiros nem usa dado real: o navegador só alcança o
+próprio site.
 
 ## Como rodar
 
@@ -19,6 +20,8 @@ npm run test:e2e
 | `npm run test:e2e` | build e suíte inteira |
 | `npm run test:e2e:pages` | rotas, textos, metadados, contraste, redirecionamento e 404 |
 | `npm run test:e2e:interaction` | menus, rodapé e teclado |
+| `npm run test:e2e:forms` | formulário, rota que o recebe e logs |
+| `npm run test:e2e:panel` | acesso ao Painel e lista de Cadastros |
 | `npm run test:e2e -- -- --headed` | o que vem depois do segundo `--` vai para o Playwright |
 | `npm run e2e:site` | só o site, para repetir testes sem novo build |
 
@@ -40,11 +43,34 @@ O relatório fica em `playwright-report/`.
 e2e/
   tests/pages/         um arquivo por página
   tests/interaction/   um arquivo por parte interativa
+  tests/forms/         formulário, rota e logs
+  tests/panel/         acesso e telas do Painel
   support/             checkPage(), comparação de texto, contraste e rolagem
   contract/            o tipo das diferenças declaradas
   snapshots/text/      textos de referência
   site/, scripts/      sobem o site e chamam o Playwright
 ```
+
+## Formulário e Painel
+
+A suíte sobe, ao lado do site, um D1 local com as migrações do repositório e um serviço
+que faz o papel do Turnstile e do emissor do Access (`e2e/site/stub.mjs`). Cada execução
+começa com o banco vazio. Só os sites que a suíte sobe recebem formulário; o envio para
+qualquer outro endereço é bloqueado.
+
+| Endereço | O que é |
+| --- | --- |
+| `SITE_URL` | produção, configurada para o emissor da Cloudflare |
+| `STAGING_URL` | homologação, com o emissor de teste |
+| `NO_DATABASE_URL` | homologação com o banco sem tabelas: toda consulta falha |
+| `EMPTY_URL` | homologação com o banco sempre vazio |
+| `INCOMPLETE_URL` | produção sem parte da configuração |
+| `TEST_ISSUER_URL` | produção configurada, por engano, com o emissor de teste |
+
+**O Painel é testado na homologação**, porque a produção não aceita o emissor de teste.
+Use `signIn(page)`, de `e2e/support/panel.ts`, para entrar, e `body()`, de
+`e2e/support/registration.ts`, para um Cadastro fictício. O sobrenome é único: é por ele
+que um teste acha o próprio Cadastro.
 
 ## Textos de referência
 
@@ -55,6 +81,7 @@ diferença; se difere sem querer, corrija o site.
 | Referência | De onde veio |
 | --- | --- |
 | `politica-de-privacidade` | WordPress, lido da página pública em dezembro de 2026: o `innerText` do conteúdo principal numa janela de 1440 px |
+| `formulario` | WordPress, lido do mesmo jeito em dezembro de 2026 |
 | `header`, `footer` | versão A do protótipo aprovado |
 
 ### Como ligar a comparação de uma página
@@ -104,6 +131,7 @@ As que não são texto, e por isso não aparecem nessa lista:
 | --- | --- |
 | Na Política de Privacidade, o título é `h1` | a página não tinha `h1` |
 | O protótipo não tinha menu no celular; o site tem | a spec pede navegação no celular (#2) |
+| No formulário, o exemplo de e-mail é fictício | o do WordPress era um endereço real |
 | O telefone da Política não é diferença | o texto do WordPress não cita telefone |
 
 ## CI

@@ -1,0 +1,61 @@
+import type { MiddlewareHandler } from "astro"
+import { refusals } from "@/site/data/panel.data"
+import { readPanelConfig } from "./config"
+import { errorName, log } from "./log"
+
+const HEADERS = {
+    // Personal data: no copy may stay in the browser or on the way.
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+    // Only what the site itself serves, and no script at all. The styles inline
+    // are the ones Astro writes in the page.
+    "Content-Security-Policy": [
+        "default-src 'none'",
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self'",
+        "img-src 'self'",
+        "form-action 'self'",
+        "base-uri 'none'",
+        "frame-ancestors 'none'",
+    ].join("; "),
+    "Referrer-Policy": "same-origin",
+    "X-Content-Type-Options": "nosniff",
+}
+
+function refuse(reason: keyof typeof refusals, status: number) {
+    return new Response(refusals[reason], {
+        status,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+    })
+}
+
+/**
+ * Guards every route under `/painel`, including the ones still to be written: it
+ * looks at the route that will answer, not at how the address was typed. The
+ * store of the Cadastros only reaches a page through here.
+ */
+export const panelGuard: MiddlewareHandler = async (context, next) => {
+    if (!/^\/painel(\/|$)/.test(context.routePattern)) return next()
+
+    async function handle() {
+        const config = readPanelConfig()
+        if (!config) return refuse("unavailable", 503)
+
+        const check = await config.readIdentity(context.request)
+        if ("refusal" in check) {
+            log("identity_refused", { reason: check.refusal })
+            return refuse("forbidden", 403)
+        }
+        context.locals.panel = { ...check, store: config.store }
+        return next()
+    }
+
+    const answer = await handle().catch((error: unknown) => {
+        log("unexpected_error", { route: "panel", reason: errorName(error) })
+        return refuse("failed", 500)
+    })
+    const response = new Response(answer.body, answer)
+    for (const [name, value] of Object.entries(HEADERS))
+        response.headers.set(name, value)
+    return response
+}
