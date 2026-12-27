@@ -8,11 +8,11 @@ export const prerender = false
 
 // A search comes in the body: a CPF, a phone or an e-mail must not go to the
 // address, which stays in the history and in logs.
-const filter = readFilter(
+const filter =
     Astro.request.method === "POST"
-        ? await Astro.request.formData()
-        : Astro.url.searchParams
-)
+        ? readFilter(await Astro.request.formData())
+        : // The address gives only the status: a search written in it is ignored.
+          { status: readFilter(Astro.url.searchParams).status }
 const registrations = await Astro.locals.panel.store.list(filter)
 ---
 

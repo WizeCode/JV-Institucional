@@ -9,25 +9,7 @@ import type {
 } from "@/lib/registration"
 import { formatDay, formatFullMoment } from "@/site/lib/panel-format"
 
-type Column =
-    | "sentAt"
-    | "status"
-    | "firstName"
-    | "lastName"
-    | "birthDate"
-    | "cpf"
-    | "address"
-    | "zipCode"
-    | "city"
-    | "email"
-    | "phone"
-    | "instagram"
-    | "hasCreditRestriction"
-    | "hasDriversLicense"
-    | "about"
-    | "note"
-    | "isMinor"
-    | "sentBefore"
+type Column = keyof ExportedRegistration
 
 export interface RegistrationExportData {
     /** Without the day nor `.csv`. */

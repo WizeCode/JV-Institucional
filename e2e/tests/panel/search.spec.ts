@@ -134,3 +134,24 @@ test("com o banco fora do ar, a busca não fala em salvar", async ({
     expect(answer.status()).toBe(500)
     expect(await answer.text()).toContain("Não foi possível abrir o Painel")
 })
+
+test("só o código do país não casa com todos os telefones", async ({
+    page,
+    request,
+}) => {
+    const { data } = unique()
+    await post(request, data, { site: STAGING_URL })
+    await page.goto(PANEL)
+    await search(page, "+55")
+    await expect(row(page, data)).toHaveCount(0)
+})
+
+test("uma busca escrita no endereço não vale", async ({ page, request }) => {
+    const { data, id } = unique()
+    const other = body({ cpf: randomCpf() })
+    for (const sent of [data, other])
+        await post(request, sent, { site: STAGING_URL })
+    await page.goto(`${PANEL}?q=${id}`)
+    await expect(page.getByRole("searchbox")).toHaveValue("")
+    await expect(row(page, other)).toHaveCount(1)
+})

@@ -30,9 +30,9 @@ export function matcher(search: string) {
     const phone = digits ? phoneDigits(search).replace(/\D/g, "") : ""
     return (registration: Searchable) =>
         words.length > 0 &&
-        ((!!digits &&
-            (registration.cpf.includes(digits) ||
-                registration.phone.includes(phone))) ||
+        ((!!digits && registration.cpf.includes(digits)) ||
+            // Empty when only the country code was typed, which is in every one.
+            (!!phone && registration.phone.includes(phone)) ||
             [registration.name, registration.city, registration.email]
                 .map(squash)
                 .some((field) => words.every((word) => field.includes(word))))
