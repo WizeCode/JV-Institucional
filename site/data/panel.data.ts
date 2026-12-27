@@ -89,6 +89,11 @@ export const registrationRecord: RegistrationRecordData = {
         noteHint: "Só quem usa o Painel vê.",
         submit: "Salvar",
         saved: "Análise salva.",
+        auto: "O que você muda aqui é salvo sozinho.",
+        saving: "Salvando…",
+        failed: "Não salvou. O que você escreveu continua aqui: confira a internet e tente de novo. Se continuar, abra o Painel em outra aba para entrar outra vez, sem fechar esta.",
+        retry: "Tentar de novo",
+        undo: "Voltar para",
     },
     deletion: {
         title: "Exclusão",
@@ -97,6 +102,13 @@ export const registrationRecord: RegistrationRecordData = {
             "O prazo deste Cadastro já passou. Se não for aprovado, será apagado sozinho na próxima madrugada.",
         never: "Aprovado: não será apagado sozinho, só se alguém excluir.",
         link: "Excluir Cadastro",
+    },
+    unapproval: {
+        title: "Tirar a aprovação?",
+        warning:
+            "Este Cadastro chegou ao fim do prazo. Sem o status Aprovada, ele será apagado sozinho na próxima madrugada.",
+        confirm: "Tirar a aprovação",
+        cancel: "Manter aprovada",
     },
     others: "Outros Cadastros deste CPF",
     statuses,

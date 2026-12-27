@@ -59,8 +59,11 @@ export type RegistrationRecord = Omit<
     LaterFields | "policyVersion"
 > & { [Field in LaterFields]: NewRegistration[Field] | null } & Review &
     Pick<RegistrationSummary, "sentAt" | "sentBefore" | "isMinor"> & {
-        /** From when the daily routine deletes it. `null` when approved: never. */
-        expiresAt: Date | null
+        /**
+         * From when the daily routine deletes it, unless it is approved. `null`
+         * when the date cannot be read: never.
+         */
+        deadline: Date | null
         /** The other Cadastros of the same CPF, from the newest to the oldest. */
         others: Pick<RegistrationSummary, "id" | "sentAt" | "status">[]
     }
@@ -77,7 +80,7 @@ export interface RegistrationFilter {
 /** A whole Cadastro, as it goes to the file that the client takes away. */
 export type ExportedRegistration = Omit<
     RegistrationRecord,
-    "expiresAt" | "others"
+    "deadline" | "others"
 >
 
 /** Where the Cadastros are kept. Every method rejects when the database fails. */
@@ -96,8 +99,8 @@ export interface RegistrationStore {
     ): Promise<ExportedRegistration[]>
     /** `null` when there is no such Cadastro. */
     find(id: string): Promise<RegistrationRecord | null>
-    /** `false` when there is no such Cadastro. */
-    review(id: string, review: Review): Promise<boolean>
+    /** Changes only what comes. `false` when there is no such Cadastro. */
+    review(id: string, review: Partial<Review>): Promise<boolean>
     /**
      * Deletes the Cadastro and registers who did it, both or neither. `false`
      * when there is no such Cadastro, and then nothing is registered.

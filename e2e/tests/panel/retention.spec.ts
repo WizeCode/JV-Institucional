@@ -13,11 +13,13 @@ import {
     savedRegistrations,
 } from "../../support/database"
 import {
+    expectSaved,
     openRecord,
     randomCpf,
     requireLocalSite,
     signIn,
 } from "../../support/panel"
+import { expectContrast } from "../../support/readability"
 import { body, post, type Candidate } from "../../support/registration"
 import { expect, test } from "../../support/test"
 
@@ -45,8 +47,7 @@ async function sentAt(request: APIRequestContext, moment: number | string) {
 async function setStatus(page: Page, data: Candidate, status: string) {
     await openRecord(page, data)
     await page.getByRole("radio", { name: status }).check()
-    await page.getByRole("button", { name: "Salvar" }).click()
-    await expect(page.getByRole("status")).toBeVisible()
+    await expectSaved(page)
 }
 
 /** What Cloudflare does once a day, through the local runtime. */
@@ -161,11 +162,48 @@ test("a ficha avisa quando a exclusão já é na próxima madrugada", async ({
     request,
 }) => {
     const data = await sentAt(request, twoYearsAgo() - DAY)
+    const nextNight = page
+        .getByText("na próxima madrugada")
+        .filter({ visible: true })
     await setStatus(page, data, "Aprovada")
-    await expect(page.getByText("na próxima madrugada")).toHaveCount(0)
-    await setStatus(page, data, "Recusada")
-    await expect(page.getByText("na próxima madrugada")).toBeVisible()
+    await expect(nextNight).toHaveCount(0)
+    await page.getByRole("radio", { name: "Recusada" }).check()
+    await page.getByRole("button", { name: "Tirar a aprovação" }).click()
+    await expectSaved(page)
+    await expect(nextNight).toHaveCount(1)
     await expect(page.getByText("a partir de")).toHaveCount(0)
+})
+
+test("tirar a aprovação de um Cadastro vencido pede confirmação", async ({
+    page,
+    request,
+}) => {
+    const data = await sentAt(request, twoYearsAgo() - DAY)
+    await setStatus(page, data, "Aprovada")
+    await page.reload()
+    const status = (name: string) => page.getByRole("radio", { name })
+    const dialog = page.getByRole("dialog", { name: "Tirar a aprovação?" })
+
+    await status("Recusada").check()
+    await expect(dialog).toContainText("próxima madrugada")
+    await expectContrast(page)
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+    await expect(status("Aprovada")).toBeChecked()
+    await page.reload()
+    await expect(status("Aprovada")).toBeChecked()
+
+    await status("Recusada").check()
+    await dialog.getByRole("button", { name: "Tirar a aprovação" }).click()
+    await expectSaved(page)
+    await expect(
+        page
+            .getByText("será apagado sozinho na próxima madrugada.")
+            .filter({ visible: true })
+    ).toBeVisible()
+    await page.getByRole("button", { name: "Voltar para Aprovada" }).click()
+    await expectSaved(page)
+    await expect(page.getByText("Aprovado: não será apagado")).toBeVisible()
 })
 
 test("o banco recusa um importado sem data de importação legível", async ({

@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "astro"
 import { refusals } from "@/site/data/panel.data"
-import { PRINT_SCRIPT } from "@/site/lib/print-script"
+import { PANEL_SCRIPTS } from "@/site/lib/panel-scripts"
 import { readPanelConfig } from "./config"
 import { errorName, log } from "./log"
 
@@ -12,19 +12,27 @@ const HEADERS = {
     "X-Content-Type-Options": "nosniff",
 }
 
+async function sourceOf(script: string) {
+    const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(script)
+    )
+    return `'sha256-${btoa(String.fromCharCode(...new Uint8Array(digest)))}'`
+}
+
 /**
- * Only what the site itself serves, and no script but the one that prints. The
+ * Only what the site itself serves, and no script but the ones of the Painel. The
  * styles inline are the ones Astro writes in the page.
  */
 async function contentPolicy() {
-    const digest = await crypto.subtle.digest(
-        "SHA-256",
-        new TextEncoder().encode(PRINT_SCRIPT)
+    const scripts = await Promise.all(
+        Object.values(PANEL_SCRIPTS).map(sourceOf)
     )
-    const hash = btoa(String.fromCharCode(...new Uint8Array(digest)))
     return [
         "default-src 'none'",
-        `script-src 'sha256-${hash}'`,
+        `script-src ${scripts.join(" ")}`,
+        // The Análise is saved without leaving the page.
+        "connect-src 'self'",
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",
         "img-src 'self'",

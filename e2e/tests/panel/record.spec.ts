@@ -1,7 +1,8 @@
-import type { APIRequestContext, Page } from "@playwright/test"
+import type { APIRequestContext } from "@playwright/test"
 import { NO_DATABASE_URL, STAGING_URL } from "../../site/ports.mjs"
 import { eraseNewFields } from "../../support/database"
 import {
+    expectSaved,
     identity,
     openRecord,
     PANEL,
@@ -38,8 +39,6 @@ async function send(request: APIRequestContext, change = {}) {
     expect((await post(request, data, { site: STAGING_URL })).ok()).toBe(true)
     return data
 }
-
-const save = (page: Page) => page.getByRole("button", { name: "Salvar" })
 
 test("a ficha mostra o que a Candidata preencheu, inclusive o CPF", async ({
     page,
@@ -139,8 +138,7 @@ test("o status muda em qualquer direção", async ({ page, request }) => {
 
     for (const status of ["Aprovada", "Recusada", "Em análise", "Nova"]) {
         await page.getByRole("radio", { name: status }).check()
-        await save(page).click()
-        await expect(page.getByRole("status")).toHaveText("Análise salva.")
+        await expectSaved(page)
         await page.reload()
         await expect(page.getByRole("radio", { name: status })).toBeChecked()
     }
@@ -152,14 +150,12 @@ test("a Observação é salva e reaparece na ficha", async ({ page, request }) =
     const note = page.getByRole("textbox", { name: "Observação" })
     const text = "Consulta feita.\nSem pendências <b>hoje</b> </textarea> fim."
     await note.fill(text)
-    await save(page).click()
-    await expect(page.getByRole("status")).toBeVisible()
+    await expectSaved(page)
 
     await openRecord(page, data)
     await expect(note).toHaveValue(text)
     await note.fill("")
-    await save(page).click()
-    await expect(page.getByRole("status")).toBeVisible()
+    await expectSaved(page)
     await page.reload()
     await expect(note).toHaveValue("")
 })
@@ -169,8 +165,7 @@ test("a lista filtra por status", async ({ page, request }) => {
     const fresh = await send(request)
     await openRecord(page, approved)
     await page.getByRole("radio", { name: "Aprovada" }).check()
-    await save(page).click()
-    await expect(page.getByRole("status")).toBeVisible()
+    await expectSaved(page)
 
     await page.goto(PANEL)
     const filter = page.getByRole("navigation", { name: "Filtrar por status" })
@@ -299,10 +294,12 @@ test("recusa um status que não existe e uma Observação longa demais", async (
     const data = await send(request)
     await openRecord(page, data)
     const headers = { ...(await identity()), Origin: STAGING_URL }
-    for (const form of [
+    const refused: Record<string, string>[] = [
         { status: "deleted", note: "" },
         { status: "approved", note: "a".repeat(5001) },
-    ]) {
+        {},
+    ]
+    for (const form of refused) {
         const answer = await request.post(page.url(), { form, headers })
         expect(answer.status()).toBe(400)
     }
@@ -331,11 +328,8 @@ test("a Análise é feita só com o teclado", async ({ page, request }) => {
     await page.keyboard.press("ArrowRight")
     await page.keyboard.press("Tab")
     await page.keyboard.type("Feita pelo teclado.")
-    await page.keyboard.press("Tab")
-    await expect(save(page)).toBeFocused()
-    await page.keyboard.press("Enter")
-
-    await expect(page.getByRole("status")).toBeVisible()
+    await expectSaved(page)
+    await page.reload()
     await expect(page.getByRole("radio", { name: "Em análise" })).toBeChecked()
 })
 
@@ -354,8 +348,8 @@ for (const width of [1440, 360])
         })
         await page.setViewportSize({ width, height: 800 })
         await openRecord(page, data)
-        await save(page).click()
-        await expect(page.getByRole("status")).toBeVisible()
+        await page.getByRole("radio", { name: "Aprovada" }).check()
+        await expectSaved(page)
         await expectContrast(page)
         await expectNoSideScroll(page)
     })

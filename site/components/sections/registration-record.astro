@@ -9,10 +9,13 @@ import Flag from "@/site/components/ui/flag.astro"
 import PrintButton from "@/site/components/ui/print-button.astro"
 import { formatDay, formatMoment } from "@/site/lib/panel-format"
 import { recordValues } from "@/site/lib/panel-record"
+import { PANEL_SCRIPTS } from "@/site/lib/panel-scripts"
 
 /**
  * One Cadastro: what the Candidata sent, the Análise and the other Cadastros of
- * the same CPF. The Análise is a plain form, sent to the same address.
+ * the same CPF. The Análise is saved by itself, by `review.client.js`; without
+ * JavaScript it is a plain form, sent to the same address. After each saving, the
+ * parts with `data-refresh` are replaced by the ones that the server sends.
  *
  * ```astro
  * <RegistrationRecord
@@ -36,16 +39,28 @@ export interface RegistrationRecordData {
             | "sentAt"
             | "sentBefore"
             | "isMinor"
-            | "expiresAt"
+            | "deadline"
             | "others"
         >,
         string
     >
     answers: { yes: string; no: string; missing: string }
     review: Record<
-        "title" | "status" | "note" | "noteHint" | "submit" | "saved",
+        | "title"
+        | "status"
+        | "note"
+        | "noteHint"
+        | "submit"
+        | "saved"
+        | "auto"
+        | "saving"
+        | "failed"
+        | "retry"
+        | "undo",
         string
     >
+    /** Asked before an approved Cadastro past its deadline stops being so. */
+    unapproval: Record<"title" | "warning" | "confirm" | "cancel", string>
     deletion: Record<
         "title" | "deadline" | "overdue" | "never" | "link",
         string
@@ -65,18 +80,27 @@ interface Props {
 }
 
 const { data, record, deletionHref, isSaved = false } = Astro.props
-const { back, review, deletion, statuses, flags } = data
+const { back, review, deletion, unapproval, statuses, flags } = data
 const whatsapp = phoneWhatsappUrl(record.phone)
 const values = recordValues(data, record)
-const deadline = !record.expiresAt
-    ? deletion.never
-    : record.expiresAt <= new Date()
-      ? deletion.overdue
-      : `${deletion.deadline} ${formatDay(record.expiresAt)}.`
+const isOverdue = record.deadline !== null && record.deadline <= new Date()
+const deadline =
+    record.status === "approved" || !record.deadline
+        ? deletion.never
+        : isOverdue
+          ? deletion.overdue
+          : `${deletion.deadline} ${formatDay(record.deadline)}.`
+// The routine runs once a day: one about to be overdue also needs the question.
+const DAY = 24 * 60 * 60 * 1000
+const isEnding =
+    record.deadline !== null && record.deadline.getTime() <= Date.now() + DAY
 const subtitle = "text-xl"
+const quiet = "min-h-11 font-semibold underline underline-offset-4"
 ---
 
-<RegistrationSheet data={data} record={record} class="hidden print:block" />
+<div data-refresh="sheet">
+    <RegistrationSheet data={data} record={record} class="hidden print:block" />
+</div>
 
 <div class="print:hidden">
     <p>
@@ -134,14 +158,33 @@ const subtitle = "text-xl"
 
         <section aria-labelledby="review-title">
             <h2 id="review-title" class={subtitle}>{review.title}</h2>
-            {
-                isSaved && (
-                    <p role="status" class="mt-4 font-semibold">
-                        {review.saved}
+            <form
+                method="post"
+                autocomplete="off"
+                class="mt-3 space-y-5"
+                data-review
+                data-auto={review.auto}
+                data-saving={review.saving}
+                data-saved={review.saved}
+                data-failed={review.failed}
+                data-undo={review.undo}
+            >
+                <div
+                    class="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2"
+                >
+                    <p
+                        role="status"
+                        tabindex="-1"
+                        class="data-failed:font-semibold data-failed:text-destructive"
+                    >
+                        {isSaved && review.saved}
                     </p>
-                )
-            }
-            <form method="post" class="mt-4 space-y-5">
+                    <button type="button" hidden data-retry class={quiet}>
+                        {review.retry}
+                    </button>
+                    <button type="button" hidden data-undo-status class={quiet}
+                    ></button>
+                </div>
                 <fieldset>
                     <legend class="font-semibold">{review.status}</legend>
                     <div class="mt-2 flex flex-wrap gap-x-6">
@@ -184,6 +227,32 @@ const subtitle = "text-xl"
                     {review.submit}
                 </button>
             </form>
+            {
+                isEnding && (
+                    <dialog
+                        data-unapproval
+                        aria-labelledby="unapproval-title"
+                        class="m-auto w-[min(30rem,100%-2rem)] rounded-2xl p-6 text-foreground backdrop:bg-chrome/60"
+                    >
+                        <h2 id="unapproval-title" class={subtitle}>
+                            {unapproval.title}
+                        </h2>
+                        <p class="mt-3">{unapproval.warning}</p>
+                        <form
+                            method="dialog"
+                            class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"
+                        >
+                            <button class={buttonVariants({ size: "compact" })}>
+                                {unapproval.cancel}
+                            </button>
+                            <button value="confirm" class={quiet}>
+                                {unapproval.confirm}
+                            </button>
+                        </form>
+                    </dialog>
+                )
+            }
+            <script is:inline set:html={PANEL_SCRIPTS.review} />
         </section>
     </div>
 
@@ -212,7 +281,7 @@ const subtitle = "text-xl"
 
     <section aria-labelledby="deletion-title" class="mt-12">
         <h2 id="deletion-title" class={subtitle}>{deletion.title}</h2>
-        <p class="mt-3">{deadline}</p>
+        <p class="mt-3" data-refresh="deadline">{deadline}</p>
         <p class="mt-3">
             <a
                 href={deletionHref}

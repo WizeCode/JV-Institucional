@@ -58,3 +58,8 @@ export const reviewSchema = z.object({
         .transform((value) => value.replaceAll("\r\n", "\n"))
         .pipe(z.string().max(NOTE_MAX)),
 })
+
+/** One change in the Análise: the status, the Observação or both. */
+export const reviewChangeSchema = reviewSchema
+    .partial()
+    .refine((change) => Object.keys(change).length > 0)

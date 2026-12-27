@@ -2,6 +2,7 @@ import type { APIRequestContext, Page } from "@playwright/test"
 import { STAGING_URL } from "../../site/ports.mjs"
 import { auditOf } from "../../support/database"
 import {
+    expectSaved,
     identity,
     openRecord,
     PANEL,
@@ -48,7 +49,7 @@ test("a ficha impressa traz os dados, o status e a Observação em uma folha", a
     await openRecord(page, data)
     await page.getByRole("radio", { name: "Em análise" }).check()
     await page.getByRole("textbox", { name: "Observação" }).fill("Ligar antes.")
-    await page.getByRole("button", { name: "Salvar" }).click()
+    await expectSaved(page)
 
     await printButton(page).click()
     await expect(page.locator("body")).toHaveAttribute("data-printed", "yes")

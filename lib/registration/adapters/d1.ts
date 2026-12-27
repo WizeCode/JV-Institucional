@@ -59,20 +59,23 @@ const isoAfter = (column: string, time: string) =>
     `strftime('%Y-%m-%dT%H:%M:%fZ', ${column}, '${time}')`
 
 /**
- * From when the daily routine deletes a Cadastro: 2 years after it was sent and,
- * for an imported one, not before 90 days in the Painel, so that the client can
- * approve who already is a Revendedora. The only place with this rule: the
- * routine and the record both use it. `NULL`, which no comparison matches, keeps
- * the Cadastro: it is so for an approved one, and for a date that cannot be read.
+ * From when the daily routine deletes a Cadastro that is not approved: 2 years
+ * after it was sent and, for an imported one, not before 90 days in the Painel,
+ * so that the client can approve who already is a Revendedora. The only place with
+ * this date: the routine and the record both use it. `NULL`, which no comparison
+ * matches, keeps the Cadastro: it is so for a date that cannot be read.
  */
-const EXPIRES_AT = `CASE
-    WHEN status = 'approved' THEN NULL
+const DEADLINE = `CASE
     WHEN source = 'import' THEN max(
         ${isoAfter("sent_at", "+2 years")},
         ${isoAfter("imported_at", "+90 days")}
     )
     ELSE ${isoAfter("sent_at", "+2 years")}
 END`
+
+/** What the routine deletes. An approved Cadastro never is. */
+const expiredAt = (moment: string) =>
+    `status <> 'approved' AND ${DEADLINE} <= ${moment}`
 
 const answer = (value: number | null) => (value === null ? null : value === 1)
 
@@ -192,12 +195,12 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
     async find(id) {
         const { results } = await database
             .prepare(
-                `SELECT *, ${SENT_BEFORE}, ${EXPIRES_AT} AS expires_at
+                `SELECT *, ${SENT_BEFORE}, ${DEADLINE} AS deadline
                  FROM registrations AS r
                  WHERE id = ?`
             )
             .bind(id)
-            .all<RecordRow & { expires_at: string | null }>()
+            .all<RecordRow & { deadline: string | null }>()
         const row = results[0]
         if (!row) return null
         const others = await database
@@ -210,7 +213,7 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
             .all<Pick<SummaryRow, "id" | "sent_at" | "status">>()
         return {
             ...toDetails(row),
-            expiresAt: row.expires_at ? new Date(row.expires_at) : null,
+            deadline: row.deadline ? new Date(row.deadline) : null,
             others: others.results.map((other) => ({
                 id: other.id,
                 sentAt: new Date(other.sent_at),
@@ -243,22 +246,22 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
                 .prepare(
                     `INSERT INTO audit_log (action, done_at, quantity)
                      SELECT 'expire', ?1, count(*) FROM registrations
-                     WHERE ${EXPIRES_AT} <= ?1 HAVING count(*) > 0`
+                     WHERE ${expiredAt("?1")} HAVING count(*) > 0`
                 )
                 .bind(now),
             database
-                .prepare(`DELETE FROM registrations WHERE ${EXPIRES_AT} <= ?`)
+                .prepare(`DELETE FROM registrations WHERE ${expiredAt("?")}`)
                 .bind(now),
         ])
     },
 
-    async review(id, { status, note }: Review) {
+    async review(id, { status, note }: Partial<Review>) {
         const { results } = await database
             .prepare(
-                `UPDATE registrations SET status = ?, note = ?
+                `UPDATE registrations SET status = coalesce(?, status), note = coalesce(?, note)
                  WHERE id = ? RETURNING id`
             )
-            .bind(status, note, id)
+            .bind(status ?? null, note ?? null, id)
             .all()
         return results.length > 0
     },

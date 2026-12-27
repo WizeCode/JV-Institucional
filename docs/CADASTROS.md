@@ -50,8 +50,19 @@ começa com `[Teste]`. Os textos estão em `site/data/email.data.ts`.
 ## Análise
 
 `/painel/cadastros/<id>` é a ficha: os dados da Candidata, o WhatsApp dela, o status e a
-Observação. O status vai de qualquer um para qualquer outro. A ficha e o formulário que a
-salva são HTML puro; o único script é o do botão Imprimir.
+Observação. O status vai de qualquer um para qualquer outro.
+
+**Salvamento automático:** o status é salvo no clique, e a Observação, quando a digitação
+para, ao sair do campo e ao sair da página (`site/lib/review.client.js`).
+
+- Vai só o que mudou, para uma aba antiga não desfazer o que outra salvou.
+- A cada mudança de status, um botão volta para o anterior.
+- Se não salvar, a ficha avisa, mantém o texto e oferece tentar de novo; o navegador
+  pergunta antes de sair. O texto não é guardado no aparelho.
+- Tirar a aprovação de um Cadastro vencido, que seria apagado na madrugada seguinte, pede
+  confirmação antes de salvar.
+- Depois de salvar, a folha de impressão e o prazo são trocados pelos que o servidor manda.
+- Sem JavaScript, a ficha volta a ter o botão Salvar, sem a confirmação.
 
 **Menor de 18:** pela data de nascimento, no dia do envio em Brasília. Também é calculado
 na consulta. Cadastros sem data de nascimento não são sinalizados, e a ficha mostra "Não
@@ -78,14 +89,15 @@ baixado, o site não o alcança mais, nem pelo prazo nem pela exclusão.
 
 **Ficha:** o botão Imprimir, ou o Ctrl+P do navegador, leva ao papel só a folha do
 Cadastro, com o status e a Observação (`registration-sheet.astro`). Mostra o que está
-salvo, não o que está sendo digitado.
+salvo; o botão espera salvar o que acabou de ser digitado.
 
 **Várias:** "Imprimir fichas" manda por `POST /painel/imprimir` as marcadas na lista ou,
 sem nenhuma marcada, todas as da busca e do filtro, uma por folha. É registrada como
 exportação.
 
-**Script:** o botão precisa de um, o único do Painel (`site/lib/print-script.ts`). A
-política da trava libera só esse texto, pelo hash. Sem JavaScript o botão não aparece.
+**Script:** o Painel só tem dois, o do botão e o do salvamento automático
+(`site/lib/panel-scripts.ts`). A política da trava libera só esses textos, pelo hash. Sem
+JavaScript o botão Imprimir não aparece.
 
 ## Exclusão e prazo
 
@@ -101,7 +113,7 @@ recusada que passaram do prazo:
 | importado | 2 anos do envio, e nunca antes de 90 dias da importação |
 | aprovado | nenhum: só sai se alguém excluir |
 
-- O prazo é uma conta só, `EXPIRES_AT`, em `lib/registration/adapters/d1.ts`. A rotina e a
+- O prazo é uma conta só, `DEADLINE`, em `lib/registration/adapters/d1.ts`. A rotina e a
   ficha usam a mesma, então a data mostrada é a que vale. Se uma data não puder ser lida, o
   Cadastro fica.
 - Mudar o status muda o prazo na hora: um Cadastro antigo que deixa de ser aprovado é
@@ -136,7 +148,8 @@ Assim, um erro na configuração do Access não abre o Painel.
   inclusive as que ainda vão existir, e é ela que entrega o banco à página, em
   `Astro.locals.panel`.
 - Toda resposta sai sem cache, fora dos buscadores e com uma política que impede o
-  navegador de carregar qualquer coisa de fora, inclusive scripts.
+  navegador de carregar qualquer coisa de fora, inclusive scripts. Os scripts do Painel só
+  falam com o próprio site.
 - Os e-mails autorizados ficam só na Cloudflare. O site não os conhece.
 - **Rota nova com código precisa estar em `runWorkerFirst`**, no
   `cloudflare.config.ts`. Sem isso, ela responde 404.
