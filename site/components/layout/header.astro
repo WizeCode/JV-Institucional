@@ -1,0 +1,69 @@
+---
+import type { Link } from "@/lib/link"
+import MobileMenu from "@/site/components/layout/mobile-menu.astro"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import Logo, { type LogoData } from "@/site/components/ui/logo.astro"
+
+/** Header of every page. It joins the dark top of the page below it. */
+export interface HeaderData {
+    logo: LogoData
+    /** Name of the menu for screen readers. */
+    menuLabel: string
+    menu: Link[]
+    action: Link
+    mobileMenu: {
+        /** Name of the panel for screen readers. */
+        title: string
+        openLabel: string
+        closeLabel: string
+    }
+}
+
+interface Props {
+    data: HeaderData
+    /** Address of this page, marked in the menu. */
+    currentPath?: string
+}
+
+const { data, currentPath } = Astro.props
+const { logo, menuLabel, menu, action, mobileMenu } = data
+---
+
+<header class="bg-chrome text-chrome-foreground">
+    <div class="content-width flex items-center gap-3 py-3.5 lg:gap-7">
+        <Logo data={logo} width={92} class="h-10.5 w-18.5 lg:h-12.5 lg:w-23" />
+        <nav aria-label={menuLabel} class="ml-auto hidden lg:block">
+            <ul class="flex gap-6.5">
+                {
+                    menu.map(({ label, href }) => (
+                        <li>
+                            <a
+                                href={href}
+                                aria-current={
+                                    href === currentPath ? "page" : undefined
+                                }
+                                class="block py-2.5 underline-offset-6 hover:underline aria-[current=page]:underline"
+                            >
+                                {label}
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </nav>
+        <ButtonLink
+            href={action.href}
+            size="compact"
+            class="ml-auto lg:ml-0 lg:min-h-13 lg:px-6.5"
+        >
+            {action.label}
+        </ButtonLink>
+        <MobileMenu
+            {...mobileMenu}
+            label={menuLabel}
+            items={menu}
+            action={action}
+            currentPath={currentPath}
+        />
+    </div>
+</header>

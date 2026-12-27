@@ -1,0 +1,85 @@
+---
+import type { Link } from "@/lib/link"
+import CloseIcon from "@/site/assets/icons/close.svg"
+import MenuIcon from "@/site/assets/icons/menu.svg"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+
+/**
+ * Button and side panel with the menu on small screens. The browser opens and
+ * closes it (`popover`), with Escape and a touch outside, without JavaScript.
+ */
+interface Props {
+    items: Link[]
+    action: Link
+    /** Address of this page, marked in the menu. */
+    currentPath?: string
+    /** Name of the menu for screen readers. */
+    label: string
+    /** Name of the panel for screen readers. */
+    title: string
+    openLabel: string
+    closeLabel: string
+}
+
+const { items, action, currentPath, label, title, openLabel, closeLabel } =
+    Astro.props
+const PANEL = "mobile-menu"
+const iconButton = "grid size-11 place-items-center rounded-xl"
+---
+
+<div class="lg:hidden">
+    <button
+        type="button"
+        popovertarget={PANEL}
+        aria-label={openLabel}
+        class={iconButton}
+    >
+        <MenuIcon class="size-7" aria-hidden="true" />
+    </button>
+    <div
+        id={PANEL}
+        popover
+        role="dialog"
+        aria-label={title}
+        class="inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(20rem,85%)] flex-col overflow-y-auto bg-chrome px-6 py-3.5 text-chrome-foreground backdrop:bg-black/60 open:flex lg:open:hidden"
+    >
+        <button
+            type="button"
+            popovertarget={PANEL}
+            popovertargetaction="hide"
+            aria-label={closeLabel}
+            class:list={[iconButton, "-mr-2 shrink-0 self-end"]}
+        >
+            <CloseIcon class="size-7" aria-hidden="true" />
+        </button>
+        <nav aria-label={label} class="my-4">
+            <ul>
+                {
+                    items.map(({ label, href }) => (
+                        <li class="border-b border-chrome-foreground/20">
+                            <a
+                                href={href}
+                                aria-current={
+                                    href === currentPath ? "page" : undefined
+                                }
+                                class="block py-3.5 text-xl font-semibold underline-offset-6 hover:underline aria-[current=page]:underline"
+                            >
+                                {label}
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </nav>
+        <ButtonLink href={action.href}>{action.label}</ButtonLink>
+    </div>
+</div>
+
+<script>
+    // A link to a section of this page, or going back to it, must not leave the
+    // menu open.
+    const panel = document.getElementById("mobile-menu")
+    panel?.addEventListener("click", ({ target }) => {
+        if ((target as Element).closest("a")) panel.hidePopover()
+    })
+</script>

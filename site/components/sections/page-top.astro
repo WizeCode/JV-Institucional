@@ -1,0 +1,26 @@
+---
+/**
+ * Dark top of a page, right under the header: the title and, in the slot,
+ * whatever comes with it.
+ *
+ * ```astro
+ * <PageTop title={content.title} />
+ * ```
+ */
+interface Props {
+    title: string
+}
+
+const { title } = Astro.props
+---
+
+<section class="bg-chrome text-chrome-foreground">
+    <div class="content-width pt-8 pb-14 lg:pt-14 lg:pb-20">
+        <h1
+            class="max-w-[20ch] text-[clamp(2.25rem,5.1vw,4.375rem)] tracking-[-0.02em] wrap-break-word"
+        >
+            {title}
+        </h1>
+        <slot />
+    </div>
+</section>

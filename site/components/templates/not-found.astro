@@ -1,0 +1,29 @@
+---
+import type { Link } from "@/lib/link"
+import PageTop from "@/site/components/sections/page-top.astro"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+
+/**
+ * Whole page for an address that does not exist, with a way back.
+ *
+ * ```astro
+ * <NotFound data={content} />
+ * ```
+ */
+export interface NotFoundData {
+    title: string
+    description: string
+    link: Link
+}
+
+interface Props {
+    data: NotFoundData
+}
+
+const { title, description, link } = Astro.props.data
+---
+
+<PageTop title={title}>
+    <p class="mt-6 mb-8 text-xl text-chrome-muted">{description}</p>
+    <ButtonLink href={link.href}>{link.label}</ButtonLink>
+</PageTop>
