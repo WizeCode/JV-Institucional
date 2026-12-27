@@ -2,8 +2,8 @@
 
 Há **um só ponto de teste**: o site construído, em produção e em homologação, rodando
 no motor da Cloudflare (`workerd`) e visto por HTTP e pelo navegador. Não há teste
-unitário. Nenhum teste chama terceiros nem usa dado real: o navegador só alcança o
-próprio site.
+unitário. Nenhum teste chama terceiros nem usa dado real: o navegador só alcança os
+sites que ela testa.
 
 ## Como rodar
 

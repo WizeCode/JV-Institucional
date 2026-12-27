@@ -25,7 +25,7 @@ import {
 } from "@/site/components/forms/security-check"
 import { postForm, type FormFailure } from "@/site/lib/forms"
 
-type TextName = Exclude<keyof RegistrationValues, "aceite">
+type TextName = Exclude<keyof RegistrationValues, "consent">
 
 export interface RegistrationFormData {
     /** Name of the form for screen readers. */
@@ -102,22 +102,25 @@ export function RegistrationForm({
             </div>
         )
 
-    const consentError = errors.aceite && consent.error
+    const consentError = errors.consent && consent.error
     return (
         <form
             // Never `get`: what was typed would go to the address of the page.
             method="post"
             noValidate
-            aria-labelledby="formulario-titulo"
+            aria-labelledby="form-title"
             onSubmit={handleSubmit(onSubmit, () => setOutcome(undefined))}
         >
-            <h2 id="formulario-titulo" className="sr-only">
+            <h2 id="form-title" className="sr-only">
                 {title}
             </h2>
             <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                <TextField {...textField("nome")} autoComplete="given-name" />
                 <TextField
-                    {...textField("sobrenome")}
+                    {...textField("firstName")}
+                    autoComplete="given-name"
+                />
+                <TextField
+                    {...textField("lastName")}
                     autoComplete="family-name"
                 />
                 <TextField
@@ -126,7 +129,7 @@ export function RegistrationForm({
                     autoComplete="off"
                 />
                 <TextField
-                    {...textField("cidade")}
+                    {...textField("city")}
                     autoComplete="address-level2"
                 />
                 <TextField
@@ -135,7 +138,7 @@ export function RegistrationForm({
                     autoComplete="email"
                 />
                 <TextField
-                    {...textField("telefone")}
+                    {...textField("phone")}
                     type="tel"
                     autoComplete="tel-national"
                 />
@@ -144,14 +147,14 @@ export function RegistrationForm({
             <div className="my-7">
                 <div className="flex items-start gap-3">
                     <input
-                        id="aceite"
+                        id="consent"
                         type="checkbox"
                         aria-required
                         className="mt-0.75 size-5 shrink-0 accent-chrome"
-                        {...errorProps("aceite", consentError)}
-                        {...register("aceite")}
+                        {...errorProps("consent", consentError)}
+                        {...register("consent")}
                     />
-                    <label htmlFor="aceite">
+                    <label htmlFor="consent">
                         {consent.before}
                         {/* In another tab, so that what was typed is not lost. */}
                         <a
@@ -164,7 +167,7 @@ export function RegistrationForm({
                         {consent.after}
                     </label>
                 </div>
-                <FieldError id="aceite" error={consentError} />
+                <FieldError id="consent" error={consentError} />
             </div>
 
             <SecurityCheck

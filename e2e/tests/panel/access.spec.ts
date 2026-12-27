@@ -69,7 +69,7 @@ for (const { name, headers } of [
         expect(response.headers()["cache-control"]).toBe("no-store")
         const text = await response.text()
         expect(text).toContain("Acesso recusado")
-        expect(text).not.toContain(data.sobrenome)
+        expect(text).not.toContain(data.lastName)
     })
 
 test("nenhuma forma de escrever o endereço passa sem identidade", async ({

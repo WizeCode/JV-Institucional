@@ -1,5 +1,6 @@
 // Builds production and staging and serves both in the Workers runtime, as
-// Cloudflare does, with a local database and simulated third parties.
+// Cloudflare does, with a local database and simulated third parties. Beside
+// them go copies with something wrong, one for each address in `ports.mjs`.
 //
 //   npm run e2e:site                  build and serve
 //   npm run e2e:site -- --skip-build  reuse the last builds made by this script
@@ -162,10 +163,10 @@ await configure(STAGING_ROOT)
 await configure(NO_DATABASE_ROOT)
 await configure(EMPTY_ROOT)
 // An address that belongs to nobody: the tests never reach it.
-await configure(PRODUCTION_ROOT, {
-    ACCESS_ISSUER: "https://e2e-teste.cloudflareaccess.com",
-})
+const ACCESS_ISSUER = "https://e2e-teste.cloudflareaccess.com"
+await configure(PRODUCTION_ROOT, { ACCESS_ISSUER })
 await configure(INCOMPLETE_ROOT, {
+    ACCESS_ISSUER,
     TURNSTILE_SECRET_KEY: null,
     ACCESS_AUDIENCE: null,
 })

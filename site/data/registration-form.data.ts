@@ -11,19 +11,19 @@ export const pageTitle = "Você está a um passo de se tornar uma revendedora!"
 export const registrationForm: RegistrationFormData = {
     title: "Formulário de Revendedor(a)",
     fields: {
-        nome: { label: "Nome", placeholder: "Fernanda" },
-        sobrenome: { label: "Sobrenome", placeholder: "Assis" },
+        firstName: { label: "Nome", placeholder: "Fernanda" },
+        lastName: { label: "Sobrenome", placeholder: "Assis" },
         cpf: { label: "CPF", placeholder: "XXX.XXX.XXX-XX" },
-        cidade: { label: "Cidade", placeholder: "Ituiutaba" },
+        city: { label: "Cidade", placeholder: "Ituiutaba" },
         email: { label: "E-mail", placeholder: "nome@exemplo.com.br" },
-        telefone: { label: "Telefone", placeholder: "(XX) XXXXX-XXXX" },
+        phone: { label: "Telefone", placeholder: "(XX) XXXXX-XXXX" },
     },
     required: "Preencha este campo.",
     tooLong: "O texto deste campo é longo demais.",
     invalid: {
         cpf: "Este CPF não é válido. Confira os números.",
         email: "Este e-mail não é válido. Confira se está completo.",
-        telefone: "Este telefone não é válido. Escreva o DDD e o número.",
+        phone: "Este telefone não é válido. Escreva o DDD e o número.",
     },
     consent: {
         before: "Li e estou de acordo com as ",

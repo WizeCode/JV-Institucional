@@ -6,12 +6,12 @@ import { expect, test } from "../../support/test"
 import { blockTurnstile, forgeTurnstile } from "../../support/turnstile"
 
 const LABELS: Record<keyof Candidate, string> = {
-    nome: "Nome",
-    sobrenome: "Sobrenome",
+    firstName: "Nome",
+    lastName: "Sobrenome",
     cpf: "CPF",
-    cidade: "Cidade",
+    city: "Cidade",
     email: "E-mail",
-    telefone: "Telefone",
+    phone: "Telefone",
 }
 
 const field = (page: Page, name: keyof Candidate) =>
@@ -101,7 +101,7 @@ test("aponta cada campo que falta, sem enviar nada", async ({ page }) => {
     await expect(consent(page)).toHaveAccessibleDescription(
         "Para enviar, é preciso estar de acordo com a Política."
     )
-    await expect(field(page, "nome")).toBeFocused()
+    await expect(field(page, "firstName")).toBeFocused()
     expect(requests).toBe(0)
 })
 
@@ -113,7 +113,7 @@ test("aponta CPF, e-mail e telefone inválidos no próprio campo", async ({
         ...candidate(),
         cpf: "123.456.789-00",
         email: "candidata@",
-        telefone: "90000-0000",
+        phone: "90000-0000",
     })
     await submit(page).click()
     await expect(field(page, "cpf")).toHaveAccessibleDescription(
@@ -122,7 +122,7 @@ test("aponta CPF, e-mail e telefone inválidos no próprio campo", async ({
     await expect(field(page, "email")).toHaveAccessibleDescription(
         /e-mail não é válido/
     )
-    await expect(field(page, "telefone")).toHaveAccessibleDescription(
+    await expect(field(page, "phone")).toHaveAccessibleDescription(
         /telefone não é válido/
     )
 })
@@ -138,7 +138,7 @@ test("quando o servidor recusa a verificação de segurança, explica e mantém 
     await expect(page.getByRole("alert")).toContainText(
         "Falha na verificação de segurança"
     )
-    await expect(field(page, "nome")).toHaveValue(data.nome)
+    await expect(field(page, "firstName")).toHaveValue(data.firstName)
 })
 
 test("quando o Turnstile é bloqueado, explica e oferece o WhatsApp", async ({

@@ -11,15 +11,15 @@ const text = (max: number) =>
 
 /** The same rules in the browser and in the server. */
 export const registrationSchema = z.object({
-    nome: text(100),
-    sobrenome: text(100),
+    firstName: text(100),
+    lastName: text(100),
     cpf: text(20).refine(isCpf, problem("invalid")).transform(cpfDigits),
-    cidade: text(100),
+    city: text(100),
     email: text(254).pipe(z.email(problem("invalid"))),
-    telefone: text(30)
+    phone: text(30)
         .refine(isBrazilianPhone, problem("invalid"))
         .transform(phoneDigits),
-    aceite: z.boolean().refine(Boolean, problem("required")),
+    consent: z.boolean().refine(Boolean, problem("required")),
 })
 
 /** What the Candidata fills in. */

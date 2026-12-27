@@ -8,23 +8,23 @@ import { acceptsSubmission } from "./submission-guard"
  * it tells the Cadastros of parallel tests apart.
  */
 export const candidate = () => ({
-    nome: "Candidata",
-    sobrenome: `de Teste ${randomUUID()}`,
+    firstName: "Candidata",
+    lastName: `de Teste ${randomUUID()}`,
     // The number used as an example in documentation all over Brazil.
     cpf: "123.456.789-09",
-    cidade: "Cidade de Teste",
+    city: "Cidade de Teste",
     email: "candidata@example.com",
-    telefone: "(34) 90000-0000",
+    phone: "(34) 90000-0000",
 })
 export type Candidate = ReturnType<typeof candidate>
 
-export const fullName = ({ nome, sobrenome }: Candidate) =>
-    `${nome} ${sobrenome}`
+export const fullName = ({ firstName, lastName }: Candidate) =>
+    `${firstName} ${lastName}`
 
 /** What the page sends for a valid Cadastro. */
 export const body = (change = {}) => ({
     ...candidate(),
-    aceite: true,
+    consent: true,
     // The simulated Turnstile accepts it, once.
     token: `valid-${randomUUID()}`,
     ...change,

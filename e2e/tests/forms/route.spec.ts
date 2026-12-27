@@ -17,12 +17,12 @@ test("um Cadastro válido é gravado e aparece no Painel", async ({
     expect(await response.json()).toEqual({ success: true })
     expect(response.headers()["cache-control"]).toBe("no-store")
     expect(response.headers()["x-robots-tag"]).toBe("noindex, nofollow")
-    expect(await readPanel(request)).toContain(data.sobrenome)
+    expect(await readPanel(request)).toContain(data.lastName)
 })
 
 for (const { name, change } of [
-    { name: "sem nome", change: { nome: "   " } },
-    { name: "com nome longo demais", change: { nome: "a".repeat(101) } },
+    { name: "sem nome", change: { firstName: "   " } },
+    { name: "com nome longo demais", change: { firstName: "a".repeat(101) } },
     { name: "sem CPF", change: { cpf: "" } },
     { name: "com CPF de dígito errado", change: { cpf: "123.456.789-00" } },
     {
@@ -31,12 +31,12 @@ for (const { name, change } of [
     },
     { name: "com CPF incompleto", change: { cpf: "123.456.789" } },
     { name: "com letras no CPF", change: { cpf: "a123.456.789-09" } },
-    { name: "sem cidade", change: { cidade: "" } },
+    { name: "sem cidade", change: { city: "" } },
     { name: "com e-mail inválido", change: { email: "candidata@" } },
-    { name: "com telefone sem DDD", change: { telefone: "90000-0000" } },
-    { name: "com DDD inexistente", change: { telefone: "(20) 90000-0000" } },
-    { name: "sem o aceite da Política", change: { aceite: false } },
-    { name: "com um tipo inesperado", change: { nome: { a: 1 } } },
+    { name: "com telefone sem DDD", change: { phone: "90000-0000" } },
+    { name: "com DDD inexistente", change: { phone: "(20) 90000-0000" } },
+    { name: "sem o aceite da Política", change: { consent: false } },
+    { name: "com um tipo inesperado", change: { firstName: { a: 1 } } },
 ])
     test(`recusa Cadastro ${name}, antes de conferir o Turnstile`, async ({
         request,
@@ -48,11 +48,11 @@ for (const { name, change } of [
             success: false,
             reason: "invalid",
         })
-        expect(await readPanel(request)).not.toContain(data.sobrenome)
+        expect(await readPanel(request)).not.toContain(data.lastName)
     })
 
 test("recusa Cadastro sem sobrenome", async ({ request }) => {
-    const response = await post(request, body({ sobrenome: "" }), { site })
+    const response = await post(request, body({ lastName: "" }), { site })
     expect(response.status()).toBe(400)
 })
 
@@ -98,7 +98,7 @@ for (const { name, status, change, headers } of [
         const data = body(change)
         const response = await post(request, data, { site, headers })
         expect(response.status()).toBe(status)
-        expect(await readPanel(request)).not.toContain(data.sobrenome)
+        expect(await readPanel(request)).not.toContain(data.lastName)
     })
 
 test("a rota só aceita POST", async ({ request }) => {
@@ -115,7 +115,7 @@ test("o mesmo pedido enviado duas vezes gera um só Cadastro", async ({
         [1, 2].map(async () => (await post(request, data, { site })).status())
     )
     expect(statuses.sort()).toEqual([200, 403])
-    const saved = (await readPanel(request)).split(data.sobrenome).length - 1
+    const saved = (await readPanel(request)).split(data.lastName).length - 1
     expect(saved).toBe(1)
 })
 

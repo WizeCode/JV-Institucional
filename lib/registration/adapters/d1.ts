@@ -15,7 +15,6 @@ export interface D1Binding {
 }
 
 interface SummaryRow {
-    id: string
     sent_at: string
     status: RegistrationStatus
     first_name: string
@@ -49,14 +48,13 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
     async list() {
         const { results } = await database
             .prepare(
-                `SELECT id, sent_at, status, first_name, last_name, city
+                `SELECT sent_at, status, first_name, last_name, city
                  FROM registrations
                  ORDER BY sent_at DESC, rowid DESC`
             )
             .bind()
             .all<SummaryRow>()
         return results.map((row) => ({
-            id: row.id,
             name: `${row.first_name} ${row.last_name}`,
             city: row.city,
             sentAt: new Date(row.sent_at),

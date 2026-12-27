@@ -8,8 +8,9 @@ const readable = [new URL(baseURL).origin, EMPTY_URL]
 
 /**
  * Every spec imports `test` from here. The browser only reaches the site under
- * test, so no run ever calls a third party, and Turnstile is simulated. A write
- * only leaves for the sites started by the suite.
+ * test and the ones started by the suite, so no run ever calls a third party, and
+ * Turnstile is simulated. Only the ones that `submission-guard.ts` lists receive
+ * a write.
  */
 export const test = base.extend<{ isolation: void }>({
     isolation: [

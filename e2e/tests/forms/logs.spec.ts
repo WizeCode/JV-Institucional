@@ -16,9 +16,9 @@ test("cada falha deixa um código no log, sem nenhum dado da Candidata nem de qu
     request,
 }) => {
     const personal = () => ({
-        nome: `Nome ${randomUUID()}`,
-        sobrenome: `Sobrenome ${randomUUID()}`,
-        cidade: `Cidade ${randomUUID()}`,
+        firstName: `Nome ${randomUUID()}`,
+        lastName: `Sobrenome ${randomUUID()}`,
+        city: `Cidade ${randomUUID()}`,
         email: `${randomUUID()}@example.com`,
     })
     const [saved, lost, refused, unavailable, invalid] = Array.from(

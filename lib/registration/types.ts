@@ -12,7 +12,6 @@ export interface NewRegistration {
 
 /** One line of the list. The CPF stays out of it on purpose (#2). */
 export interface RegistrationSummary {
-    id: string
     name: string
     city: string
     sentAt: Date

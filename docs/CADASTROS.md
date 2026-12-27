@@ -85,8 +85,8 @@ ficam desligados.
 
 ## Rodar localmente
 
-Crie um `.dev.vars`, que fica fora do Git, com os quatro valores: os de teste do
-Turnstile e quaisquer outros para o Access. O `npm run dev` conta como Preview e serve
-para mexer no visual do formulário. O envio falha, porque o banco local não tem tabelas, e
-o Painel recusa a visita, porque não há Access na máquina local. Para o caminho inteiro
-com Cadastros fictícios, use a homologação ou a suíte ([`TESTING.md`](TESTING.md)).
+Crie um `.dev.vars`, que fica fora do Git, com os três segredos da tabela acima. Para
+mexer no visual, qualquer valor serve. O `npm run dev` conta como Preview. O envio falha,
+porque o banco local não tem tabelas, e o Painel recusa a visita, porque não há Access na
+máquina local. Para o caminho inteiro com Cadastros fictícios, use a homologação ou a
+suíte ([`TESTING.md`](TESTING.md)).

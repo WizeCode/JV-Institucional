@@ -83,16 +83,10 @@ async function handle(request: Request) {
     }
 
     try {
-        const saved = config.store.add({
-            firstName: data.nome,
-            lastName: data.sobrenome,
-            cpf: data.cpf,
-            city: data.cidade,
-            email: data.email,
-            phone: data.telefone,
-        })
-        // Goes on even if the visitor leaves before the answer.
-        waitUntil(saved)
+        const saved = config.store.add(data)
+        // Goes on even if the visitor leaves before the answer. The failure is
+        // handled below: here, the runtime would log its message.
+        waitUntil(saved.catch(() => {}))
         await saved
     } catch (error) {
         log("registration_not_saved", { reason: errorName(error) })

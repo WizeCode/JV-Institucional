@@ -1,3 +1,4 @@
+import { TURNSTILE_SITE_KEY } from "astro:env/client"
 import { env } from "cloudflare:workers"
 import {
     createIdentityReader,
@@ -48,7 +49,9 @@ export function readFormConfig(): {
     store: RegistrationStore
 } | null {
     const { DB, TURNSTILE_SECRET_KEY } = bindings
-    const values = { DB, TURNSTILE_SECRET_KEY }
+    // The site key is already in the page, since the build. It is here so that
+    // the log tells why nobody can send the form.
+    const values = { DB, TURNSTILE_SECRET_KEY, TURNSTILE_SITE_KEY }
     if (!isComplete(values)) return null
     return {
         turnstile: {

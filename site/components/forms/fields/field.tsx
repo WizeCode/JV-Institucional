@@ -4,7 +4,7 @@ import type { ComponentProps } from "react"
 export function FieldError({ id, error }: { id: string; error?: string }) {
     if (!error) return null
     return (
-        <p id={`${id}-erro`} className="mt-1.5 text-sm text-destructive">
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-destructive">
             {error}
         </p>
     )
@@ -12,7 +12,7 @@ export function FieldError({ id, error }: { id: string; error?: string }) {
 
 /** Attributes of a control that has a `<FieldError>` with the same `id`. */
 export const errorProps = (id: string, error?: string) =>
-    error ? { "aria-invalid": true, "aria-describedby": `${id}-erro` } : {}
+    error ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {}
 
 interface TextFieldProps extends ComponentProps<"input"> {
     id: string

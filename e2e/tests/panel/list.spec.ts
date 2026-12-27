@@ -31,7 +31,7 @@ test("mostra nome, cidade, data e status, do mais novo para o mais antigo", asyn
         year: "numeric",
     })
     const row = (data: typeof older) =>
-        page.getByRole("row").filter({ hasText: data.sobrenome })
+        page.getByRole("row").filter({ hasText: data.lastName })
     await expect(row(newer).getByRole("cell")).toHaveText([
         fullName(newer),
         "Cidade de Teste",
@@ -40,7 +40,7 @@ test("mostra nome, cidade, data e status, do mais novo para o mais antigo", asyn
     ])
     const names = await page.getByRole("row").allInnerTexts()
     const position = (data: typeof older) =>
-        names.findIndex((text) => text.includes(data.sobrenome))
+        names.findIndex((text) => text.includes(data.lastName))
     expect(position(newer)).toBeLessThan(position(older))
 })
 
@@ -52,7 +52,7 @@ test("a lista não traz CPF, e-mail nem telefone, nem no código da página", as
     await post(request, data, { site: STAGING_URL })
     await page.goto(PANEL)
     const html = await page.content()
-    expect(html).toContain(data.sobrenome)
+    expect(html).toContain(data.lastName)
     for (const value of [
         "123.456.789-09",
         "12345678909",
@@ -64,7 +64,7 @@ test("a lista não traz CPF, e-mail nem telefone, nem no código da página", as
 
 test("código digitado pela Candidata vira texto", async ({ page, request }) => {
     const data = body()
-    data.sobrenome += "<img src=x onerror=alert(1)>"
+    data.lastName += "<img src=x onerror=alert(1)>"
     await post(request, data, { site: STAGING_URL })
     await page.goto(PANEL)
     await expect(page.getByRole("cell", { name: fullName(data) })).toBeVisible()
