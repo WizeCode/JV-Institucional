@@ -1,0 +1,35 @@
+---
+import RegistrationDeletion from "@/site/components/sections/registration-deletion.astro"
+import RegistrationMissing from "@/site/components/sections/registration-missing.astro"
+import {
+    metadata,
+    registrationDeletion,
+    registrationMissing,
+} from "@/site/data/panel.data"
+import PanelLayout from "@/site/layouts/panel-layout.astro"
+
+export const prerender = false
+
+const { store, identity } = Astro.locals.panel
+const { id = "" } = Astro.params
+
+if (Astro.request.method === "POST" && (await store.remove(id, identity.email)))
+    return Astro.redirect("/painel?excluido", 303)
+
+const record = await store.find(id)
+if (!record) Astro.response.status = 404
+---
+
+<PanelLayout {...metadata}>
+    {
+        record ? (
+            <RegistrationDeletion
+                data={registrationDeletion}
+                record={record}
+                backHref={`/painel/cadastros/${id}`}
+            />
+        ) : (
+            <RegistrationMissing data={registrationMissing} />
+        )
+    }
+</PanelLayout>

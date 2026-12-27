@@ -237,7 +237,7 @@ test("um importado que foi excluído não volta ao importar de novo", async ({
     writeFileSync(file, fileOfOne(lastName))
     expect(importCsv(file, local).output).toContain("Importados agora: 1")
 
-    deleteRegistrations(lastName)
+    await deleteRegistrations(lastName)
 
     expect(importCsv(file, local).output).toContain("Importados agora: 0")
     await page.goto(PANEL)

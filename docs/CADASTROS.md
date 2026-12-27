@@ -60,6 +60,36 @@ informado" no que eles não têm.
 **Já enviou antes:** há um Cadastro mais antigo com o mesmo CPF. É calculado na consulta,
 não gravado, e a ficha leva a todos os outros do mesmo CPF, inclusive os mais novos.
 
+## Exclusão e prazo
+
+**Pela cliente:** a ficha leva a `/painel/cadastros/<id>/excluir`, que pede confirmação.
+Abrir a página não apaga nada; só o botão apaga.
+
+**Sozinha:** todo dia, às 3h de Brasília, uma rotina apaga os Cadastros nova, em análise e
+recusada que passaram do prazo:
+
+| Cadastro | Prazo |
+| --- | --- |
+| do site | 2 anos do envio |
+| importado | 2 anos do envio, e nunca antes de 90 dias da importação |
+| aprovado | nenhum: só sai se alguém excluir |
+
+- O prazo é uma conta só, `EXPIRES_AT`, em `lib/registration/adapters/d1.ts`. A rotina e a
+  ficha usam a mesma, então a data mostrada é a que vale. Se uma data não puder ser lida, o
+  Cadastro fica.
+- Mudar o status muda o prazo na hora: um Cadastro antigo que deixa de ser aprovado é
+  apagado na próxima rotina.
+- A rotina começa em `site/worker.ts`, e o horário está no `cloudflare.config.ts`. **A
+  Cloudflare não a executa em Preview**: na homologação nada é apagado sozinho.
+
+**Registro:** a tabela `audit_log` guarda a ação (`delete`, `expire` ou `export`), o e-mail
+de quem fez, a data e a quantidade, sem nada da Candidata, nem o identificador do Cadastro.
+A rotina entra como `expire`, sem e-mail, e só quando apaga algo. A exclusão e o registro
+são gravados juntos: ou os dois, ou nenhum. Nenhuma tela mostra o registro.
+
+Para consultar o registro ou recuperar o que foi apagado, ver
+[`OPERATIONS.md`](OPERATIONS.md#cadastros-apagados).
+
 ## Cadastros antigos
 
 Os do WordPress são trazidos por um comando, descrito em
@@ -151,7 +181,7 @@ ficam desligados.
 | `registration_not_saved` | o banco falhou, e o Cadastro não foi gravado |
 | `email_not_sent` | o aviso (`notice`) ou o alerta (`alert`) não saiu, com o código do erro |
 | `identity_refused` | alguém chegou ao Painel sem identidade válida |
-| `unexpected_error` | qualquer outra falha, na rota indicada |
+| `unexpected_error` | qualquer outra falha, na rota indicada (`retention` é a rotina diária) |
 
 ## Rodar localmente
 

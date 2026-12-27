@@ -1,7 +1,8 @@
-import { bindings, defineConfig } from "cf/config"
+import { bindings, defineConfig, triggers } from "cf/config"
 
 /**
- * One Worker: static files, the route that receives the form and the Painel.
+ * One Worker: static files, the route that receives the form, the Painel
+ * and the daily routine.
  * Staging is its Preview, built by `npm run build:preview`. See
  * docs/OPERATIONS.md.
  *
@@ -11,6 +12,7 @@ import { bindings, defineConfig } from "cf/config"
 export default defineConfig(({ isPreview, mode }) => ({
     worker: {
         name: "jadevine-institucional",
+        entrypoint: "./site/worker.ts",
         compatibilityDate: "2026-12-17",
         // No public copies in workers.dev.
         workersDev: false,
@@ -22,6 +24,11 @@ export default defineConfig(({ isPreview, mode }) => ({
             // address would get the 404 page.
             runWorkerFirst: ["/api/*", "/painel", "/painel/*"],
         },
+        // Deletes the Cadastros past their deadline: 03:00 in Brasília. Cloudflare
+        // runs no schedule in a Preview.
+        triggers: isPreview
+            ? []
+            : [triggers.scheduled({ schedule: "0 6 * * *" })],
         env: {
             // Decides who may sign the identities of the Painel: `astro dev`
             // counts as Preview.

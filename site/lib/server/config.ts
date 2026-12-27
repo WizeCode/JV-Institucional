@@ -70,6 +70,13 @@ export function readFormConfig(): {
     }
 }
 
+/** What the daily routine needs, or `null` when it is missing. */
+export function readRetentionConfig(): { store: RegistrationStore } | null {
+    const values = { DB: bindings.DB }
+    if (!isComplete(values)) return null
+    return { store: createRegistrationStore(values.DB) }
+}
+
 /** Kept between requests, with the public keys it has already fetched. */
 let identityReader: IdentityReader | undefined
 

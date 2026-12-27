@@ -21,6 +21,7 @@ import {
     FAKE_AUDIENCE,
     FAKE_TURNSTILE_SECRET,
     INCOMPLETE_URL,
+    LOCAL_DATABASE_ID,
     MAIL,
     NO_DATABASE_URL,
     NO_MAIL_URL,
@@ -42,8 +43,6 @@ const EMPTY_ROOT = ".cloudflare/e2e/empty"
 const NO_MAIL_ROOT = ".cloudflare/e2e/no-mail"
 const INCOMPLETE_ROOT = ".cloudflare/e2e/incomplete"
 const TEST_ISSUER_ROOT = ".cloudflare/e2e/test-issuer"
-/** The CLI only migrates a database that has one. Nothing uses it remotely. */
-const LOCAL_DATABASE_ID = "00000000-0000-4000-8000-000000000000"
 const skipBuild =
     process.argv.includes("--skip-build") || !!process.env.E2E_SKIP_BUILD
 

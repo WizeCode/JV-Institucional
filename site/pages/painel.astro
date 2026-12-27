@@ -18,5 +18,6 @@ const registrations = await Astro.locals.panel.store.list(status)
         data={registrationList}
         registrations={registrations}
         status={status}
+        isDeleted={Astro.url.searchParams.has("excluido")}
     />
 </PanelLayout>

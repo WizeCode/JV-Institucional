@@ -25,3 +25,5 @@ export const MAIL = {
 }
 /** Everything the local site writes to its log. */
 export const SITE_LOG = ".cloudflare/e2e/site.log"
+/** The CLI only migrates a database that has one. Nothing uses it remotely. */
+export const LOCAL_DATABASE_ID = "00000000-0000-4000-8000-000000000000"

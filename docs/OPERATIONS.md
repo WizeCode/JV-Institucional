@@ -78,6 +78,8 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
    `staging.site.jadevine.com.br/painel` e `/painel/*`, com login só por código no
    e-mail (*One-time PIN*) e sessão de 7 dias. Os e-mails autorizados ficam só na
    política do Access.
+   A conta exige MFA em todo aplicativo do Access. Neste, escolha **Disable MFA**: o
+   combinado é só o código no e-mail. O aplicativo de produção precisa do mesmo.
 8. Cadastre no Preview `staging` os segredos que o formulário, o Painel e os e-mails
    pedem ([`CADASTROS.md`](CADASTROS.md#configuração)), depois da primeira publicação.
    Os da *Previews Base* não chegaram a ela. Cada publicação herda os da anterior;
@@ -104,6 +106,33 @@ deve imprimir um número maior que zero.
 ```bash
 curl -s https://www.jadevine.com.br/ | grep -o wp-content | wc -l
 ```
+
+## Cadastros apagados
+
+Quem apagou e quando:
+
+```bash
+npx cf d1 query <ID do banco> --sql "SELECT * FROM audit_log ORDER BY id DESC LIMIT 20"
+```
+
+As execuções da rotina diária e as falhas aparecem no Worker, junto do *Cron
+Trigger*, em *Settings*. Em Preview ela não roda.
+
+O D1 guarda o histórico do banco por **7 dias no plano gratuito ou 30 no pago**
+([Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)). Depois
+disso, não há como recuperar. A volta é do **banco inteiro**, então os Cadastros e as
+Análises feitos depois do momento escolhido somem dele. Para recuperar só o que falta:
+
+1. Anote o ponto atual: `npx cf d1 time-travel get-bookmark <ID do banco>`.
+2. Volte para antes da exclusão:
+   `npx cf d1 time-travel restore <ID do banco> --timestamp <data em ISO 8601>`.
+3. Copie as linhas que faltam. É dado pessoal: não salve em pasta sincronizada nem no
+   repositório.
+4. Volte ao ponto anotado: `npx cf d1 time-travel restore <ID do banco> --bookmark <ponto>`.
+5. Grave as linhas de novo. Se o prazo delas já venceu, a próxima rotina as apaga outra
+   vez, a menos que estejam aprovadas.
+
+Faça isso num horário calmo: entre os passos 2 e 4, o que chegar pelo site se perde.
 
 ## Voltar uma versão
 
