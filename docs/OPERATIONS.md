@@ -1,0 +1,98 @@
+# Publicação e operação
+
+Quem publica é o **Workers Builds**, da Cloudflare. O CI só testa. O repositório é
+público: nada de segredo, token, e-mail de acesso nem identificador de conta ou de
+banco aqui, em PRs ou em issues.
+
+## Homologação
+
+Há um Worker só, `jadevine-institucional`. A homologação é um
+[Preview](https://developers.cloudflare.com/workers/previews/) dele, como no site da
+Derivada:
+
+| | Homologação | Produção |
+| --- | --- | --- |
+| Endereço | `https://staging.site.jadevine.com.br` | nenhum: o `www` continua no WordPress |
+| Quando | push na `development` | ainda não configurado; vem na virada |
+| Build | `npm run build:preview` | `npm run build` |
+| Buscadores | bloqueados em toda resposta (`X-Robots-Tag`) | liberados |
+| Banco D1 | `jadevine-cadastros-staging` | `jadevine-cadastros` |
+
+Comando de build:
+
+```bash
+[ "$WORKERS_CI_BRANCH" != development ] || npm run build:preview
+```
+
+Comando de deploy, com `ID_DO_BANCO` trocado, no painel, pelo ID do D1 de
+homologação:
+
+```bash
+[ "$WORKERS_CI_BRANCH" != development ] || { { [ ! -d migrations ] || npx cf d1 migrations apply ID_DO_BANCO; } && npx cf previews deploy --prebuilt --preview-name staging; }
+```
+
+As migrações rodam antes da publicação. Para isso, o token do Workers Builds precisa
+da permissão **D1: Edit**, que o token criado automaticamente não traz.
+
+A Cloudflare bloqueia buscadores nos Previews do `workers.dev`, mas **não** nos de
+domínio próprio. Quem bloqueia é `site/integrations/edge-rules.ts`. Rota gerada por
+código não passa pelo `_headers` e precisa mandar o cabeçalho ela mesma.
+
+### O que impede publicar errado
+
+- **Outra branch:** os builds de prévia valem para todas as branches. A trava fica no
+  próprio comando: fora da `development`, ele termina com sucesso sem publicar.
+  **Não a remova.** Sem ela, `site/integrations/publish-check.ts` ainda interrompe o
+  build, mas não segura quem altere esse arquivo na própria branch.
+- **Ambiente trocado:** o `cf` recusa publicar um build de Preview em produção, e o
+  contrário.
+- **Código quebrado:** o Workers Builds **não espera o CI**. A proteção é o merge: a
+  `development` só deve aceitar PR com os checks verdes
+  ([`TESTING.md`](TESTING.md#ci)).
+
+## Configuração na Cloudflare
+
+Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
+
+1. Crie o banco D1 `jadevine-cadastros-staging`.
+2. Crie o Worker `jadevine-institucional`, ligue-o a este repositório, com `main`
+   como branch de produção, os builds de prévia **ligados** e os comandos acima. O
+   Node vem do `.nvmrc`. O build da `main` falha enquanto ela não tiver o site, e é o
+   esperado.
+3. Desligue o `workers.dev`, de produção e de Preview. Não ligue rota nem domínio de
+   produção.
+4. Publique uma versão provisória em produção, que só responde 404 com `noindex` e não
+   tem endereço público. A Cloudflare recusa o domínio de Preview (erro 100124)
+   enquanto o Worker não tiver um deploy de produção.
+5. Confira que o DNS não tem registro para `site` nem `*.site`. No Worker, adicione o
+   domínio `site.jadevine.com.br` **só para Preview**. A Cloudflare cria o curinga e o
+   certificado, que pode demorar. O domínio fica fora do `cloudflare.config.ts` de
+   propósito: com ele no arquivo, cada deploy substituiria, sem perguntar, um registro
+   de DNS que já existisse.
+6. Crie uma regra de configuração na zona, só para `staging.site.jadevine.com.br`, que
+   desligue o Rocket Loader e a ofuscação de e-mail. Os dois alteram o HTML publicado.
+7. No Access, crie um aplicativo *self-hosted* para
+   `staging.site.jadevine.com.br/painel` e `/painel/*`, com login só por código no
+   e-mail (*One-time PIN*) e sessão de 7 dias. Os e-mails autorizados ficam só na
+   política do Access.
+8. Nas configurações de Preview do Worker, cadastre os segredos que o formulário e o
+   Painel pedem.
+
+## Conferir depois de publicar
+
+```bash
+curl -sI https://staging.site.jadevine.com.br | grep -i x-robots-tag
+```
+
+Deve mostrar `noindex, nofollow`. O `www` precisa continuar no WordPress: este comando
+deve imprimir um número maior que zero.
+
+```bash
+curl -s https://www.jadevine.com.br/ | grep -o wp-content | wc -l
+```
+
+## Voltar uma versão
+
+Reverta a mudança por PR na `development`. O merge publica a versão revertida. O
+Rollback do painel não serve: ele age sobre a produção, e um Preview sempre mostra a
+última publicação dele.

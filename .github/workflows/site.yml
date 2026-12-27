@@ -55,13 +55,32 @@ jobs:
                   cache: npm
             - run: npm ci
             - run: npx playwright install --with-deps chromium
+            # A broken Worker configuration must fail here, before the merge.
+            - name: Build de produção, com a publicação simulada
+              run: |
+                  npm run build
+                  npx cf deploy --prebuilt --dry-run
+            - name: Build do Preview
+              run: npm run build:preview
+            - name: Confirmar que a produção recusa o Preview
+              run: |
+                  if npx cf deploy --prebuilt --dry-run > refusal.log 2>&1; then exit 1; fi
+                  grep "for a Preview" refusal.log
+            - name: Confirmar que só a branch certa publica cada ambiente
+              run: |
+                  refuses() {
+                      if WORKERS_CI_BRANCH="$1" npm run "$2" > refusal.log 2>&1; then exit 1; fi
+                      grep "não publica a" refusal.log
+                  }
+                  refuses feature/teste build:preview
+                  refuses feature/teste build
+                  refuses development build
+                  refuses main build:preview
+            # Builds both environments again, side by side.
             - name: Suíte
               run: npm run test:e2e
               env:
                   E2E_WORKERS: "2"
-            # A broken Worker configuration must fail here, before the merge.
-            - name: Publicação simulada
-              run: npx cf deploy --prebuilt --dry-run
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: failure()
               with:
