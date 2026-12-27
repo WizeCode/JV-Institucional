@@ -106,7 +106,7 @@ export const registrationRecord: RegistrationRecordData = {
     unapproval: {
         title: "Tirar a aprovação?",
         warning:
-            "Este Cadastro já passou do prazo de 2 anos. Sem o status Aprovada, ele será apagado sozinho na próxima madrugada.",
+            "Este Cadastro chegou ao fim do prazo. Sem o status Aprovada, ele será apagado sozinho na próxima madrugada.",
         confirm: "Tirar a aprovação",
         cancel: "Manter aprovada",
     },

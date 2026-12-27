@@ -294,10 +294,12 @@ test("recusa um status que não existe e uma Observação longa demais", async (
     const data = await send(request)
     await openRecord(page, data)
     const headers = { ...(await identity()), Origin: STAGING_URL }
-    for (const form of [
+    const refused: Record<string, string>[] = [
         { status: "deleted", note: "" },
         { status: "approved", note: "a".repeat(5001) },
-    ]) {
+        {},
+    ]
+    for (const form of refused) {
         const answer = await request.post(page.url(), { form, headers })
         expect(answer.status()).toBe(400)
     }

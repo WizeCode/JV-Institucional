@@ -62,7 +62,7 @@ const isoAfter = (column: string, time: string) =>
  * From when the daily routine deletes a Cadastro that is not approved: 2 years
  * after it was sent and, for an imported one, not before 90 days in the Painel,
  * so that the client can approve who already is a Revendedora. The only place with
- * this rule: the routine and the record both use it. `NULL`, which no comparison
+ * this date: the routine and the record both use it. `NULL`, which no comparison
  * matches, keeps the Cadastro: it is so for a date that cannot be read.
  */
 const DEADLINE = `CASE
@@ -73,8 +73,9 @@ const DEADLINE = `CASE
     ELSE ${isoAfter("sent_at", "+2 years")}
 END`
 
-/** An approved Cadastro is never deleted by itself. */
-const EXPIRED = `status <> 'approved' AND ${DEADLINE}`
+/** What the routine deletes. An approved Cadastro never is. */
+const expiredAt = (moment: string) =>
+    `status <> 'approved' AND ${DEADLINE} <= ${moment}`
 
 const answer = (value: number | null) => (value === null ? null : value === 1)
 
@@ -245,11 +246,11 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
                 .prepare(
                     `INSERT INTO audit_log (action, done_at, quantity)
                      SELECT 'expire', ?1, count(*) FROM registrations
-                     WHERE ${EXPIRED} <= ?1 HAVING count(*) > 0`
+                     WHERE ${expiredAt("?1")} HAVING count(*) > 0`
                 )
                 .bind(now),
             database
-                .prepare(`DELETE FROM registrations WHERE ${EXPIRED} <= ?`)
+                .prepare(`DELETE FROM registrations WHERE ${expiredAt("?")}`)
                 .bind(now),
         ])
     },

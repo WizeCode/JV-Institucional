@@ -113,6 +113,54 @@ test("quando não salva, avisa, guarda o texto e tenta de novo", async ({
     await expect(note(page)).toHaveValue("Sem internet.")
 })
 
+test("sem resposta do servidor, não dá por salvo o que voltou a ser como era", async ({
+    page,
+    request,
+}) => {
+    await openRecord(page, await send(request))
+    // The change arrives, but the page never knows it.
+    await page.route("**/painel/cadastros/*", async (route) => {
+        if (route.request().method() !== "POST") return route.fallback()
+        await route.fetch({ maxRedirects: 0 })
+        await route.abort()
+    })
+    await status(page, "Recusada").check()
+    await expect(retry(page)).toBeVisible()
+    await page.unrouteAll()
+    await status(page, "Nova").check()
+    await expectSaved(page)
+    await page.reload()
+    await expect(status(page, "Nova")).toBeChecked()
+})
+
+test("quem volta atrás antes da resposta e sai fica com a última escolha", async ({
+    page,
+    request,
+}) => {
+    const data = await send(request)
+    await openRecord(page, data)
+    let arrive = () => {}
+    const slow = new Promise<void>((resolve) => (arrive = resolve))
+    await page.route(
+        "**/painel/cadastros/*",
+        async (route) => {
+            await slow
+            await route.fallback()
+        },
+        { times: 1 }
+    )
+    await status(page, "Recusada").check()
+    await status(page, "Nova").check()
+    const leaving = page
+        .getByRole("link", { name: "Voltar aos Cadastros" })
+        .click()
+    arrive()
+    await leaving
+    await page.waitForURL(PANEL)
+    await openRecord(page, data)
+    await expect(status(page, "Nova")).toBeChecked()
+})
+
 test("um clique errado no status se desfaz com um botão", async ({
     page,
     request,

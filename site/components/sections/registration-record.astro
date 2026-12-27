@@ -90,6 +90,10 @@ const deadline =
         : isOverdue
           ? deletion.overdue
           : `${deletion.deadline} ${formatDay(record.deadline)}.`
+// The routine runs once a day: one about to be overdue also needs the question.
+const DAY = 24 * 60 * 60 * 1000
+const isEnding =
+    record.deadline !== null && record.deadline.getTime() <= Date.now() + DAY
 const subtitle = "text-xl"
 const quiet = "min-h-11 font-semibold underline underline-offset-4"
 ---
@@ -170,6 +174,7 @@ const quiet = "min-h-11 font-semibold underline underline-offset-4"
                 >
                     <p
                         role="status"
+                        tabindex="-1"
                         class="data-failed:font-semibold data-failed:text-destructive"
                     >
                         {isSaved && review.saved}
@@ -223,7 +228,7 @@ const quiet = "min-h-11 font-semibold underline underline-offset-4"
                 </button>
             </form>
             {
-                isOverdue && (
+                isEnding && (
                     <dialog
                         data-unapproval
                         aria-labelledby="unapproval-title"

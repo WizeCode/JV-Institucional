@@ -10,53 +10,53 @@
     const undoButton = form.querySelector("[data-undo-status]")
     const unapproval = document.querySelector("[data-unapproval]")
 
-    const read = () => ({
-        status: form.elements.status.value,
-        note: note.value,
-    })
+    const optionOf = (status) =>
+        form.querySelector(`[name=status][value=${status}]`)
     const labelOf = (status) =>
-        form
-            .querySelector(`[name=status][value=${status}]`)
-            .parentElement.textContent.trim()
+        optionOf(status).parentElement.textContent.trim()
 
+    // What was asked for. The one marked may still be waiting for the dialog.
+    let chosen = form.elements.status.value
+    const read = () => ({ status: chosen, note: note.value })
+
+    // What the server has. A field is unknown from when it is sent until the answer
+    // comes, and it stays so after a failure: it may have been saved all the same.
     let saved = read()
+    let savedStatus = chosen
     // Before the last change of status, to go back to it.
     let previousStatus
+    let state = "saved"
+    let hasFailed = false
     let timer
     let running
     let request
-    let hasFailed = false
-    let isWaiting = false
 
-    function changes() {
-        const now = read()
-        // An answer still to be given in the dialog is not a change yet.
-        if (unapproval?.open) now.status = saved.status
-        return Object.entries(now).filter(
-            ([name, value]) => value !== saved[name]
-        )
-    }
+    const changes = () =>
+        Object.entries(read()).filter(([name, value]) => value !== saved[name])
 
-    function show(state) {
-        hasFailed = state === "failed"
-        isWaiting = state !== "saved"
+    function show(next) {
+        state = next
         message.textContent = form.dataset[state]
-        message.toggleAttribute("data-failed", hasFailed)
-        retryButton.hidden = !hasFailed
+        message.toggleAttribute("data-failed", state === "failed")
+        retryButton.hidden = state !== "failed"
         undoButton.hidden = state !== "saved" || !previousStatus
         if (previousStatus)
             undoButton.textContent = `${form.dataset.undo} ${labelOf(previousStatus)}`
     }
 
-    async function send(entries, isLeaving = false) {
+    function send(entries, isLeaving = false) {
         request = new AbortController()
-        const response = await fetch(location.pathname, {
+        return fetch(location.pathname, {
             method: "POST",
             body: new URLSearchParams(entries),
             // Goes on after the page is closed.
             keepalive: isLeaving,
             signal: request.signal,
         })
+    }
+
+    /** Puts in the page what depends on the Análise, as the server wrote it. */
+    async function refresh(response) {
         if (!response.ok) throw new Error("not saved")
         const page = new DOMParser().parseFromString(
             await response.text(),
@@ -77,13 +77,18 @@
         show("saving")
         try {
             for (let entries; (entries = changes()).length > 0;) {
-                await send(entries)
-                const sent = Object.fromEntries(entries)
-                if (sent.status) previousStatus = saved.status
-                saved = { ...saved, ...sent }
+                for (const [name] of entries) saved[name] = undefined
+                await refresh(await send(entries))
+                Object.assign(saved, Object.fromEntries(entries))
+                if (saved.status !== savedStatus) {
+                    previousStatus = savedStatus
+                    savedStatus = saved.status
+                }
             }
+            hasFailed = false
             show("saved")
         } catch {
+            hasFailed = true
             show("failed")
         }
     }
@@ -95,7 +100,7 @@
                 running = undefined
             })
         // What was typed was also erased.
-        else if (!running && isWaiting) show("saved")
+        else if (!running && state !== "saved") show("saved")
         return running
     }
 
@@ -113,37 +118,35 @@
     })
     note.addEventListener("change", save)
 
-    function select(status) {
+    function choose(status) {
         form.elements.status.value = status
+        chosen = status
+        save()
     }
-    function changeStatus() {
-        if (unapproval && saved.status === "approved") {
-            const asked = read().status
-            unapproval.returnValue = ""
-            unapproval.showModal()
-            unapproval.addEventListener(
-                "close",
-                () => {
-                    select(
-                        unapproval.returnValue === "confirm"
-                            ? asked
-                            : "approved"
-                    )
-                    save()
-                },
-                { once: true }
-            )
-        } else save()
+    function changeStatus(status) {
+        if (!unapproval || chosen !== "approved" || status === chosen)
+            return choose(status)
+        unapproval.returnValue = ""
+        unapproval.showModal()
+        unapproval.addEventListener(
+            "close",
+            () =>
+                choose(unapproval.returnValue === "confirm" ? status : chosen),
+            { once: true }
+        )
     }
     for (const option of form.elements.status)
-        option.addEventListener("change", changeStatus)
+        option.addEventListener("change", () => changeStatus(option.value))
     undoButton.addEventListener("click", () => {
         const status = previousStatus
-        select(status)
-        form.querySelector(`[name=status][value=${status}]`).focus()
-        changeStatus()
+        // The button goes away, and the focus with it.
+        optionOf(status).focus()
+        changeStatus(status)
     })
-    retryButton.addEventListener("click", save)
+    retryButton.addEventListener("click", () => {
+        message.focus()
+        save()
+    })
     window.addEventListener("online", save)
 
     // Leaving or printing waits for what is still to be saved. After a failure,
@@ -155,17 +158,23 @@
                 "a[href]:not([target]), [data-print]"
             )
             const isNewTab = event.ctrlKey || event.metaKey || event.shiftKey
-            if (!target || isNewTab || hasFailed || changes().length === 0)
+            if (
+                !target ||
+                isNewTab ||
+                state === "failed" ||
+                changes().length === 0
+            )
                 return
             event.preventDefault()
             event.stopImmediatePropagation()
             await save()
-            if (!hasFailed) target.click()
+            if (state !== "failed") target.click()
         },
         { capture: true }
     )
     window.addEventListener("beforeunload", (event) => {
-        if (hasFailed && changes().length > 0) event.preventDefault()
+        if ((hasFailed || !navigator.onLine) && changes().length > 0)
+            event.preventDefault()
     })
     // Closing the page, or changing apps on the phone, does not wait.
     window.addEventListener("pagehide", () => {
