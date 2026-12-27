@@ -9,13 +9,22 @@ export interface FooterData {
     copyright: string
     credit: { before: string; link: Link }
     privacyPolicy: Link
+    /** Always there, so that the choice about cookies can change. */
+    openCookieNoticeLabel: string
 }
 
 interface Props {
     data: FooterData
 }
 
-const { logo, channels, copyright, credit, privacyPolicy } = Astro.props.data
+const {
+    logo,
+    channels,
+    copyright,
+    credit,
+    privacyPolicy,
+    openCookieNoticeLabel,
+} = Astro.props.data
 const newTab = { target: "_blank", rel: "noopener noreferrer" }
 ---
 
@@ -47,4 +56,11 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" }
             >{privacyPolicy.label}</a
         >.
     </p>
+    <button
+        type="button"
+        data-open-cookie-notice
+        class="-mt-5 py-1 text-sm underline underline-offset-3"
+    >
+        {openCookieNoticeLabel}
+    </button>
 </footer>

@@ -1,13 +1,22 @@
 ---
+import { reviewSchema } from "@/lib/registration/schema"
 import RegistrationList from "@/site/components/sections/registration-list.astro"
 import { metadata, registrationList } from "@/site/data/panel.data"
 import PanelLayout from "@/site/layouts/panel-layout.astro"
 
 export const prerender = false
 
-const registrations = await Astro.locals.panel.store.list()
+// Anything else in the address shows them all.
+const status = reviewSchema.shape.status.safeParse(
+    Astro.url.searchParams.get("status")
+).data
+const registrations = await Astro.locals.panel.store.list(status)
 ---
 
 <PanelLayout {...metadata}>
-    <RegistrationList data={registrationList} registrations={registrations} />
+    <RegistrationList
+        data={registrationList}
+        registrations={registrations}
+        status={status}
+    />
 </PanelLayout>

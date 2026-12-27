@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from "astro/types"
+
+/** Link that stands alone, next to a button or below a text. */
+interface Props extends Omit<HTMLAttributes<"a">, "class"> {
+    href: string
+}
+---
+
+<a
+    class="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-5 hover:decoration-3"
+    {...Astro.props}><slot /></a
+>

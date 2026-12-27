@@ -110,7 +110,7 @@ barra é redirecionado de forma permanente (308). A Cloudflare responderia 307, 
 é temporário, então `site/integrations/edge-rules.ts` gera no build uma regra para
 cada página. Página nova não precisa de nada: a regra dela sai sozinha.
 
-As seções `#faq` e `#contato` da home (#5) precisam ter o nome que tinham no
+As seções `#faq` e `#contato` da home mantêm o nome que tinham no
 WordPress, porque há links para elas.
 
 ## 8. Idioma e comentários
@@ -136,7 +136,7 @@ Ninguém ordena classe na mão: `prettier-plugin-tailwindcss` faz isso em
 O molde é `lib/<dominio>/types.ts` (contrato), `adapters/` (um por fornecedor) e
 `index.ts` (escolhe qual). **Não construa a abstração antes de ter um uso real.** Em
 componentes, layouts, páginas e dados, o ESLint recusa `cloudflare:*`,
-`@cloudflare/*`, `@marsidev/react-turnstile`, `jose` e `lib/*/adapters/*`. Fornecedor
+`@cloudflare/*`, `@marsidev/react-turnstile`, `jose`, `vanilla-cookieconsent` e `lib/*/adapters/*`. Fornecedor
 novo ganha a sua entrada nessa regra.
 
 ## 11. Fluxo de Git

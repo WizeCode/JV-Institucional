@@ -14,6 +14,10 @@
     --color-chrome: var(--chrome);
     --color-chrome-foreground: var(--chrome-foreground);
     --color-chrome-muted: var(--chrome-muted);
+    --color-panel: var(--panel);
+    --color-muted: var(--muted);
+    --color-accent: var(--accent);
+    --color-border: var(--border);
     --color-muted-foreground: var(--muted-foreground);
     --color-destructive: var(--destructive);
     --color-ring: var(--ring);
@@ -31,11 +35,31 @@
     --chrome: #0b4448;
     --chrome-foreground: #ffffff;
     --chrome-muted: #d5f0ee;
+    /* A lighter jade, for a dark block that is not the top of the page. */
+    --panel: #12595c;
+    --muted: #e2f6f5;
+    /* Teal, not the brand turquoise: readable on white and under white text. */
+    --accent: #16807f;
+    --border: #bfdedc;
     /* Placeholders, field borders and secondary text. */
     --muted-foreground: #567378;
     /* Errors. */
     --destructive: #b3261e;
     --ring: #e0699a;
+
+    /* The drawn case: shell, velvet and golden metal. */
+    --case-shell: #4fc3c5;
+    --case-shell-light: #7fe0df;
+    --case-shell-edge: #b9f1ef;
+    --case-shell-dark: #0d5a5e;
+    --case-velvet: #1c7470;
+    --case-velvet-light: #2a918a;
+    --case-velvet-dark: #0c4b4a;
+    --case-logo: #a9f0ec;
+    --case-shadow: #021d1f;
+    --case-metal: #c79a4b;
+    --case-metal-light: #f4e2b4;
+    --case-metal-dark: #8d6424;
 }
 
 @layer base {

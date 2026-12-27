@@ -1,0 +1,43 @@
+---
+import { reviewSchema } from "@/lib/registration/schema"
+import RegistrationMissing from "@/site/components/sections/registration-missing.astro"
+import RegistrationRecord from "@/site/components/sections/registration-record.astro"
+import {
+    metadata,
+    refusals,
+    registrationMissing,
+    registrationRecord,
+} from "@/site/data/panel.data"
+import PanelLayout from "@/site/layouts/panel-layout.astro"
+
+export const prerender = false
+
+const { store } = Astro.locals.panel
+const { id = "" } = Astro.params
+
+if (Astro.request.method === "POST") {
+    const form = await Astro.request.formData().catch(() => new FormData())
+    const review = reviewSchema.safeParse(Object.fromEntries(form))
+    if (!review.success) return new Response(refusals.invalid, { status: 400 })
+    // Reading the page again after saving does not send the form twice.
+    if (await store.review(id, review.data))
+        return Astro.redirect(`/painel/cadastros/${id}?salvo`, 303)
+}
+
+const record = await store.find(id)
+if (!record) Astro.response.status = 404
+---
+
+<PanelLayout {...metadata}>
+    {
+        record ? (
+            <RegistrationRecord
+                data={registrationRecord}
+                record={record}
+                isSaved={Astro.url.searchParams.has("salvo")}
+            />
+        ) : (
+            <RegistrationMissing data={registrationMissing} />
+        )
+    }
+</PanelLayout>

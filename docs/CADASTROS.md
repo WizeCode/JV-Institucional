@@ -13,7 +13,7 @@ Como um Cadastro sai do site, onde fica e quem o vê. As decisões estão na
    ela falhar, a Candidata vê o erro com o link do WhatsApp, e o que digitou continua no
    formulário.
 4. Depois da resposta, sai o aviso por e-mail para a JadeVine.
-5. `/painel` lê o banco a cada visita e mostra a lista.
+5. `/painel` lê o banco a cada visita e mostra a lista, que filtra por status.
 
 **Repetição:** o botão trava durante o envio e o token do Turnstile só vale uma vez,
 então um clique duplo gera um só Cadastro.
@@ -47,12 +47,27 @@ configuração, o Cadastro e a resposta não mudam: fica só um código no log. 
 produção, nada vai para a JadeVine**, mesmo com `NOTICE_RECIPIENT` preenchido, e o assunto
 começa com `[Teste]`. Os textos estão em `site/data/email.data.ts`.
 
+## Análise
+
+`/painel/cadastros/<id>` é a ficha: os dados da Candidata, o WhatsApp dela, o status e a
+Observação. O status vai de qualquer um para qualquer outro. A ficha e o formulário que a
+salva são HTML puro, sem script.
+
+**Menor de 18:** pela data de nascimento, no dia do envio em Brasília. Também é calculado
+na consulta. Cadastros sem data de nascimento não são sinalizados, e a ficha mostra "Não
+informado" no que eles não têm.
+
+**Já enviou antes:** há um Cadastro mais antigo com o mesmo CPF. É calculado na consulta,
+não gravado, e a ficha leva a todos os outros do mesmo CPF, inclusive os mais novos.
+
 ## Quem entra no Painel
 
 O Cloudflare Access pede o login antes de o pedido chegar ao site. O Worker confere de
 novo a identidade que ele manda: assinatura, emissor, destinatário, validade e e-mail.
 Assim, um erro na configuração do Access não abre o Painel.
 
+- Toda alteração (qualquer pedido que não seja `GET` ou `HEAD`) precisa vir do próprio
+  Painel: sem o cabeçalho `Origin` dele, a trava recusa.
 - A trava é `site/lib/server/panel-guard.ts`. Ela vale para toda rota em `/painel`,
   inclusive as que ainda vão existir, e é ela que entrega o banco à página, em
   `Astro.locals.panel`.
@@ -101,6 +116,20 @@ e aprova qualquer um.
 produção, o Painel também recusa um emissor que não seja da Cloudflare: o emissor de
 teste só vale no Preview. O `cf` se recusa a publicar a produção sem os segredos, mas
 não confere isso no Preview.
+
+## Cookies e medição
+
+- O aviso de cookies aparece até a visitante escolher; o link "Gerenciar cookies" do
+  rodapé o reabre. A escolha fica no cookie `consentimento`.
+- O Pixel da Meta (`lib/measurement/`) só carrega depois do aceite, e só em
+  `www.jadevine.com.br`. Homologação e máquina local não mandam nada.
+- Retirar o aceite apaga `_fbp` e `_fbc` e recarrega a página. No formulário, o que
+  estava digitado se perde.
+- `Lead` sai depois da gravação confirmada, sem nenhum dado da Candidata. A coleta
+  automática (`autoConfig`) fica desligada.
+- **Correspondência avançada automática** é uma opção da conta, no Gerenciador de
+  Eventos da Meta, e o código não a controla. Ela precisa ficar **desligada**.
+- O Painel usa outro layout e não tem aviso nem Pixel.
 
 ## Logs
 

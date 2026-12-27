@@ -35,3 +35,11 @@ export function formatPhone(value: string) {
     const isMobile = value.replace(/\D/g, "")[2] === "9"
     return applyPattern(value, isMobile ? "(00) 00000-0000" : "(00) 0000-0000")
 }
+
+/** WhatsApp of a Candidata, or `null` when the number cannot have one. */
+export function phoneWhatsappUrl(digits: string) {
+    if (NATIONAL.test(digits)) return `https://wa.me/55${digits}`
+    return /^\+\d{8,15}$/.test(digits)
+        ? `https://wa.me/${digits.slice(1)}`
+        : null
+}
