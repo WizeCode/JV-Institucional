@@ -15,7 +15,10 @@ export type Target =
     /** A folder of local state: only the test suite uses it. */
     | { local: string }
 
-export class DatabaseError extends Error {}
+export class DatabaseError extends Error {
+    /** How many were saved before it failed. */
+    saved = 0
+}
 
 /**
  * Runs `cf`, which signs in with `cf auth login`. What it writes is never shown:
@@ -28,6 +31,11 @@ function cf(args: string[]) {
         env: { ...process.env, CF_SEND_TELEMETRY: "false" },
     })
     if (run.status === 0) return JSON.parse(run.stdout) as unknown
+    // The command line did not fit what the system allows.
+    if (run.error)
+        throw new DatabaseError(
+            "Não foi possível chamar o `cf`. Um Cadastro com texto grande demais não cabe no comando."
+        )
     const output = `${run.stdout}${run.stderr}`
     const known = /no such (table|column)|has no column named/.exec(output)
     throw new DatabaseError(
@@ -110,15 +118,20 @@ export function save(records: ImportRecord[], target: Target) {
     }
 
     let saved = 0
-    for (const batch of batches) {
-        const results = cf([
-            "d1",
-            "raw",
-            ...database,
-            "--batch",
-            JSON.stringify(batch),
-        ]) as { meta: { changes: number } }[]
-        for (const { meta } of results) saved += meta.changes
+    try {
+        for (const batch of batches) {
+            const results = cf([
+                "d1",
+                "raw",
+                ...database,
+                "--batch",
+                JSON.stringify(batch),
+            ]) as { meta: { changes: number } }[]
+            for (const { meta } of results) saved += meta.changes
+        }
+    } catch (error) {
+        if (error instanceof DatabaseError) error.saved = saved
+        throw error
     }
     return saved
 }

@@ -152,7 +152,7 @@ test("entra como importado, com os dados antigos, e não manda e-mail", async ({
     await expect(page.getByText("Menor de 18")).toHaveCount(0)
 })
 
-test("a exportação em JSON traz a data e o número de cada envio", async ({
+test("a exportação em JSON também entra, com a data de cada Cadastro", async ({
     page,
 }, testInfo) => {
     const lastName = `de Teste ${randomUUID()}`
@@ -164,7 +164,8 @@ test("a exportação em JSON traz a data e o número de cada envio", async ({
         status: "read",
         ip: "203.0.113.1",
         response: {
-            names: { first_name: "Zélia", last_name: lastName },
+            __fluent_form_embded_post_id: "1",
+            names: { first_name: `Zélia ${lastName}`, last_name: "" },
             input_mask_1: "20/05/1990",
             input_mask: "529.982.247-25",
             input_text: "Rua Fictícia, 50",
@@ -274,4 +275,45 @@ test("sem a linha de títulos, o resumo não repete os dados", ({}, testInfo) =>
     expect(run.code).toBe(1)
     for (const value of ["Zélia", "529", "@"])
         expect(run.output).not.toContain(value)
+})
+
+test("um JSON de outro formulário é recusado, e não entra em branco", ({}, testInfo) => {
+    const file = testInfo.outputPath("outro.json")
+    const entry = {
+        id: 1,
+        created_at: "2025-03-10 14:30:00",
+        response: { input_name: "Zélia de Teste", cpf: "529.982.247-25" },
+    }
+    writeFileSync(file, JSON.stringify([entry]))
+
+    const run = importCsv(file, ["--conferir"])
+
+    expect(run.code).toBe(1)
+    expect(run.output).toContain("Faltam colunas no arquivo: Nome")
+    expect(run.output).not.toContain("529")
+})
+
+test("a data sem zeros e a do horário de verão são lidas, a impossível não", async ({
+    page,
+}, testInfo) => {
+    const lastName = `de Teste ${randomUUID()}`
+    const file = testInfo.outputPath("datas.csv")
+    const base = fileOfOne(lastName)
+    // Brasília was two hours behind UTC in January 2019.
+    writeFileSync(file, base.replace("10/03/2025 14:30", "5/1/2019 9:05"))
+    expect(importCsv(file, local).code).toBe(0)
+
+    await page.goto(PANEL)
+    await page.getByRole("link", { name: `Zélia ${lastName}` }).click()
+    await expect(
+        page.getByText(/^Enviado em 05\/01\/2019.*09:05/)
+    ).toBeVisible()
+    expect(savedRegistrations(lastName)[0].sent_at).toBe(
+        "2019-01-05T11:05:00.000Z"
+    )
+
+    writeFileSync(file, base.replace("10/03/2025 14:30", "31/02/2025 10:00"))
+    expect(importCsv(file, ["--conferir"]).output).toMatch(
+        /data ou número de envio \(linhas.*\): 2\n/
+    )
 })

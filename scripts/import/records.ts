@@ -6,7 +6,7 @@ import { phoneDigits } from "@/lib/phone"
 
 /** The columns of the export: how each one is recognized by its title. */
 const COLUMNS = {
-    name: /^(nome|names?|input_name|name fields|nome completo)$/,
+    name: /^(nome|names?|input_name)$/,
     lastName: /^(sobrenome|last name)$/,
     birthDate: /nascimento/,
     cpf: /^cpf$/,
@@ -23,6 +23,8 @@ const COLUMNS = {
     id: /^(submission id|entry_id|id de envio)$/,
     sentAt: /^(submission create date|created_at|data de criacao do envio)$/,
     status: /^(submission status|entry_status|status de assinatura)$/,
+    // Known and not kept: the new table has the version of the new Política.
+    consent: /(politica de privacidade|termos e condicoes)/,
 }
 type Column = keyof typeof COLUMNS
 
@@ -57,29 +59,48 @@ const plain = (value: string) =>
 /** Fluent Forms puts a `'` before what a spreadsheet would take as a formula. */
 const clean = (value: string) => value.replace(/^'(?=[=+\-@\t\r\n])/, "").trim()
 
-/** Keeps the digits; a value with none stays as it came, so nothing is lost. */
+/** Keeps the digits; a value with words stays as it came, so nothing is lost. */
 const digitsOr = (digits: (value: string) => string, value: string) =>
-    digits(value) || value
+    /\p{Letter}/u.test(value) ? value : digits(value) || value
 
-/** The date of the export is the time of the site, which is that of Brasília. */
+const wallClock = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Sao_Paulo",
+    dateStyle: "short",
+    timeStyle: "medium",
+})
+/** How far the clock of Brasília was from UTC at an instant. */
+const offsetAt = (time: number) =>
+    Date.parse(`${wallClock.format(time).replace(" ", "T")}Z`) - time
+
+/**
+ * The date of the export is the time of the site, which is that of Brasília,
+ * with daylight saving time until 2019.
+ */
 function instant(value: string) {
     const match =
-        /^(?:(\d{4})-(\d{2})-(\d{2})|(\d{2})\/(\d{2})\/(\d{4}))[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(
+        /^(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2})\/(\d{1,2})\/(\d{4}))[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(
             value
         )
     if (!match) return null
     const [, y1, m1, d1, d2, m2, y2, hour, minute, second = "00"] = match
-    const day = `${y1 ?? y2}-${m1 ?? m2}-${d1 ?? d2}`
-    // Brazil has had no daylight saving time since 2019, and the site is newer.
-    const date = new Date(`${day}T${hour}:${minute}:${second}-03:00`)
-    return Number.isNaN(date.getTime()) ? null : date.toISOString()
+    const two = (part: string) => part.padStart(2, "0")
+    const day = `${y1 ?? y2}-${two(m1 ?? m2)}-${two(d1 ?? d2)}`
+    const asUtc = Date.parse(`${day}T${two(hour)}:${minute}:${second}Z`)
+    // A day that does not exist rolls over to another one.
+    if (Number.isNaN(asUtc) || !new Date(asUtc).toISOString().startsWith(day))
+        return null
+    return new Date(asUtc - offsetAt(asUtc - offsetAt(asUtc))).toISOString()
 }
 
+/** The options of the two questions of the old form, and nothing else. */
 function answer(value: string) {
-    if (/^sim\b/.test(plain(value))) return "yes"
-    if (/^nao\b/.test(plain(value))) return "no"
+    if (/^sim(, sou habilitado)?$/.test(plain(value))) return "yes"
+    if (/^nao( sou habilitado)?$/.test(plain(value))) return "no"
     return undefined
 }
+
+const yesNoColumn = (value?: "yes" | "no") =>
+    value ? (value === "yes" ? "1" : "0") : ""
 
 /** How the summary names each field that the new form would not accept. */
 const FIELD_NAMES: Record<string, string> = {
@@ -125,17 +146,31 @@ export interface ImportRecord {
 
 export interface Reading {
     records: ImportRecord[]
-    /** Numbers of the lines, as a spreadsheet counts them. */
+    /** Titles of columns that are not brought. */
+    ignoredColumns: string[]
+    /**
+     * Where each problem is: numbers of the lines, as a spreadsheet counts
+     * them, or of the entries in the old site.
+     */
     refusedByTheNewForm: Map<string, number[]>
     discarded: number[]
     withoutDateOrId: number[]
     repeated: number[]
+    malformed: number[]
 }
 
 export type ReadingResult =
-    Reading | { missingColumns: string[]; unknownColumns: string[] }
+    | Reading
+    | {
+          missingColumns: string[]
+          unknownColumns: string[]
+          isMissingDateOrId: boolean
+      }
 
-export function readRecords([header = [], ...rows]: string[][]): ReadingResult {
+export function readRecords(
+    [header = [], ...rows]: string[][],
+    { numberByEntry = false } = {}
+): ReadingResult {
     const columns: Partial<Record<Column, number>> = {}
     const unknown: string[] = []
     header.forEach((title, index) => {
@@ -148,26 +183,37 @@ export function readRecords([header = [], ...rows]: string[][]): ReadingResult {
         else unknown.push(title)
     })
     const missing = REQUIRED.filter(([column]) => columns[column] === undefined)
+    // A file without a header would have personal data here.
+    const unknownColumns =
+        Object.keys(columns).length < SURELY_A_HEADER ? [] : unknown
     if (missing.length)
         return {
             missingColumns: missing.map(([, title]) => title),
-            // A file without a header would have personal data here.
-            unknownColumns:
-                Object.keys(columns).length < SURELY_A_HEADER ? [] : unknown,
+            unknownColumns,
+            isMissingDateOrId: missing.some(
+                ([column]) => column === "id" || column === "sentAt"
+            ),
         }
 
     const reading: Reading = {
         records: [],
+        ignoredColumns: unknownColumns,
         refusedByTheNewForm: new Map(),
         discarded: [],
         withoutDateOrId: [],
         repeated: [],
+        malformed: [],
     }
     const seen = new Set<string>()
     rows.forEach((row, index) => {
-        const line = index + 2
         const read = (column: Column) => clean(row[columns[column] ?? -1] ?? "")
         if (row.every((value) => !value.trim())) return
+        const line =
+            (numberByEntry && Number(read("id"))) ||
+            index + (numberByEntry ? 1 : 2)
+        // Read by position, a shifted line would mix up the fields.
+        if (row.length !== header.length)
+            return void reading.malformed.push(line)
         // What the client threw away in the old site does not come back.
         if (/^(trashed|trash|spam)$/.test(plain(read("status"))))
             return void reading.discarded.push(line)
@@ -180,16 +226,14 @@ export function readRecords([header = [], ...rows]: string[][]): ReadingResult {
 
         let firstName = read("name")
         let lastName = read("lastName")
-        if (columns.lastName === undefined) {
+        // One column, or one field of the two, may hold the whole name.
+        if (!lastName) {
             const [first = "", ...rest] = firstName.split(/\s+/)
             firstName = first
             lastName = rest.join(" ")
         }
         const credit = answer(read("hasCreditRestriction"))
         const license = answer(read("hasDriversLicense"))
-        const flag = (value?: "yes" | "no") =>
-            value ? (value === "yes" ? "1" : "0") : ""
-
         const { error } = registrationSchema.safeParse({
             firstName,
             lastName,
@@ -208,7 +252,10 @@ export function readRecords([header = [], ...rows]: string[][]): ReadingResult {
         })
         for (const { path, message } of error?.issues ?? []) {
             const field = String(path[0])
-            const reason = `${FIELD_NAMES[field]} (${PROBLEMS[message]})`
+            // An answer that is there, but is none of the options.
+            const isUnknown = message === "required" && !!read(field as Column)
+            const problem = PROBLEMS[isUnknown ? "invalid" : message]
+            const reason = `${FIELD_NAMES[field]} (${problem})`
             const lines = reading.refusedByTheNewForm.get(reason) ?? []
             reading.refusedByTheNewForm.set(reason, [...lines, line])
         }
@@ -227,8 +274,8 @@ export function readRecords([header = [], ...rows]: string[][]): ReadingResult {
             email: read("email"),
             phone: digitsOr(phoneDigits, read("phone")),
             instagram: read("instagram"),
-            hasCreditRestriction: flag(credit),
-            hasDriversLicense: flag(license),
+            hasCreditRestriction: yesNoColumn(credit),
+            hasDriversLicense: yesNoColumn(license),
             about: read("about").replaceAll("\r\n", "\n"),
         })
     })

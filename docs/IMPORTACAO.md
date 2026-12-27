@@ -1,7 +1,7 @@
 # Importação dos Cadastros antigos
 
-Um comando, rodado na máquina da WizeCode, lê o CSV exportado do WordPress (Fluent
-Forms) e grava os Cadastros antigos no banco do Painel. O arquivo real tem CPF e
+Um comando, rodado na máquina da WizeCode, lê a exportação do WordPress (Fluent
+Forms), em JSON ou CSV, e grava os Cadastros antigos no banco do Painel. O arquivo real tem CPF e
 restrição de crédito: **nunca o coloque no repositório**, em PR, issue, e-mail ou
 conversa. A importação real acontece uma vez, na virada.
 
@@ -9,10 +9,15 @@ conversa. A importação real acontece uma vez, na virada.
 
 - Cada Cadastro entra com a data original (hora de Brasília), status **nova** e origem
   **importação**. Nenhum e-mail é enviado.
-- Dados que o formulário novo recusaria (CPF inválido, data que não existe) **entram
-  como estão**. O resumo mostra só o número da linha da planilha.
-- Ficam de fora, também apontados pelo número da linha: o que está na lixeira ou
-  marcado como spam, o que não tem data ou número de envio e número de envio repetido.
+- Dados que o formulário novo recusaria (CPF inválido, data que não existe) **entram**.
+  O resumo mostra o motivo e só o número: a linha da planilha no CSV, o `ID de envio`
+  no JSON. CPF, CEP e telefone são guardados só com os algarismos.
+- Resposta que o Cadastro antigo não tem fica como **não informado**, nunca como "Não".
+- Ficam de fora, também apontados pelo número: o que está na lixeira ou marcado como
+  spam, o que não tem data ou `ID de envio`, `ID de envio` repetido e linha com colunas
+  a mais ou a menos.
+- Cadastros de teste feitos no site antigo entram também: ponha-os na lixeira do
+  WordPress antes de exportar.
 - Rodar de novo não duplica nem apaga a Análise já feita: o número de envio do site
   antigo identifica cada Cadastro. Um importado que foi excluído não volta.
 - Todos entram como **nova**. A cliente precisa marcar como aprovadas as Revendedoras
@@ -21,14 +26,15 @@ conversa. A importação real acontece uma vez, na virada.
 
 ## Roteiro
 
-1. No WordPress: **Fluent Forms → Entries**, formulário de cadastro, **Export → CSV**,
-   com todos os campos e também o número do envio e a data de criação (`ID de envio` e
-   `Data de criação do envio`). Salve fora da pasta do repositório.
+1. No WordPress: **Fluent Forms → Entries**, formulário de cadastro, **Export → JSON**.
+   O JSON traz sempre a data e o número de cada Cadastro. Salve fora da pasta do
+   repositório. Também serve o CSV, desde que venha com as colunas `ID de envio` e
+   `Data de criação do envio`; sem elas o comando recusa o arquivo.
 2. No repositório, na `development` atualizada: `npm ci`.
 3. Confira o arquivo, sem gravar nada:
 
     ```bash
-    npm run import:cadastros -- /caminho/arquivo.csv --conferir
+    npm run import:cadastros -- /caminho/arquivo.json --conferir
     ```
 
     Se faltar uma coluna, o comando diz qual e mostra os títulos que não reconheceu.
@@ -47,13 +53,15 @@ conversa. A importação real acontece uma vez, na virada.
    digitar `produção`:
 
     ```bash
-    npm run import:cadastros -- /caminho/arquivo.csv --producao
+    npm run import:cadastros -- /caminho/arquivo.json --producao
     ```
 
 7. Compare no Painel a quantidade e alguns Cadastros com a tela do WordPress.
-8. **Apague o CSV**, inclusive da pasta de downloads e da lixeira.
+8. **Apague o arquivo exportado**, inclusive da pasta de downloads e da lixeira.
 
-Se o comando parar no meio, resolva o erro e rode de novo.
+Se o comando parar no meio, resolva o erro e rode de novo. Rode em um computador só
+seu: enquanto grava, os dados passam pela linha de comando do `cf`, que outros usuários
+da mesma máquina poderiam ver.
 
 ## Desfazer
 

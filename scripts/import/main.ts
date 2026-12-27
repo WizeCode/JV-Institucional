@@ -7,7 +7,7 @@ import { readRecords, type Reading } from "./records"
 
 const USAGE = `Uso: npm run import:cadastros -- arquivo <destino>
 
-O arquivo é a exportação dos envios no Fluent Forms, em CSV ou JSON.
+O arquivo é a exportação dos Cadastros no Fluent Forms, em JSON ou CSV.
 
   --conferir      só lê o arquivo e mostra o resumo; não grava nada
   --homologacao   grava no banco de homologação (só arquivo fictício)
@@ -29,8 +29,8 @@ function target(flag?: string, folder?: string): Target | "check" | null {
     return flag === "--local" && folder ? { local: folder } : null
 }
 
-/** Only line numbers: nothing of a Cadastro is ever written on the screen. */
-function summary(reading: Reading) {
+/** Only numbers: nothing of a Cadastro is ever written on the screen. */
+function printSummary(reading: Reading, numbers: string) {
     const lists: [string, number[]][] = [
         [
             "Ficam de fora por estarem na lixeira ou como spam",
@@ -41,17 +41,25 @@ function summary(reading: Reading) {
             reading.withoutDateOrId,
         ],
         ["Ficam de fora por repetirem o número de envio", reading.repeated],
+        [
+            "Ficam de fora por terem colunas a mais ou a menos",
+            reading.malformed,
+        ],
     ]
     console.log(`Cadastros no arquivo para importar: ${reading.records.length}`)
     if (reading.refusedByTheNewForm.size)
         console.log(
-            "Entram como estão, mas o formulário novo recusaria (linhas da planilha):"
+            `Entram como estão, mas o formulário novo recusaria (${numbers}):`
         )
     for (const [reason, lines] of reading.refusedByTheNewForm)
         console.log(`  ${reason}: ${lines.join(", ")}`)
     for (const [title, lines] of lists)
         if (lines.length)
-            console.log(`${title} (linhas da planilha): ${lines.join(", ")}`)
+            console.log(`${title} (${numbers}): ${lines.join(", ")}`)
+    if (reading.ignoredColumns.length)
+        console.log(
+            `Colunas que não são trazidas: ${reading.ignoredColumns.join(" | ")}`
+        )
 }
 
 async function confirm() {
@@ -95,12 +103,12 @@ export async function main([file, flag, folder]: string[]) {
         )
         return 1
     }
-    const reading = readRecords(rows)
+    const reading = readRecords(rows, { numberByEntry: isJson })
     if ("missingColumns" in reading) {
         console.error(
             `Faltam colunas no arquivo: ${reading.missingColumns.join(", ")}.`
         )
-        if (reading.missingColumns.some((column) => / envio$/.test(column)))
+        if (reading.isMissingDateOrId)
             console.error(
                 "Exporte de novo do WordPress, em JSON ou com essas duas colunas. Sem a data não há como contar os 2 anos, e a data não é inventada."
             )
@@ -110,7 +118,7 @@ export async function main([file, flag, folder]: string[]) {
             )
         return 1
     }
-    summary(reading)
+    printSummary(reading, isJson ? "ID de envio" : "linhas da planilha")
     if (destination === "check") return 0
 
     if (flag === "--producao" && !(await confirm())) {
@@ -127,6 +135,8 @@ export async function main([file, flag, folder]: string[]) {
     } catch (error) {
         if (!(error instanceof DatabaseError)) throw error
         console.error(error.message)
+        if (error.saved)
+            console.error(`Antes do erro, ${error.saved} foram gravados.`)
         console.error("Depois de resolver, rode de novo: nada se repete.")
         return 1
     }
