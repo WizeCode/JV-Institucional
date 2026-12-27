@@ -1,7 +1,7 @@
 ---
 import { buttonVariants } from "@/lib/button-variants"
 import { cn } from "@/lib/utils"
-import { PRINT_SCRIPT } from "@/site/lib/print-script"
+import { PANEL_SCRIPTS } from "@/site/lib/panel-scripts"
 
 /**
  * Opens the print dialog of the browser. Without JavaScript it stays hidden. One
@@ -24,4 +24,4 @@ interface Props {
 >
     <slot />
 </button>
-<script is:inline set:html={PRINT_SCRIPT} />
+<script is:inline set:html={PANEL_SCRIPTS.print} />

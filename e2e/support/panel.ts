@@ -73,3 +73,7 @@ export function randomCpf() {
     }
     return digits.join("")
 }
+
+/** Waits until the Painel says that the Análise was saved. */
+export const expectSaved = (page: Page) =>
+    expect(page.getByRole("status")).toHaveText("Análise salva.")

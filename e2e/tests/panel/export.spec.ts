@@ -4,6 +4,7 @@ import type { APIRequestContext, Page } from "@playwright/test"
 import { STAGING_URL } from "../../site/ports.mjs"
 import { auditOf } from "../../support/database"
 import {
+    expectSaved,
     identity,
     openRecord,
     PANEL,
@@ -140,7 +141,7 @@ test("respeita o filtro de status junto com a busca", async ({
     await signInAs(page)
     await openRecord(page, kept)
     await page.getByRole("radio", { name: "Aprovada" }).check()
-    await page.getByRole("button", { name: "Salvar" }).click()
+    await expectSaved(page)
     await page.goto(`${PANEL}?status=approved`)
     await search(page, tag)
     const [, ...rows] = lines((await download(page)).text)

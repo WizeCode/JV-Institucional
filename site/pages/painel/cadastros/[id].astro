@@ -17,7 +17,8 @@ const { id = "" } = Astro.params
 
 if (Astro.request.method === "POST") {
     const form = await Astro.request.formData().catch(() => new FormData())
-    const review = reviewSchema.safeParse(Object.fromEntries(form))
+    // Only what changed comes, so that an old tab does not undo the rest.
+    const review = reviewSchema.partial().safeParse(Object.fromEntries(form))
     if (!review.success) return new Response(refusals.invalid, { status: 400 })
     // Reading the page again after saving does not send the form twice.
     if (await store.review(id, review.data))
