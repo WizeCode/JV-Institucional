@@ -24,7 +24,7 @@ const { title, description, link } = Astro.props.data
 ---
 
 <PageTop title={title}>
-    <p class="mt-6 mb-8 max-w-[40ch] text-xl text-chrome-muted">
+    <p class="mt-6 mb-8 max-w-[40ch] text-xl text-chrome-muted max-lg:mx-auto">
         {description}
     </p>
     <ButtonLink href={link.href}>{link.label}</ButtonLink>

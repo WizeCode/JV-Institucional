@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test"
 import { baseURL } from "../../support/env"
 import { expectContrast } from "../../support/readability"
+import { waitForMotion } from "../../support/motion"
 import { expect, test } from "../../support/test"
 import { expectReferenceText } from "../../support/text"
 
@@ -126,6 +127,7 @@ test.describe("menu no celular", () => {
             await expect(link(page, name)).toBeInViewport()
             await expect(link(page, name)).toHaveAttribute("href", href)
         }
+        await waitForMotion(menu(page))
         await expectContrast(page)
 
         await closer(page).tap()

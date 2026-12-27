@@ -41,7 +41,7 @@ const iconButton = "grid size-11 place-items-center rounded-xl"
         popover
         role="dialog"
         aria-label={title}
-        class="inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(20rem,85%)] flex-col overflow-y-auto bg-chrome px-6 py-3.5 text-chrome-foreground backdrop:bg-foreground/70 open:flex lg:open:hidden"
+        class="inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(20rem,85%)] flex-col overflow-y-auto bg-chrome px-6 py-3.5 text-chrome-foreground backdrop:bg-foreground/70 open:flex motion-safe:translate-x-full motion-safe:transition-[translate,display,overlay] motion-safe:transition-discrete motion-safe:duration-300 motion-safe:ease-out motion-safe:backdrop:opacity-0 motion-safe:backdrop:transition-[opacity,display,overlay] motion-safe:backdrop:transition-discrete motion-safe:backdrop:duration-300 motion-safe:open:translate-x-0 motion-safe:open:backdrop:opacity-100 lg:open:hidden motion-safe:starting:open:translate-x-full motion-safe:starting:open:backdrop:opacity-0"
     >
         <button
             type="button"
