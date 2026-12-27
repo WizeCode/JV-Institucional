@@ -79,8 +79,11 @@ test("importar duas vezes leva cada Cadastro antigo uma só vez ao Painel", asyn
     }
 
     await page.getByRole("link", { name: NAMES[0] }).click()
+    await page.waitForURL(/\/painel\/cadastros\//)
     await expect(
-        page.getByText(/^Enviado em 10\/03\/2025.*14:30/)
+        page
+            .getByText(/^Enviado em 10\/03\/2025.*14:30/)
+            .filter({ visible: true })
     ).toBeVisible()
     await expect(page.getByRole("definition")).toHaveText([
         "Amélia",
@@ -98,7 +101,9 @@ test("importar duas vezes leva cada Cadastro antigo uma só vez ao Painel", asyn
         'Primeira linha, com vírgula e "aspas".\nSegunda linha.',
     ])
     // The one of 2019 has the same CPF, so this one was sent before.
-    await expect(page.getByText("Já enviou antes")).toBeVisible()
+    await expect(
+        page.getByText("Já enviou antes").filter({ visible: true })
+    ).toBeVisible()
 })
 
 test("o resumo aponta as linhas só pelo número, sem dado de ninguém", async () => {
@@ -142,6 +147,7 @@ test("entra como importado, com os dados antigos, e não manda e-mail", async ({
 
     await page.goto(PANEL)
     await page.getByRole("link", { name: NAMES[1] }).click()
+    await page.waitForURL(/\/painel\/cadastros\//)
     const answers = page.getByRole("definition")
     await expect(answers.nth(2)).toHaveText("31/02/1990")
     // Not answered is not the same as "Não".
@@ -151,8 +157,11 @@ test("entra como importado, com os dados antigos, e não manda e-mail", async ({
     // A year with two digits is kept as typed, and says nothing about the age.
     await page.goto(PANEL)
     await page.getByRole("link", { name: NAMES[3] }).click()
+    await page.waitForURL(/\/painel\/cadastros\//)
     await expect(answers.nth(2)).toHaveText("30/05/90")
-    await expect(page.getByText("Menor de 18")).toHaveCount(0)
+    await expect(
+        page.getByText("Menor de 18").filter({ visible: true })
+    ).toHaveCount(0)
 })
 
 test("a exportação em JSON também entra, com a data de cada Cadastro", async ({
@@ -189,8 +198,11 @@ test("a exportação em JSON também entra, com a data de cada Cadastro", async 
 
     await page.goto(PANEL)
     await page.getByRole("link", { name: `Zélia ${lastName}` }).click()
+    await page.waitForURL(/\/painel\/cadastros\//)
     await expect(
-        page.getByText(/^Enviado em 10\/03\/2025.*14:30/)
+        page
+            .getByText(/^Enviado em 10\/03\/2025.*14:30/)
+            .filter({ visible: true })
     ).toBeVisible()
     await expect(page.getByRole("definition").nth(1)).toHaveText(lastName)
     await expect(page.getByRole("definition").last()).toHaveText(
@@ -227,8 +239,11 @@ test("o arquivo salvo de novo pelo Excel também entra", async ({
 
     await page.goto(PANEL)
     await page.getByRole("link", { name: `Zélia ${lastName}` }).click()
+    await page.waitForURL(/\/painel\/cadastros\//)
     await expect(
-        page.getByText(/^Enviado em 10\/03\/2025.*14:30/)
+        page
+            .getByText(/^Enviado em 10\/03\/2025.*14:30/)
+            .filter({ visible: true })
     ).toBeVisible()
 })
 
@@ -310,8 +325,11 @@ test("a data sem zeros e a do horário de verão são lidas, a impossível não"
 
     await page.goto(PANEL)
     await page.getByRole("link", { name: `Zélia ${lastName}` }).click()
+    await page.waitForURL(/\/painel\/cadastros\//)
     await expect(
-        page.getByText(/^Enviado em 05\/01\/2019.*09:05/)
+        page
+            .getByText(/^Enviado em 05\/01\/2019.*09:05/)
+            .filter({ visible: true })
     ).toBeVisible()
     expect(savedRegistrations(lastName)[0].sent_at).toBe(
         "2019-01-05T11:05:00.000Z"

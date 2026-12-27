@@ -1,0 +1,140 @@
+import type { APIRequestContext, Page } from "@playwright/test"
+import { STAGING_URL } from "../../site/ports.mjs"
+import { auditOf } from "../../support/database"
+import {
+    identity,
+    openRecord,
+    PANEL,
+    randomCpf,
+    requireLocalSite,
+    signIn,
+} from "../../support/panel"
+import { body, fullName, post } from "../../support/registration"
+import { expect, test } from "../../support/test"
+
+test.beforeEach(requireLocalSite)
+test.beforeEach(({ page }) => signIn(page))
+
+/** A fictitious Cadastro with a CPF of its own, already in the Painel. */
+async function send(request: APIRequestContext, change = {}) {
+    const data = body({ cpf: randomCpf(), ...change })
+    expect((await post(request, data, { site: STAGING_URL })).ok()).toBe(true)
+    return data
+}
+
+/** Counts the calls instead of opening the dialog of the browser. */
+const watchPrint = (page: Page) =>
+    page.addInitScript(() => {
+        window.print = () => {
+            document.body.dataset.printed = "yes"
+        }
+    })
+
+/** How many sheets of A4 the page takes. */
+async function sheets(page: Page) {
+    const pdf = await page.pdf({ format: "A4" })
+    return pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length
+}
+
+const printButton = (page: Page) =>
+    page.getByRole("button", { name: "Imprimir", exact: true })
+
+test("a ficha impressa traz os dados, o status e a Observação em uma folha", async ({
+    page,
+    request,
+}) => {
+    await watchPrint(page)
+    const data = await send(request)
+    await openRecord(page, data)
+    await page.getByRole("radio", { name: "Em análise" }).check()
+    await page.getByRole("textbox", { name: "Observação" }).fill("Ligar antes.")
+    await page.getByRole("button", { name: "Salvar" }).click()
+
+    await printButton(page).click()
+    await expect(page.locator("body")).toHaveAttribute("data-printed", "yes")
+
+    await page.emulateMedia({ media: "print" })
+    await expect(page.getByRole("banner")).toBeHidden()
+    await expect(page.getByRole("button")).toHaveCount(0)
+    await expect(page.getByRole("textbox")).toHaveCount(0)
+    await expect(page.getByRole("link")).toHaveCount(0)
+    await expect(
+        page.getByRole("heading", { name: fullName(data) })
+    ).toHaveCount(1)
+    for (const text of [data.address, data.email, "Em análise", "Ligar antes."])
+        await expect(page.getByRole("definition").getByText(text)).toBeVisible()
+    expect(await sheets(page)).toBe(1)
+})
+
+/** The list of the Cadastros of one test, found by the city they share. */
+async function listOf(page: Page, request: APIRequestContext, count: number) {
+    const city = `Cidade ${randomCpf()}`
+    const sent = []
+    for (let index = 0; index < count; index++)
+        sent.push(await send(request, { city }))
+    await page.goto(PANEL)
+    await page.getByRole("searchbox", { name: "Buscar" }).fill(city)
+    await page.getByRole("button", { name: "Buscar" }).click()
+    return sent
+}
+
+const printSheets = (page: Page) =>
+    page.getByRole("button", { name: "Imprimir fichas" }).click()
+
+test("sem marcar nenhuma, imprime todas as da busca, uma por folha", async ({
+    page,
+    request,
+}) => {
+    await watchPrint(page)
+    const sent = await listOf(page, request, 3)
+    await printSheets(page)
+
+    for (const data of sent)
+        await expect(
+            page.getByRole("heading", { name: fullName(data) })
+        ).toBeVisible()
+    await expect(page.getByText("3 fichas")).toBeVisible()
+    await printButton(page).click()
+    await expect(page.locator("body")).toHaveAttribute("data-printed", "yes")
+    await page.emulateMedia({ media: "print" })
+    expect(await sheets(page)).toBe(3)
+})
+
+test("com fichas marcadas, imprime só elas e registra quantas", async ({
+    page,
+    request,
+}) => {
+    const [first, second, third] = await listOf(page, request, 3)
+    const email = `impressao.${randomCpf()}@example.com`
+    await page
+        .context()
+        .setExtraHTTPHeaders(await identity({ claims: { email } }))
+    for (const data of [first, third])
+        await page
+            .getByRole("checkbox", { name: `Marcar ${fullName(data)}` })
+            .check()
+    await printSheets(page)
+
+    await expect(page.getByText("2 fichas")).toBeVisible()
+    await expect(
+        page.getByRole("heading", { name: fullName(second) })
+    ).toHaveCount(0)
+    expect(auditOf(email)).toMatchObject([{ action: "export", quantity: 2 }])
+})
+
+test("quem não entrou não imprime", async ({ request }) => {
+    const data = await send(request)
+    const answer = await request.post(`${PANEL}/imprimir`, {
+        headers: { Origin: STAGING_URL },
+        form: { q: data.city },
+    })
+    expect(answer.status()).toBe(403)
+    expect(await answer.text()).not.toContain(data.lastName)
+})
+
+test("o endereço da impressão, aberto direto, volta à lista", async ({
+    page,
+}) => {
+    await page.goto(`${PANEL}/imprimir`)
+    expect(page.url()).toBe(PANEL)
+})

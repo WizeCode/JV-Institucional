@@ -51,7 +51,7 @@ começa com `[Teste]`. Os textos estão em `site/data/email.data.ts`.
 
 `/painel/cadastros/<id>` é a ficha: os dados da Candidata, o WhatsApp dela, o status e a
 Observação. O status vai de qualquer um para qualquer outro. A ficha e o formulário que a
-salva são HTML puro, sem script.
+salva são HTML puro; o único script é o do botão Imprimir.
 
 **Menor de 18:** pela data de nascimento, no dia do envio em Brasília. Também é calculado
 na consulta. Cadastros sem data de nascimento não são sinalizados, e a ficha mostra "Não
@@ -73,6 +73,19 @@ filtro ativos: `;` entre as colunas e marca UTF-8, como o Excel em português es
 começaria uma fórmula (`=`, `+`, `-`, `@`) ganha um apóstrofo na frente; no Instagram,
 o `@` de um nome de usuário sai. O arquivo tem todos os dados das Candidatas: depois de
 baixado, o site não o alcança mais, nem pelo prazo nem pela exclusão.
+
+## Impressão
+
+**Ficha:** o botão Imprimir, ou o Ctrl+P do navegador, leva ao papel só a folha do
+Cadastro, com o status e a Observação (`registration-sheet.astro`). Mostra o que está
+salvo, não o que está sendo digitado.
+
+**Várias:** "Imprimir fichas" manda por `POST /painel/imprimir` as marcadas na lista ou,
+sem nenhuma marcada, todas as da busca e do filtro, uma por folha. É registrada como
+exportação.
+
+**Script:** o botão precisa de um, o único do Painel (`site/lib/print-script.ts`). A
+política da trava libera só esse texto, pelo hash. Sem JavaScript o botão não aparece.
 
 ## Exclusão e prazo
 
