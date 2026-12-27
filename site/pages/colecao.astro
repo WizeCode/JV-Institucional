@@ -1,0 +1,11 @@
+---
+import PageTop from "@/site/components/sections/page-top.astro"
+import PhotoGallery from "@/site/components/sections/photo-gallery.astro"
+import { gallery, metadata, pageTop } from "@/site/data/collection.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout {...metadata} canonical="/colecao">
+    <PageTop title={pageTop.title} />
+    <PhotoGallery data={gallery} />
+</BaseLayout>

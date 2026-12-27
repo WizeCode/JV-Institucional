@@ -81,6 +81,7 @@ diferença; se difere sem querer, corrija o site.
 | Referência | De onde veio |
 | --- | --- |
 | `politica-de-privacidade` | WordPress, lido da página pública em dezembro de 2026: o `innerText` do conteúdo principal numa janela de 1440 px |
+| `colecao` | WordPress, dezembro de 2026: o `innerText` de `/colecao` seguido do de seu único catálogo |
 | `formulario` | WordPress, lido do mesmo jeito em dezembro de 2026 |
 | `header`, `footer` | versão A do protótipo aprovado |
 
