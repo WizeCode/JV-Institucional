@@ -6,14 +6,16 @@ import type {
     Review,
 } from "../types"
 
+interface D1Statement {
+    run(): Promise<unknown>
+    all<Row>(): Promise<{ results: Row[] }>
+}
+
 /** The part of a D1 database in use here. */
 export interface D1Binding {
-    prepare(sql: string): {
-        bind(...values: unknown[]): {
-            run(): Promise<unknown>
-            all<Row>(): Promise<{ results: Row[] }>
-        }
-    }
+    prepare(sql: string): { bind(...values: unknown[]): D1Statement }
+    /** All of them or none. */
+    batch(statements: D1Statement[]): Promise<{ results: unknown[] }[]>
 }
 
 interface SummaryRow {
@@ -28,6 +30,7 @@ interface SummaryRow {
 }
 
 interface RecordRow extends SummaryRow {
+    expires_at: string | null
     cpf: string
     email: string
     phone: string
@@ -49,6 +52,25 @@ const SENT_BEFORE = `EXISTS (
     WHERE earlier.cpf = r.cpf AND r.cpf <> ''
         AND (earlier.sent_at, earlier.rowid) < (r.sent_at, r.rowid)
 ) AS sent_before`
+
+const isoAfter = (column: string, time: string) =>
+    `strftime('%Y-%m-%dT%H:%M:%fZ', ${column}, '${time}')`
+
+/**
+ * From when the daily routine deletes a Cadastro: 2 years after it was sent and,
+ * for an imported one, not before 90 days in the Painel, so that the client can
+ * approve who already is a Revendedora. The only place with this rule: the
+ * routine and the record both use it. `NULL`, which no comparison matches, keeps
+ * the Cadastro: it is so for an approved one, and for a date that cannot be read.
+ */
+const EXPIRES_AT = `CASE
+    WHEN status = 'approved' THEN NULL
+    WHEN source = 'import' THEN max(
+        ${isoAfter("sent_at", "+2 years")},
+        ${isoAfter("imported_at", "+90 days")}
+    )
+    ELSE ${isoAfter("sent_at", "+2 years")}
+END`
 
 const answer = (value: number | null) => (value === null ? null : value === 1)
 
@@ -112,7 +134,7 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
     async find(id) {
         const { results } = await database
             .prepare(
-                `SELECT *, ${SENT_BEFORE}
+                `SELECT *, ${SENT_BEFORE}, ${EXPIRES_AT} AS expires_at
                  FROM registrations AS r
                  WHERE id = ?`
             )
@@ -146,6 +168,7 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
             sentAt: new Date(row.sent_at),
             status: row.status,
             note: row.note,
+            expiresAt: row.expires_at ? new Date(row.expires_at) : null,
             sentBefore: row.sent_before === 1,
             others: others.results.map((other) => ({
                 id: other.id,
@@ -153,6 +176,39 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
                 status: other.status,
             })),
         }
+    },
+
+    async remove(id, email) {
+        const [, deleted] = await database.batch([
+            // First, while the Cadastro is still there to be counted.
+            database
+                .prepare(
+                    `INSERT INTO audit_log (action, email, done_at, quantity)
+                     SELECT 'delete', ?, ?, count(*) FROM registrations
+                     WHERE id = ? HAVING count(*) > 0`
+                )
+                .bind(email, new Date().toISOString(), id),
+            database
+                .prepare("DELETE FROM registrations WHERE id = ? RETURNING id")
+                .bind(id),
+        ])
+        return deleted.results.length > 0
+    },
+
+    async removeExpired() {
+        const now = new Date().toISOString()
+        await database.batch([
+            database
+                .prepare(
+                    `INSERT INTO audit_log (action, done_at, quantity)
+                     SELECT 'expire', ?1, count(*) FROM registrations
+                     WHERE ${EXPIRES_AT} <= ?1 HAVING count(*) > 0`
+                )
+                .bind(now),
+            database
+                .prepare(`DELETE FROM registrations WHERE ${EXPIRES_AT} <= ?`)
+                .bind(now),
+        ])
     },
 
     async review(id, { status, note }: Review) {

@@ -16,6 +16,7 @@ import { formatDay } from "@/site/lib/panel-format"
  *     data={registrationList}
  *     registrations={registrations}
  *     status={status}
+ *     isDeleted={isDeleted}
  * />
  * ```
  */
@@ -25,6 +26,8 @@ export interface RegistrationListData {
     statuses: Record<RegistrationStatus, string>
     flags: { sentBefore: string; minor: string }
     filter: { label: string; all: string }
+    /** Shown right after a deletion. */
+    deleted: string
     empty: { title: string; description: string }
     emptyFilter: { title: string; description: string }
 }
@@ -34,9 +37,11 @@ interface Props {
     registrations: RegistrationSummary[]
     /** The one being shown; all of them when absent. */
     status?: RegistrationStatus
+    /** A Cadastro has just been deleted. */
+    isDeleted?: boolean
 }
 
-const { data, registrations, status: current } = Astro.props
+const { data, registrations, status: current, isDeleted = false } = Astro.props
 const { title, columns, statuses, flags, filter } = data
 const empty = current ? data.emptyFilter : data.empty
 const filters = [
@@ -51,6 +56,13 @@ const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
 ---
 
 <h1 class="text-[clamp(1.875rem,3.4vw,2.75rem)] tracking-[-0.02em]">{title}</h1>
+{
+    isDeleted && (
+        <p role="status" class="mt-4 font-semibold">
+            {data.deleted}
+        </p>
+    )
+}
 <nav aria-label={filter.label} class="mt-6">
     <ul class="flex flex-wrap gap-2">
         {
