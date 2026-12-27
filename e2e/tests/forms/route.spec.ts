@@ -47,7 +47,7 @@ test("o Cadastro guarda cada campo num formato único, com a versão da Polític
             has_credit_restriction: 1,
             has_drivers_license: 0,
             about: "Já vendi semijoias.",
-            policy_version: "2026-12-27",
+            policy_version: "2026-12-27.3",
             source: "site",
             status: "new",
         }),
