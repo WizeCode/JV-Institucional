@@ -60,7 +60,8 @@ com um Pixel falso que só anota as chamadas. O proxy do teste barra o que escap
 
 A suíte sobe, ao lado do site, um D1 local com as migrações do repositório e um serviço
 que faz o papel do Turnstile e do emissor do Access (`e2e/site/stub.mjs`). Cada execução
-começa com o banco vazio. O que nenhuma tela mostra (formato gravado, versão da Política,
+começa com o banco vazio. A importação é testada rodando o comando com `--local`, que só existe
+para a suíte, sobre o arquivo fictício de `e2e/fixtures/`. O que nenhuma tela mostra (formato gravado, versão da Política,
 origem) é lido direto desse D1, por `e2e/support/database.ts`; o que uma tela mostra é
 conferido na tela. A caixa de e-mail é simulada pelo motor local: nada é enviado, e
 `e2e/support/mailbox.ts` lê o que sairia. Só os sites que a suíte sobe recebem formulário;

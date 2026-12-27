@@ -45,3 +45,16 @@ export function savedRegistrations(lastName: string) {
         database.close()
     }
 }
+
+/** What the routine or the client do: takes a Cadastro out of the table. */
+export function deleteRegistrations(lastName: string) {
+    const database = open({ readOnly: false })
+    try {
+        database.exec("PRAGMA busy_timeout = 5000")
+        database
+            .prepare("DELETE FROM registrations WHERE last_name = ?")
+            .run(lastName)
+    } finally {
+        database.close()
+    }
+}

@@ -163,3 +163,10 @@ vite.config.ts.timestamp-*
 # Playwright
 /playwright-report/
 /test-results/
+
+# Exports of the Cadastros have data of real people: they never enter here. The
+# only one allowed is the made up file of the suite.
+*.[cC][sS][vV]
+*.[xX][lL][sS][xX]
+*.[oO][dD][sS]
+!e2e/fixtures/cadastros-antigos.csv

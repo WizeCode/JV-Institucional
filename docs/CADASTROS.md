@@ -60,6 +60,13 @@ informado" no que eles não têm.
 **Já enviou antes:** há um Cadastro mais antigo com o mesmo CPF. É calculado na consulta,
 não gravado, e a ficha leva a todos os outros do mesmo CPF, inclusive os mais novos.
 
+## Cadastros antigos
+
+Os do WordPress são trazidos por um comando, descrito em
+[`IMPORTACAO.md`](IMPORTACAO.md), com origem `import` e a data original em `sent_at`. O
+gatilho `remember_deleted_import` guarda o número dos importados que forem excluídos,
+para uma nova importação não os trazer de volta.
+
 ## Quem entra no Painel
 
 O Cloudflare Access pede o login antes de o pedido chegar ao site. O Worker confere de

@@ -52,8 +52,10 @@ const SENT_BEFORE = `EXISTS (
 
 const answer = (value: number | null) => (value === null ? null : value === 1)
 
+/** An imported one may have a date kept as typed, which says nothing. */
 const isMinor = ({ birth_date, sent_at }: SummaryRow) =>
-    !!birth_date && isUnder18(birth_date, new Date(sent_at))
+    /^\d{4}-\d{2}-\d{2}$/.test(birth_date ?? "") &&
+    isUnder18(birth_date!, new Date(sent_at))
 
 /** The tables are in `migrations/`. */
 export const createD1Store = (database: D1Binding): RegistrationStore => ({

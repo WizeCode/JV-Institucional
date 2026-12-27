@@ -1,0 +1,8 @@
+﻿"input_name","Data de nascimento",CPF,"Endereço",CEP,Cidade,E-mail,Telefone,Instagram,"Seu nome possui alguma restrição em órgãos de proteção de crédito (SPC/Serasa)?","Possui CNH? (Ex.: A, B, AB)","Conte-nos um pouco mais sobre você!","Política de Privacidade","ID de envio","Data de criação do envio","Status de assinatura"
+"Amélia Antiga de Teste",20/05/1990,529.982.247-25,"Rua Fictícia, 10, Bairro de Teste",38300000,Ituiutaba,amelia@example.com,"(34) 9.0000-0001",'@amelia_de_teste,Não,"Sim, sou habilitado","Primeira linha, com vírgula e ""aspas"".
+Segunda linha.",Aceito,901,"2025-03-10 14:30:00",unread
+"Berta Antiga de Teste",31/02/1990,111.111.111-11,"Rua Fictícia, 20",,,berta-sem-arroba,"(00) 1.111",,,"Não sou habilitado",,Aceito,902,"2025-04-01 09:00:00",read
+"Amélia Repetida de Teste",20/05/1990,529.982.247-25,"Rua Fictícia, 10",38.300-000,Ituiutaba,amelia@example.com,"(34) 9.0000-0001",@amelia_de_teste,Não,"Não sou habilitado",,Aceito,903,"2019-01-15 23:10:00",read
+"Carla Lixeira de Teste",20/05/1990,123.456.789-09,"Rua Fictícia, 30",38300 000,Ituiutaba,carla@example.com,"(34) 9.0000-0002",@carla_de_teste,Não,"Não sou habilitado",,Aceito,904,"2025-05-01 09:00:00",trashed
+"Dora Sem Data de Teste",20/05/1990,123.456.789-09,"Rua Fictícia, 40",38300000,Ituiutaba,dora@example.com,"(34) 9.0000-0003",@dora_de_teste,Não,"Não sou habilitado",,Aceito,905,,read
+"Elza Curta de Teste",30/05/90,123.456.789-09,"Rua Fictícia, 60",383000000,,elza@example.com,"(34) 9.0000-000",'@elza_de_teste,Sim,"Não sou habilitado",,Aceito,906,"2025-06-20 22:45:00",read
