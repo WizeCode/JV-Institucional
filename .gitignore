@@ -163,3 +163,12 @@ vite.config.ts.timestamp-*
 # Playwright
 /playwright-report/
 /test-results/
+
+# Exports of the Cadastros have data of real people: they never enter here. The
+# only one allowed is the made up file of the suite.
+*.[cC][sS][vV]
+*.[xX][lL][sS][xX]
+*.[oO][dD][sS]
+# The name that Fluent Forms gives to an export in JSON ends with the day.
+*-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].[jJ][sS][oO][nN]
+!e2e/fixtures/cadastros-antigos.csv

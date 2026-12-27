@@ -74,6 +74,7 @@ Use `cva()` + `VariantProps` e componha com `cn()`. **Nunca use `!important`.**
 | `lib/` | fontes de verdade compartilhadas (inclusive a aparência dos botões), validação e adaptadores |
 | `public/` | arquivos servidos como estão |
 | `migrations/` | evolução do banco D1 |
+| `scripts/` | comandos rodados à mão pela WizeCode ([importação](docs/IMPORTACAO.md)) |
 | `e2e/` | suíte e textos de referência |
 
 Pasta que ainda não existe nasce com o primeiro arquivo dela.

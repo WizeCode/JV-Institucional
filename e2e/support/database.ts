@@ -54,6 +54,10 @@ export const markImported = (lastName: string, importedAt: string) =>
         [importedAt, lastName]
     )
 
+/** What the routine or the client do: takes a Cadastro out of the table. */
+export const deleteRegistrations = (lastName: string) =>
+    change("DELETE FROM registrations WHERE last_name = ?", [lastName])
+
 /**
  * The rows saved in staging for a surname. Only for what no page shows: what a
  * screen shows is checked on the screen.

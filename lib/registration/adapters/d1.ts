@@ -76,8 +76,10 @@ END`
 
 const answer = (value: number | null) => (value === null ? null : value === 1)
 
+/** An imported one may have a date kept as typed, which says nothing. */
 const isMinor = ({ birth_date, sent_at }: SummaryRow) =>
-    !!birth_date && isUnder18(birth_date, new Date(sent_at))
+    /^\d{4}-\d{2}-\d{2}$/.test(birth_date ?? "") &&
+    isUnder18(birth_date!, new Date(sent_at))
 
 const toDetails = (row: RecordRow): ExportedRegistration => ({
     firstName: row.first_name,
