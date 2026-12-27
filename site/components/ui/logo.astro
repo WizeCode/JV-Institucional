@@ -22,12 +22,16 @@ interface Props {
 }
 
 const { data, width, class: className } = Astro.props
-// Three times the size, for the screens of today's phones.
-const { src } = await getImage({
-    src: data.image,
-    width: Math.min(width * 3, data.image.width),
-    format: "webp",
-})
+// Images are only optimized in the build. A page made on demand, as in the
+// Painel, gets the original file.
+const { src } = Astro.isPrerendered
+    ? await getImage({
+          src: data.image,
+          // Three times the size, for the screens of today's phones.
+          width: Math.min(width * 3, data.image.width),
+          format: "webp",
+      })
+    : data.image
 ---
 
 <a href={data.href} aria-label={data.alt} class="block w-fit shrink-0">
