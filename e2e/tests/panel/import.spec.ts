@@ -289,7 +289,9 @@ test("um JSON de outro formulário é recusado, e não entra em branco", ({}, te
     const run = importCsv(file, ["--conferir"])
 
     expect(run.code).toBe(1)
-    expect(run.output).toContain("Faltam colunas no arquivo: Data de nascimento")
+    expect(run.output).toContain(
+        "Faltam colunas no arquivo: Data de nascimento"
+    )
     expect(run.output).not.toContain("529")
 })
 
