@@ -18,6 +18,8 @@
     --color-muted: var(--muted);
     --color-accent: var(--accent);
     --color-border: var(--border);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-destructive: var(--destructive);
     --color-ring: var(--ring);
 }
 
@@ -39,6 +41,10 @@
     /* Teal, not the brand turquoise: readable on white and under white text. */
     --accent: #16807f;
     --border: #bfdedc;
+    /* Placeholders, field borders and secondary text. */
+    --muted-foreground: #567378;
+    /* Errors. */
+    --destructive: #b3261e;
     --ring: #e0699a;
 
     /* The drawn case: shell, velvet and golden metal. */

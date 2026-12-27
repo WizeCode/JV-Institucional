@@ -35,11 +35,17 @@ npm run test:e2e
 | --- | --- |
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run build` | build de produção |
+| `npm run build:preview` | build da homologação, fora dos buscadores |
 | `npm run preview` | serve o último build no mesmo motor da Cloudflare |
 | `npm run typecheck` | tipos do site, da suíte e de `lib/` |
 | `npm run lint` | ESLint, inclusive em `.astro` |
 | `npm run format` | Prettier (`format:check` só confere) |
 | `npm run test:e2e` | build e suíte Playwright ([`docs/TESTING.md`](docs/TESTING.md)) |
+
+## Homologação
+
+Cada merge na `development` publica `https://staging.site.jadevine.com.br`, um Preview
+do Worker, pelo Workers Builds. Ver [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 
 ## Documentação
 
@@ -48,6 +54,10 @@ npm run test:e2e
   o fluxo de branches.
 - [`docs/TESTING.md`](docs/TESTING.md): testes, textos de referência, diferenças
   propositais e CI.
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md): publicação, homologação e configuração na
+  Cloudflare.
+- [`docs/CADASTROS.md`](docs/CADASTROS.md): formulário, banco, Painel e o que
+  precisa estar configurado.
 - [`CONTEXT.md`](CONTEXT.md): vocabulário do projeto.
 - [`docs/adr/`](docs/adr): decisões de arquitetura.
 

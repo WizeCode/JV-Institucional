@@ -1,0 +1,78 @@
+---
+import type {
+    RegistrationStatus,
+    RegistrationSummary,
+} from "@/lib/registration"
+
+/**
+ * The Cadastros in the order they come, or why there are none.
+ *
+ * ```astro
+ * <RegistrationList data={registrationList} registrations={registrations} />
+ * ```
+ */
+export interface RegistrationListData {
+    title: string
+    columns: Record<"name" | "city" | "sentAt" | "status", string>
+    statuses: Record<RegistrationStatus, string>
+    empty: { title: string; description: string }
+}
+
+interface Props {
+    data: RegistrationListData
+    registrations: RegistrationSummary[]
+}
+
+const { data, registrations } = Astro.props
+const { title, columns, statuses, empty } = data
+const day = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeZone: "America/Sao_Paulo",
+})
+const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
+---
+
+<h1 class="text-[clamp(1.875rem,3.4vw,2.75rem)] tracking-[-0.02em]">{title}</h1>
+{
+    registrations.length === 0 ? (
+        <div class="mt-8 max-w-[48ch] space-y-3">
+            <h2 class="text-xl">{empty.title}</h2>
+            <p>{empty.description}</p>
+        </div>
+    ) : (
+        <table class="mt-8 w-full text-left text-sm lg:text-base">
+            <thead>
+                <tr class="border-b-2 border-chrome">
+                    <th scope="col" class={cell}>
+                        {columns.name}
+                    </th>
+                    <th scope="col" class={cell}>
+                        {columns.city}
+                    </th>
+                    <th scope="col" class={cell}>
+                        {columns.sentAt}
+                    </th>
+                    <th scope="col" class={cell}>
+                        {columns.status}
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {registrations.map(({ name, city, sentAt, status }) => (
+                    <tr class="border-b border-foreground/20">
+                        <td class:list={[cell, "font-semibold wrap-anywhere"]}>
+                            {name}
+                        </td>
+                        <td class:list={[cell, "wrap-anywhere"]}>{city}</td>
+                        <td class={cell}>
+                            <time datetime={sentAt.toISOString()}>
+                                {day.format(sentAt)}
+                            </time>
+                        </td>
+                        <td class={cell}>{statuses[status]}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    )
+}

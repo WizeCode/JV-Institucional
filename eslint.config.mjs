@@ -1,5 +1,6 @@
 import { defineConfig, globalIgnores } from "eslint/config"
 import astro from "eslint-plugin-astro"
+import reactHooks from "eslint-plugin-react-hooks"
 import tseslint from "typescript-eslint"
 
 const VENDOR_MESSAGE =
@@ -7,6 +8,7 @@ const VENDOR_MESSAGE =
 
 const eslintConfig = defineConfig([
     tseslint.configs.recommended,
+    reactHooks.configs.flat.recommended,
     astro.configs["flat/recommended"],
     {
         rules: {
@@ -35,6 +37,8 @@ const eslintConfig = defineConfig([
                             group: [
                                 "cloudflare:*",
                                 "@cloudflare/*",
+                                "@marsidev/react-turnstile",
+                                "jose",
                                 "**/lib/*/adapters/*",
                             ],
                             message: VENDOR_MESSAGE,

@@ -1,0 +1,51 @@
+---
+import "@/site/styles/globals.css"
+import { Font } from "astro:assets"
+import PanelHeader from "@/site/components/layout/panel-header.astro"
+import SkipLink from "@/site/components/layout/skip-link.astro"
+import { skipLink } from "@/site/data/layout.data"
+import { panelHeader } from "@/site/data/panel.data"
+
+/**
+ * Document shared by every page of the Painel. Nothing from outside may be added
+ * here: `panel-guard.ts` makes the browser refuse it.
+ *
+ * ```astro
+ * <PanelLayout {...metadata}>
+ * ```
+ */
+interface Props {
+    title: string
+}
+
+const { title } = Astro.props
+---
+
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Font cssVariable="--font-gabarito" preload />
+        <title>{title}</title>
+        <meta name="robots" content="noindex, nofollow" />
+        <link
+            rel="icon"
+            href="/ico/favicon-32x32.png"
+            sizes="32x32"
+            type="image/png"
+        />
+        <link rel="apple-touch-icon" href="/ico/apple-touch-icon.png" />
+    </head>
+    <body class="flex min-h-dvh flex-col">
+        <SkipLink {...skipLink} />
+        <PanelHeader data={panelHeader} />
+        <main
+            id={skipLink.href.slice(1)}
+            tabindex="-1"
+            class="content-width grow py-10 outline-none lg:py-14"
+        >
+            <slot />
+        </main>
+    </body>
+</html>

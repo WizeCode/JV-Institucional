@@ -8,8 +8,7 @@ imperativo de `docs/CONVENTIONS.md`; leia o documento completo quando precisar d
 ## Stack
 
 Astro (páginas estáticas) no Cloudflare Workers · TypeScript · Tailwind v4 ·
-Prettier · ESLint. React entra só onde houver estado, com o primeiro uso real
-(o formulário). Suíte Playwright (`docs/TESTING.md`); não há testes unitários.
+Prettier · ESLint · D1 (Cadastros). React só onde há estado (o formulário). Suíte Playwright (`docs/TESTING.md`); não há testes unitários.
 Valide com `npm run typecheck`, `npm run lint`, `npm run format:check`,
 `npm run test:e2e` e o navegador.
 
@@ -73,6 +72,7 @@ Use `cva()` + `VariantProps` e componha com `cn()`. **Nunca use `!important`.**
 | `site/assets/` | imagens e fontes processadas no build |
 | `lib/` | fontes de verdade compartilhadas (inclusive a aparência dos botões), validação e adaptadores |
 | `public/` | arquivos servidos como estão |
+| `migrations/` | evolução do banco D1 |
 | `e2e/` | suíte e textos de referência |
 
 Pasta que ainda não existe nasce com o primeiro arquivo dela.
@@ -82,6 +82,16 @@ Pasta que ainda não existe nasce com o primeiro arquivo dela.
 Fornecedor de infraestrutura **nunca é importado direto** numa página ou
 componente: sempre atrás de uma interface que o app define, em `lib/`. O **ESLint
 barra** esses imports; não crie exceção.
+
+## Formulário e Painel
+
+Ver `docs/CADASTROS.md`.
+
+- Toda rota do Painel fica em `/painel`, onde a trava confere a identidade. O banco só
+  chega à página por `Astro.locals.panel`.
+- Rota nova com código entra em `runWorkerFirst` e manda `X-Robots-Tag` ela mesma.
+- O banco muda por arquivo novo em `migrations/`. Nunca edite um já aplicado.
+- **Log só com código**, nunca com dado de Candidata nem mensagem de erro.
 
 ## Idioma
 

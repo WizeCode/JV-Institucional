@@ -30,5 +30,7 @@ export default defineConfig({
     projects: [
         { name: "pages", testMatch: /pages\/.*\.spec\.ts/ },
         { name: "interaction", testMatch: /interaction\/.*\.spec\.ts/ },
+        { name: "forms", testMatch: /forms\/.*\.spec\.ts/ },
+        { name: "panel", testMatch: /panel\/.*\.spec\.ts/ },
     ],
 })
