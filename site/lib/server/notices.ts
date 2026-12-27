@@ -4,6 +4,7 @@ import {
     testPrefix,
 } from "@/site/data/email.data"
 import type { Email } from "@/lib/email"
+import type { NewRegistration } from "@/lib/registration"
 import { isPreview, readEmailConfig } from "./config"
 import { log } from "./log"
 
@@ -47,8 +48,8 @@ export function sendRegistrationNotice(
         firstName,
         lastName,
         city,
-    }: { firstName: string; lastName: string; city: string },
-    site: string
+    }: Pick<NewRegistration, "firstName" | "lastName" | "city">,
+    requestUrl: string
 ) {
     const { subject, name, city: cityLabel, panel } = registrationNotice
     return send("notice", {
@@ -57,7 +58,7 @@ export function sendRegistrationNotice(
             `${name}: ${oneLine(`${firstName} ${lastName}`)}`,
             `${cityLabel}: ${oneLine(city)}`,
             "",
-            `${panel}: ${new URL("/painel", site)}`,
+            `${panel}: ${new URL("/painel", requestUrl)}`,
         ].join("\n"),
     })
 }
