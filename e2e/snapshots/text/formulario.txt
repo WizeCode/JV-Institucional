@@ -1,0 +1,19 @@
+Você está a um passo de se tornar uma revendedora!
+Formulário de Revendedor(a)
+Nome
+Sobrenome
+Data de nascimento
+CPF
+Endereço
+CEP
+Cidade
+E-mail
+Telefone
+Instagram
+Seu nome possui alguma restrição em órgãos de proteção de crédito (SPC/Serasa)?
+Sim Não
+Possui CNH? (Ex.: A, B, AB)
+Sim, sou habilitado Não sou habilitado
+Conte-nos um pouco mais sobre você!
+Li e estou de acordo com as Políticas de Privacidade.
+Enviar

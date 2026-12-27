@@ -56,6 +56,8 @@ do Worker, pelo Workers Builds. Ver [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
   propositais e CI.
 - [`docs/OPERATIONS.md`](docs/OPERATIONS.md): publicação, homologação e configuração na
   Cloudflare.
+- [`docs/CADASTROS.md`](docs/CADASTROS.md): formulário, banco, Painel e o que
+  precisa estar configurado.
 - [`CONTEXT.md`](CONTEXT.md): vocabulário do projeto.
 - [`docs/adr/`](docs/adr): decisões de arquitetura.
 
