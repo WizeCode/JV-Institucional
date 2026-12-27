@@ -1,3 +1,4 @@
+import { isUnder18 } from "@/lib/date"
 import type {
     NewRegistration,
     RegistrationStatus,
@@ -22,6 +23,7 @@ interface SummaryRow {
     first_name: string
     last_name: string
     city: string
+    birth_date: string | null
     sent_before: number
 }
 
@@ -30,6 +32,12 @@ interface RecordRow extends SummaryRow {
     email: string
     phone: string
     note: string
+    address: string | null
+    zip_code: string | null
+    instagram: string | null
+    has_credit_restriction: number | null
+    has_drivers_license: number | null
+    about: string | null
 }
 
 /**
@@ -42,26 +50,39 @@ const SENT_BEFORE = `EXISTS (
         AND (earlier.sent_at, earlier.rowid) < (r.sent_at, r.rowid)
 ) AS sent_before`
 
+const answer = (value: number | null) => (value === null ? null : value === 1)
+
+const isMinor = ({ birth_date, sent_at }: SummaryRow) =>
+    !!birth_date && isUnder18(birth_date, new Date(sent_at))
+
 /** The tables are in `migrations/`. */
 export const createD1Store = (database: D1Binding): RegistrationStore => ({
     async add(registration: NewRegistration) {
-        const { firstName, lastName, cpf, city, email, phone } = registration
+        const columns = {
+            id: crypto.randomUUID(),
+            sent_at: new Date().toISOString(),
+            first_name: registration.firstName,
+            last_name: registration.lastName,
+            birth_date: registration.birthDate,
+            cpf: registration.cpf,
+            address: registration.address,
+            zip_code: registration.zipCode,
+            city: registration.city,
+            email: registration.email,
+            phone: registration.phone,
+            instagram: registration.instagram,
+            has_credit_restriction: Number(registration.hasCreditRestriction),
+            has_drivers_license: Number(registration.hasDriversLicense),
+            about: registration.about || null,
+            policy_version: registration.policyVersion,
+        }
+        const names = Object.keys(columns)
         await database
             .prepare(
-                `INSERT INTO registrations
-                    (id, sent_at, first_name, last_name, cpf, city, email, phone)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+                `INSERT INTO registrations (${names.join(", ")})
+                 VALUES (${names.map(() => "?").join(", ")})`
             )
-            .bind(
-                crypto.randomUUID(),
-                new Date().toISOString(),
-                firstName,
-                lastName,
-                cpf,
-                city,
-                email,
-                phone
-            )
+            .bind(...Object.values(columns))
             .run()
     },
 
@@ -69,6 +90,7 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
         const { results } = await database
             .prepare(
                 `SELECT id, sent_at, status, first_name, last_name, city,
+                        birth_date,
                         ${SENT_BEFORE}
                  FROM registrations AS r
                  WHERE ?1 IS NULL OR status = ?1
@@ -83,6 +105,7 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
             sentAt: new Date(row.sent_at),
             status: row.status,
             sentBefore: row.sent_before === 1,
+            isMinor: isMinor(row),
         }))
     },
 
@@ -112,6 +135,14 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
             city: row.city,
             email: row.email,
             phone: row.phone,
+            birthDate: row.birth_date,
+            address: row.address,
+            zipCode: row.zip_code,
+            instagram: row.instagram,
+            hasCreditRestriction: answer(row.has_credit_restriction),
+            hasDriversLicense: answer(row.has_drivers_license),
+            about: row.about,
+            isMinor: isMinor(row),
             sentAt: new Date(row.sent_at),
             status: row.status,
             note: row.note,

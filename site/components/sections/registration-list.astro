@@ -23,7 +23,7 @@ export interface RegistrationListData {
     title: string
     columns: Record<"name" | "city" | "sentAt" | "status", string>
     statuses: Record<RegistrationStatus, string>
-    flags: { sentBefore: string }
+    flags: { sentBefore: string; minor: string }
     filter: { label: string; all: string }
     empty: { title: string; description: string }
     emptyFilter: { title: string; description: string }
@@ -97,7 +97,15 @@ const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
             </thead>
             <tbody>
                 {registrations.map(
-                    ({ id, name, city, sentAt, status, sentBefore }) => (
+                    ({
+                        id,
+                        name,
+                        city,
+                        sentAt,
+                        status,
+                        sentBefore,
+                        isMinor,
+                    }) => (
                         <tr class="border-b border-foreground/20">
                             <td
                                 class:list={[
@@ -111,9 +119,12 @@ const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
                                 >
                                     {name}
                                 </a>
-                                {sentBefore && (
-                                    <p class="mt-1">
-                                        <Flag>{flags.sentBefore}</Flag>
+                                {(isMinor || sentBefore) && (
+                                    <p class="mt-1 flex flex-wrap gap-1">
+                                        {isMinor && <Flag>{flags.minor}</Flag>}
+                                        {sentBefore && (
+                                            <Flag>{flags.sentBefore}</Flag>
+                                        )}
                                     </p>
                                 )}
                             </td>

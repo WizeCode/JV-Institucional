@@ -11,10 +11,17 @@ export const candidate = () => ({
     firstName: "Candidata",
     lastName: `de Teste ${randomUUID()}`,
     // The number used as an example in documentation all over Brazil.
+    birthDate: "20/05/1990",
     cpf: "123.456.789-09",
+    address: "Rua de Teste, 100, Bairro Fictício",
+    zipCode: "38300-000",
     city: "Cidade de Teste",
     email: "candidata@example.com",
     phone: "(34) 90000-0000",
+    instagram: "@candidata_de_teste",
+    hasCreditRestriction: "no" as "yes" | "no",
+    hasDriversLicense: "yes" as "yes" | "no",
+    about: "Texto de teste.",
 })
 export type Candidate = ReturnType<typeof candidate>
 

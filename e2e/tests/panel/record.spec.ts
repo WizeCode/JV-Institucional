@@ -1,5 +1,6 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 import { NO_DATABASE_URL, STAGING_URL } from "../../site/ports.mjs"
+import { eraseNewFields } from "../../support/database"
 import {
     identity,
     openRecord,
@@ -11,6 +12,22 @@ import {
 import { expectContrast, expectNoSideScroll } from "../../support/readability"
 import { body, fullName, post } from "../../support/registration"
 import { expect, test } from "../../support/test"
+
+const LABELS = [
+    "Nome",
+    "Sobrenome",
+    "Data de nascimento",
+    "CPF",
+    "Endereço",
+    "CEP",
+    "Cidade",
+    "E-mail",
+    "Telefone",
+    "Instagram",
+    "Restrição no SPC/Serasa",
+    "CNH",
+    "Sobre a Candidata",
+]
 
 test.beforeEach(requireLocalSite)
 test.beforeEach(({ page }) => signIn(page))
@@ -35,17 +52,67 @@ test("a ficha mostra o que a Candidata preencheu, inclusive o CPF", async ({
         page.getByRole("heading", { level: 1, name: fullName(data) })
     ).toBeVisible()
     await expect(page.getByText(/^Enviado em \d{2}\/\d{2}/)).toBeVisible()
-    for (const value of [
+    await expect(page.getByRole("term")).toHaveText(LABELS)
+    await expect(page.getByRole("definition")).toHaveText([
         data.firstName,
         data.lastName,
+        "20/05/1990",
         "529.982.247-25",
+        data.address,
+        "38300-000",
         data.city,
         data.email,
         "(34) 90000-0000",
+        data.instagram,
+        "Não",
+        "Sim",
+        data.about,
     ])
-        await expect(
-            page.getByRole("definition").filter({ hasText: value }).first()
-        ).toBeVisible()
+})
+
+test("um Cadastro antigo, sem os campos novos, mostra o que falta", async ({
+    page,
+    request,
+}) => {
+    const data = await send(request)
+    eraseNewFields(data.lastName)
+    await openRecord(page, data)
+
+    await expect(page.getByRole("term")).toHaveText(LABELS)
+    await expect(
+        page.getByRole("definition").filter({ hasText: "Não informado" })
+    ).toHaveCount(7)
+    await expect(page.getByText("Menor de 18")).toHaveCount(0)
+})
+
+/** The day, in Brasília, of someone who turns 18 `days` from today. */
+function bornToTurn18In(days: number) {
+    const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo",
+    }).format(new Date())
+    const date = new Date(`${today}T12:00:00Z`)
+    date.setUTCDate(date.getUTCDate() + days)
+    date.setUTCFullYear(date.getUTCFullYear() - 18)
+    return date.toISOString().slice(0, 10).split("-").reverse().join("/")
+}
+
+test("sinaliza quem era menor de 18 anos no envio", async ({
+    page,
+    request,
+}) => {
+    const minor = await send(request, { birthDate: bornToTurn18In(1) })
+    const adult = await send(request, { birthDate: bornToTurn18In(0) })
+
+    await page.goto(PANEL)
+    const row = (data: typeof minor) =>
+        page.getByRole("row").filter({ hasText: data.lastName })
+    await expect(row(minor)).toContainText("Menor de 18")
+    await expect(row(adult)).not.toContainText("Menor de 18")
+
+    await openRecord(page, minor)
+    await expect(page.getByText("Menor de 18")).toBeVisible()
+    await openRecord(page, adult)
+    await expect(page.getByText("Menor de 18")).toHaveCount(0)
 })
 
 test("a ficha abre o WhatsApp da Candidata", async ({ page, request }) => {
@@ -269,6 +336,8 @@ for (const width of [1440, 360])
         const data = await send(request, {
             cpf,
             email: `${"candidata".repeat(6)}@example.com`,
+            about: "palavra".repeat(40),
+            birthDate: bornToTurn18In(30),
         })
         await page.setViewportSize({ width, height: 800 })
         await openRecord(page, data)

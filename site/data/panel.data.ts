@@ -18,7 +18,7 @@ const statuses = {
     rejected: "Recusada",
 }
 
-const flags = { sentBefore: "Já enviou antes" }
+const flags = { sentBefore: "Já enviou antes", minor: "Menor de 18" }
 
 export const registrationList: RegistrationListData = {
     title: "Cadastros",
@@ -47,11 +47,19 @@ export const registrationRecord: RegistrationRecordData = {
     fields: {
         firstName: "Nome",
         lastName: "Sobrenome",
+        birthDate: "Data de nascimento",
         cpf: "CPF",
+        address: "Endereço",
+        zipCode: "CEP",
         city: "Cidade",
         email: "E-mail",
         phone: "Telefone",
+        instagram: "Instagram",
+        hasCreditRestriction: "Restrição no SPC/Serasa",
+        hasDriversLicense: "CNH",
+        about: "Sobre a Candidata",
     },
+    answers: { yes: "Sim", no: "Não", missing: "Não informado" },
     review: {
         title: "Análise",
         status: "Status",

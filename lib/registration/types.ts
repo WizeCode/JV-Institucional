@@ -4,10 +4,21 @@ export type RegistrationStatus = "new" | "in_review" | "approved" | "rejected"
 export interface NewRegistration {
     firstName: string
     lastName: string
+    /** `YYYY-MM-DD`. */
+    birthDate: string
     cpf: string
+    address: string
+    zipCode: string
     city: string
     email: string
     phone: string
+    instagram: string
+    hasCreditRestriction: boolean
+    hasDriversLicense: boolean
+    /** Empty when the Candidata wrote nothing. */
+    about: string
+    /** Version of the Política de Privacidade that was accepted. */
+    policyVersion: string
 }
 
 /** One line of the list. The CPF stays out of it on purpose (#2). */
@@ -19,6 +30,8 @@ export interface RegistrationSummary {
     status: RegistrationStatus
     /** There is an earlier Cadastro with the same CPF. */
     sentBefore: boolean
+    /** She was not 18 yet on the day she sent it. */
+    isMinor: boolean
 }
 
 /** What the client writes in the Análise. */
@@ -27,13 +40,28 @@ export interface Review {
     note: string
 }
 
+/**
+ * The fields that a Cadastro may not have: the ones sent before the complete
+ * form, and the ones brought from the old site.
+ */
+type LaterFields =
+    | "birthDate"
+    | "address"
+    | "zipCode"
+    | "instagram"
+    | "hasCreditRestriction"
+    | "hasDriversLicense"
+    | "about"
+
 /** Everything about one Cadastro. */
-export interface RegistrationRecord extends NewRegistration, Review {
-    sentAt: Date
-    sentBefore: boolean
-    /** The other Cadastros of the same CPF, from the newest to the oldest. */
-    others: { id: string; sentAt: Date; status: RegistrationStatus }[]
-}
+export type RegistrationRecord = Omit<
+    NewRegistration,
+    LaterFields | "policyVersion"
+> & { [Field in LaterFields]: NewRegistration[Field] | null } & Review &
+    Pick<RegistrationSummary, "sentAt" | "sentBefore" | "isMinor"> & {
+        /** The other Cadastros of the same CPF, from the newest to the oldest. */
+        others: Pick<RegistrationSummary, "id" | "sentAt" | "status">[]
+    }
 
 /** Where the Cadastros are kept. Every method rejects when the database fails. */
 export interface RegistrationStore {

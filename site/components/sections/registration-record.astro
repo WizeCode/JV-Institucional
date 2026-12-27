@@ -1,6 +1,8 @@
 ---
 import { buttonVariants } from "@/lib/button-variants"
+import { formatCep } from "@/lib/cep"
 import { formatCpf } from "@/lib/cpf"
+import { formatIsoDate } from "@/lib/date"
 import { formatPhone, phoneWhatsappUrl } from "@/lib/phone"
 import type { RegistrationRecord, RegistrationStatus } from "@/lib/registration"
 import { NOTE_MAX } from "@/lib/registration/schema"
@@ -22,16 +24,20 @@ export interface RegistrationRecordData {
     whatsapp: string
     fieldsTitle: string
     fields: Record<
-        "firstName" | "lastName" | "cpf" | "city" | "email" | "phone",
+        Exclude<
+            keyof RegistrationRecord,
+            "note" | "status" | "sentAt" | "sentBefore" | "isMinor" | "others"
+        >,
         string
     >
+    answers: { yes: string; no: string; missing: string }
     review: Record<
         "title" | "status" | "note" | "noteHint" | "submit" | "saved",
         string
     >
     others: string
     statuses: Record<RegistrationStatus, string>
-    flags: { sentBefore: string }
+    flags: { sentBefore: string; minor: string }
 }
 
 interface Props {
@@ -42,15 +48,25 @@ interface Props {
 }
 
 const { data, record, isSaved = false } = Astro.props
-const { back, fields, review, statuses, flags } = data
+const { back, fields, answers, review, statuses, flags } = data
 const whatsapp = phoneWhatsappUrl(record.phone)
-const values: [string, string][] = [
+const answer = (value: boolean | null) =>
+    value === null ? null : value ? answers.yes : answers.no
+// In the order of the form.
+const values: [string, string | null][] = [
     [fields.firstName, record.firstName],
     [fields.lastName, record.lastName],
+    [fields.birthDate, record.birthDate && formatIsoDate(record.birthDate)],
     [fields.cpf, formatCpf(record.cpf)],
+    [fields.address, record.address],
+    [fields.zipCode, record.zipCode && formatCep(record.zipCode)],
     [fields.city, record.city],
     [fields.email, record.email],
     [fields.phone, formatPhone(record.phone)],
+    [fields.instagram, record.instagram],
+    [fields.hasCreditRestriction, answer(record.hasCreditRestriction)],
+    [fields.hasDriversLicense, answer(record.hasDriversLicense)],
+    [fields.about, record.about],
 ]
 const subtitle = "text-xl"
 ---
@@ -70,6 +86,7 @@ const subtitle = "text-xl"
             {formatMoment(record.sentAt)}
         </time>
     </span>
+    {record.isMinor && <Flag>{flags.minor}</Flag>}
     {record.sentBefore && <Flag>{flags.sentBefore}</Flag>}
 </p>
 {
@@ -96,7 +113,7 @@ const subtitle = "text-xl"
                     <div class="border-b border-foreground/20 py-3">
                         <dt class="text-sm text-muted-foreground">{label}</dt>
                         <dd class="wrap-anywhere whitespace-pre-line">
-                            {value}
+                            {value || answers.missing}
                         </dd>
                     </div>
                 ))

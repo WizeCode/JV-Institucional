@@ -18,6 +18,23 @@ Como um Cadastro sai do site, onde fica e quem o vê. As decisões estão na
 **Repetição:** o botão trava durante o envio e o token do Turnstile só vale uma vez,
 então um clique duplo gera um só Cadastro.
 
+## O que a Candidata preenche
+
+Só o texto livre é opcional. As regras de cada campo estão no schema; os formatos de
+CPF, data, CEP e telefone, em `lib/`, e servem à digitação e a quem mostrar os dados.
+
+- A data precisa existir, não estar no futuro (no dia de Brasília) e ser de 1900 em
+  diante. Menor de 18 anos envia normalmente.
+- O formulário envia o que foi digitado, e o servidor converte: data em `AAAA-MM-DD`;
+  CPF, CEP e telefone só com algarismos.
+- CPF repetido é gravado de novo, e a resposta é a mesma de um CPF novo.
+- A versão da Política aceita é `POLICY_VERSION`, em `privacy-policy.data.ts`. **Mude-a
+  no mesmo commit que mudar o que a Política diz.**
+- Colunas acrescentadas depois do primeiro formulário aceitam `NULL`: Cadastros antigos
+  e importados podem não ter esses dados.
+- O botão de WhatsApp da confirmação leva o primeiro nome na mensagem. Nenhuma medição
+  pode coletar cliques ou endereços de links sozinha nessa página.
+
 ## E-mails
 
 | Quando | Para quem | O que leva |
@@ -35,6 +52,10 @@ começa com `[Teste]`. Os textos estão em `site/data/email.data.ts`.
 `/painel/cadastros/<id>` é a ficha: os dados da Candidata, o WhatsApp dela, o status e a
 Observação. O status vai de qualquer um para qualquer outro. A ficha e o formulário que a
 salva são HTML puro, sem script.
+
+**Menor de 18:** pela data de nascimento, no dia do envio em Brasília. Também é calculado
+na consulta. Cadastros sem data de nascimento não são sinalizados, e a ficha mostra "Não
+informado" no que eles não têm.
 
 **Já enviou antes:** há um Cadastro mais antigo com o mesmo CPF. É calculado na consulta,
 não gravado, e a ficha leva a todos os outros do mesmo CPF, inclusive os mais novos.

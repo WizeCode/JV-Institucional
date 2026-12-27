@@ -1,5 +1,11 @@
 import type { LegalPageData } from "@/site/components/templates/legal-page.astro"
 
+/**
+ * Saved with each Cadastro, to know which text was accepted. Change it in the
+ * same commit that changes what the Política says.
+ */
+export const POLICY_VERSION = "2026-12-27"
+
 export const metadata = {
     title: "Política de Privacidade - JadeVine Semijoias",
     description:

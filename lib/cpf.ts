@@ -1,3 +1,5 @@
+import { applyPattern } from "./mask"
+
 /** `12345678909`: only the digits. */
 export const cpfDigits = (value: string) => value.replace(/\D/g, "")
 
@@ -23,6 +25,6 @@ export function isCpf(value: string) {
     )
 }
 
-/** `123.456.789-09`, or the text as it is when it does not have 11 digits. */
-export const formatCpf = (digits: string) =>
-    digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4")
+/** `123.456.789-09`, also while it is being typed. */
+export const formatCpf = (value: string) =>
+    applyPattern(value, "000.000.000-00")
