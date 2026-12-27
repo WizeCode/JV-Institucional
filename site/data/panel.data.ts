@@ -1,4 +1,5 @@
 import logo from "@/site/assets/brand-mark.png"
+import type { RegistrationPrintData } from "@/site/components/sections/registration-print.astro"
 import type { RegistrationMissingData } from "@/site/components/sections/registration-missing.astro"
 import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
 import type { RegistrationDeletionData } from "@/site/components/sections/registration-deletion.astro"
@@ -36,6 +37,11 @@ export const registrationList: RegistrationListData = {
         clear: "Limpar busca",
     },
     export: "Exportar para Excel",
+    print: {
+        submit: "Imprimir fichas",
+        hint: "Marque as fichas que quer imprimir. Sem marcar nenhuma, saem todas as da lista.",
+        select: "Marcar",
+    },
     emptySearch: {
         title: "Nenhum Cadastro encontrado",
         description:
@@ -58,6 +64,7 @@ export const registrationRecord: RegistrationRecordData = {
     back,
     sentAt: "Enviado em",
     whatsapp: "Abrir o WhatsApp",
+    print: "Imprimir",
     fieldsTitle: "Dados da Candidata",
     fields: {
         firstName: "Nome",
@@ -94,6 +101,14 @@ export const registrationRecord: RegistrationRecordData = {
     others: "Outros Cadastros deste CPF",
     statuses,
     flags,
+}
+
+export const registrationPrint: RegistrationPrintData = {
+    title: "Imprimir fichas",
+    back,
+    count: { one: "ficha", many: "fichas" },
+    submit: "Imprimir",
+    empty: "Nenhum Cadastro para imprimir.",
 }
 
 /** The file that opens in Excel. */

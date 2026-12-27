@@ -1,0 +1,33 @@
+---
+import RegistrationPrint from "@/site/components/sections/registration-print.astro"
+import {
+    metadata,
+    registrationPrint,
+    registrationRecord,
+} from "@/site/data/panel.data"
+import PanelLayout from "@/site/layouts/panel-layout.astro"
+import { readFilter } from "@/site/lib/panel-filter"
+
+export const prerender = false
+
+// Only by POST, like the export, and registered like it: many Cadastros leave the
+// Painel at once.
+if (Astro.request.method !== "POST") return Astro.redirect("/painel", 303)
+
+const { store, identity } = Astro.locals.panel
+const form = await Astro.request.formData()
+// With none marked, all that the list shows.
+const ids = form.getAll("id").map(String)
+const registrations = await store.export(
+    { ...readFilter(form), ids: ids.length > 0 ? ids : undefined },
+    identity.email
+)
+---
+
+<PanelLayout {...metadata}>
+    <RegistrationPrint
+        data={registrationPrint}
+        sheet={registrationRecord}
+        registrations={registrations}
+    />
+</PanelLayout>

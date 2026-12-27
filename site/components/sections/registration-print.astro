@@ -1,0 +1,68 @@
+---
+import type { ExportedRegistration } from "@/lib/registration"
+import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
+import RegistrationSheet from "@/site/components/sections/registration-sheet.astro"
+import PrintButton from "@/site/components/ui/print-button.astro"
+
+/**
+ * The sheets to be printed, one Cadastro on each, after a bar that only shows on
+ * the screen.
+ *
+ * ```astro
+ * <RegistrationPrint
+ *     data={registrationPrint}
+ *     sheet={registrationRecord}
+ *     registrations={registrations}
+ * />
+ * ```
+ */
+export interface RegistrationPrintData {
+    title: string
+    back: { label: string; href: string }
+    /** After the number of sheets. */
+    count: { one: string; many: string }
+    submit: string
+    empty: string
+}
+
+interface Props {
+    data: RegistrationPrintData
+    sheet: RegistrationRecordData
+    registrations: ExportedRegistration[]
+}
+
+const { data, sheet, registrations } = Astro.props
+const total = registrations.length
+---
+
+<div class="print:hidden">
+    <p>
+        <a href={data.back.href} class="underline underline-offset-4"
+            >{data.back.label}</a
+        >
+    </p>
+    <h1 class="mt-4 text-[clamp(1.875rem,3.4vw,2.75rem)] tracking-[-0.02em]">
+        {data.title}
+    </h1>
+    {
+        total > 0 ? (
+            <>
+                <p class="mt-3">{`${total} ${total === 1 ? data.count.one : data.count.many}`}</p>
+                <PrintButton class="mt-5 w-full sm:w-auto">
+                    {data.submit}
+                </PrintButton>
+            </>
+        ) : (
+            <p class="mt-3">{data.empty}</p>
+        )
+    }
+</div>
+{
+    registrations.map((record) => (
+        <RegistrationSheet
+            data={sheet}
+            record={record}
+            class="mt-12 break-after-page last:break-after-auto print:mt-0"
+        />
+    ))
+}

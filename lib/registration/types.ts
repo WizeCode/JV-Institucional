@@ -70,6 +70,8 @@ export interface RegistrationFilter {
     status?: RegistrationStatus
     /** Name, city, CPF, phone or e-mail, as it was typed. */
     search?: string
+    /** Only these, among what the rest lets through. */
+    ids?: string[]
 }
 
 /** A whole Cadastro, as it goes to the file that the client takes away. */
