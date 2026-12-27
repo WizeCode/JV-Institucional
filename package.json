@@ -12,6 +12,7 @@
         "format": "prettier --write \"**/*.{ts,tsx,mjs,astro,css}\"",
         "format:check": "prettier --check \"**/*.{ts,tsx,mjs,astro,css}\"",
         "typecheck": "astro check --tsconfig site/tsconfig.json && tsc --noEmit",
+        "import:cadastros": "node scripts/import/run.mjs",
         "e2e:site": "node e2e/site/start.mjs",
         "test:e2e": "node e2e/scripts/run.mjs",
         "test:e2e:pages": "node e2e/scripts/run.mjs pages",

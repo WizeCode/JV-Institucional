@@ -104,6 +104,13 @@ são gravados juntos: ou os dois, ou nenhum. Nenhuma tela mostra o registro.
 Para consultar o registro ou recuperar o que foi apagado, ver
 [`OPERATIONS.md`](OPERATIONS.md#cadastros-apagados).
 
+## Cadastros antigos
+
+Os do WordPress são trazidos por um comando, descrito em
+[`IMPORTACAO.md`](IMPORTACAO.md), com origem `import` e a data original em `sent_at`. O
+gatilho `remember_deleted_import` guarda o número dos importados que forem excluídos,
+para uma nova importação não os trazer de volta.
+
 ## Quem entra no Painel
 
 O Cloudflare Access pede o login antes de o pedido chegar ao site. O Worker confere de
