@@ -1,0 +1,100 @@
+---
+import type { ImageMetadata } from "astro"
+import { Image } from "astro:assets"
+import CloseIcon from "@/site/assets/icons/close.svg"
+
+/**
+ * Title, message and photos. Each photo opens enlarged over the page (`popover`,
+ * so it works without JavaScript and closes with Escape).
+ *
+ * ```astro
+ * <PhotoGallery data={gallery} />
+ * ```
+ */
+export interface PhotoGalleryData {
+    title: string
+    description: string
+    /** Start of the name of each photo's button, for screen readers. */
+    openLabel: string
+    closeLabel: string
+    photos: { image: ImageMetadata; alt: string }[]
+}
+
+interface Props {
+    data: PhotoGalleryData
+}
+
+const { title, description, openLabel, closeLabel, photos } = Astro.props.data
+
+// The first ones are surely on the screen as the page opens. The browser loads
+// the other visible ones (the tops of the other columns) even being lazy.
+const EAGER = 2
+---
+
+<section class="content-width py-12 lg:py-20">
+    <h2 class="text-[clamp(1.625rem,2.6vw,2.125rem)] tracking-[-0.015em]">
+        {title}
+    </h2>
+    <p class="mt-3 mb-8">{description}</p>
+    <ul class="columns-2 gap-3 md:columns-3 lg:columns-4">
+        {
+            photos.map(({ image, alt }, index) => (
+                <li class="mb-3 break-inside-avoid">
+                    <button
+                        type="button"
+                        popovertarget={`photo-${index}`}
+                        aria-label={`${openLabel}: ${alt}`}
+                        class="block w-full overflow-hidden rounded-2xl"
+                    >
+                        <Image
+                            src={image}
+                            alt={alt}
+                            widths={[240, 360, 480, 640]}
+                            sizes="(min-width: 80rem) 19rem, (min-width: 48rem) 30vw, 46vw"
+                            format="webp"
+                            loading={index < EAGER ? "eager" : "lazy"}
+                            class="h-auto w-full"
+                        />
+                    </button>
+                    <div
+                        id={`photo-${index}`}
+                        popover
+                        role="dialog"
+                        aria-label={alt}
+                        data-photo
+                        class="inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col gap-3 bg-chrome p-4 text-chrome-foreground open:flex"
+                    >
+                        <button
+                            type="button"
+                            popovertarget={`photo-${index}`}
+                            popovertargetaction="hide"
+                            aria-label={closeLabel}
+                            autofocus
+                            class="grid size-11 shrink-0 place-items-center self-end rounded-xl"
+                        >
+                            <CloseIcon class="size-7" aria-hidden="true" />
+                        </button>
+                        <Image
+                            src={image}
+                            alt={alt}
+                            widths={[640, 1080, 1440]}
+                            sizes="100vw"
+                            format="webp"
+                            loading="lazy"
+                            class="min-h-0 w-full grow object-contain"
+                        />
+                    </div>
+                </li>
+            ))
+        }
+    </ul>
+</section>
+
+<script>
+    // The keyboard must not walk through the page hidden behind the photo.
+    for (const panel of document.querySelectorAll<HTMLElement>("[data-photo]"))
+        panel.addEventListener("focusout", ({ relatedTarget }) => {
+            if (relatedTarget && !panel.contains(relatedTarget as Node))
+                panel.hidePopover()
+        })
+</script>
