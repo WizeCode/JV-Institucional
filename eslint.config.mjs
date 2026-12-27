@@ -39,6 +39,8 @@ const eslintConfig = defineConfig([
                                 "@cloudflare/*",
                                 "@marsidev/react-turnstile",
                                 "jose",
+                                "vanilla-cookieconsent",
+                                "vanilla-cookieconsent/**",
                                 "**/lib/*/adapters/*",
                             ],
                             message: VENDOR_MESSAGE,

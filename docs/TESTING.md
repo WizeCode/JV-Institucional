@@ -51,6 +51,11 @@ e2e/
   site/, scripts/      sobem o site e chamam o Playwright
 ```
 
+## Cookies e Pixel
+
+`e2e/support/meta-pixel.ts` mostra o site no endereço de produção, respondido pelo local,
+com um Pixel falso que só anota as chamadas. O proxy do teste barra o que escapar.
+
 ## Formulário e Painel
 
 A suíte sobe, ao lado do site, um D1 local com as migrações do repositório e um serviço

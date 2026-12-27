@@ -7,6 +7,7 @@ import { whatsappUrl } from "@/lib/contact"
 import { formatCpf } from "@/lib/cpf"
 import { formatDate } from "@/lib/date"
 import type { Link } from "@/lib/link"
+import { trackLead } from "@/lib/measurement"
 import { formatPhone } from "@/lib/phone"
 import {
     registrationSchema,
@@ -157,8 +158,9 @@ export function RegistrationForm({
         // Accepted or not, the server used the token.
         setToken(null)
         setCheckKey((key) => key + 1)
-        if (result.success) setSavedName(values.firstName.trim())
-        else setFailure(result.reason)
+        if (!result.success) return setFailure(result.reason)
+        setSavedName(values.firstName.trim())
+        trackLead()
     }
 
     if (savedName !== undefined) {

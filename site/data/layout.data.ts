@@ -1,10 +1,19 @@
 import { siteContact } from "@/lib/contact"
 import logoFull from "@/site/assets/logo.png"
 import brandMark from "@/site/assets/brand-mark.png"
+import type { CookieNoticeData } from "@/site/components/layout/cookie-notice.astro"
 import type { FooterData } from "@/site/components/layout/footer.astro"
 import type { HeaderData } from "@/site/components/layout/header.astro"
 
 export const skipLink = { label: "Pular para o conteúdo", href: "#conteudo" }
+
+export const cookieNotice: CookieNoticeData = {
+    title: "Valorizamos sua Privacidade",
+    description:
+        "Usamos cookies de marketing para medir os nossos anúncios. Você aceita?",
+    acceptLabel: "Aceitar",
+    refuseLabel: "Negar",
+}
 
 export const header: HeaderData = {
     logo: { image: brandMark, alt: "JadeVine, início", href: "/" },
@@ -53,4 +62,5 @@ export const footer: FooterData = {
         label: "Política de Privacidade",
         href: "/politica-de-privacidade",
     },
+    openCookieNoticeLabel: "Gerenciar cookies",
 }
