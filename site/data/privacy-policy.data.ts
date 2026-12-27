@@ -4,7 +4,7 @@ import type { LegalPageData } from "@/site/components/templates/legal-page.astro
  * Saved with each Cadastro, to know which text was accepted. Change it in the
  * same commit that changes what the Política says.
  */
-export const POLICY_VERSION = "2026-12-27.2"
+export const POLICY_VERSION = "2026-12-27.3"
 
 export const metadata = {
     title: "Política de Privacidade - JadeVine Semijoias",
@@ -52,7 +52,7 @@ export const content: LegalPageData = {
         { heading: "Onde seus Dados Ficam e Quem Tem Acesso" },
         {
             paragraph:
-                "Os cadastros ficam em um banco de dados e são consultados em uma área restrita, o Painel. Entram nele apenas pessoas autorizadas da JadeVine e da WizeCode, empresa que desenvolve e mantém o site, com um código enviado ao e-mail. Pelo Painel, é possível buscar, analisar, excluir e exportar cadastros para uma planilha. O sistema registra quem exportou ou excluiu pelo Painel e quando, sem dados seus nesse registro. A WizeCode também tem acesso técnico ao banco de dados, para manutenção e recuperação. Quando um cadastro chega, a JadeVine recebe um e-mail com o seu nome, a sua cidade e o link do Painel. Os cadastros enviados pelo site anterior são trazidos para este sistema, com a data original.",
+                "Os cadastros ficam em um banco de dados e são consultados em uma área restrita, o Painel. Entram nele apenas pessoas autorizadas da JadeVine e da WizeCode, empresa que desenvolve e mantém o site, com um código enviado ao e-mail. Pelo Painel, é possível buscar, analisar, imprimir, excluir e exportar cadastros para uma planilha. O sistema registra quem exportou ou excluiu pelo Painel e quando, sem dados seus nesse registro. A WizeCode também tem acesso técnico ao banco de dados, para manutenção e recuperação. Quando um cadastro chega, a JadeVine recebe um e-mail com o seu nome, a sua cidade e o link do Painel. Os cadastros enviados pelo site anterior são trazidos para este sistema, com a data original.",
         },
         { heading: "Uso de Cookies e Tecnologias de Rastreamento" },
         {
@@ -77,7 +77,7 @@ export const content: LegalPageData = {
             list: [
                 "Analisar o seu cadastro para a consignação, inclusive consultando o seu CPF no SPC/Serasa, e entrar em contato com você;",
                 "Proporcionar, operar e melhorar nossos serviços e ofertas;",
-                "Comunicar informações importantes, ofertas e promoções;",
+                "Comunicar informações importantes;",
                 "Realizar análises internas para desenvolver e aprimorar nossos serviços;",
                 "Cumprir obrigações legais e regulatórias aplicáveis.",
             ],
@@ -109,7 +109,7 @@ export const content: LegalPageData = {
         },
         {
             paragraph:
-                "O que foi apagado ainda pode ser recuperado da cópia de segurança do banco de dados por até 30 dias. Esses prazos valem para o banco de dados do site: o e-mail de aviso, as planilhas exportadas e as conversas por WhatsApp não são apagados automaticamente. De um cadastro do site anterior que for excluído, guardamos apenas o número do envio no site antigo, para que ele não seja trazido de novo.",
+                "O que foi apagado ainda pode ser recuperado da cópia de segurança do banco de dados por até 30 dias. Esses prazos valem para o banco de dados do site: o e-mail de aviso, as fichas impressas, as planilhas exportadas e as conversas por WhatsApp não são apagados automaticamente. De um cadastro do site anterior que for excluído, guardamos apenas o número do envio no site antigo, para que ele não seja trazido de novo.",
         },
         { heading: "Links para outros Sites e Redes Sociais" },
         {

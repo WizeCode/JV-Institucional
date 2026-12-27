@@ -27,7 +27,7 @@ const analysisAndAccess: Difference = {
         "Análise do Cadastro e Consulta de Crédito",
         "A JadeVine usa os dados do cadastro para decidir se vai entregar peças em consignação, sem pagamento antecipado, e para falar com você. Nessa análise, a JadeVine consulta o seu CPF no SPC/Serasa. A consulta é feita pela equipe da JadeVine; o site não a faz sozinho. As respostas sobre restrição de crédito e CNH também fazem parte da análise.",
         "Onde seus Dados Ficam e Quem Tem Acesso",
-        "Os cadastros ficam em um banco de dados e são consultados em uma área restrita, o Painel. Entram nele apenas pessoas autorizadas da JadeVine e da WizeCode, empresa que desenvolve e mantém o site, com um código enviado ao e-mail. Pelo Painel, é possível buscar, analisar, excluir e exportar cadastros para uma planilha. O sistema registra quem exportou ou excluiu pelo Painel e quando, sem dados seus nesse registro. A WizeCode também tem acesso técnico ao banco de dados, para manutenção e recuperação. Quando um cadastro chega, a JadeVine recebe um e-mail com o seu nome, a sua cidade e o link do Painel. Os cadastros enviados pelo site anterior são trazidos para este sistema, com a data original.",
+        "Os cadastros ficam em um banco de dados e são consultados em uma área restrita, o Painel. Entram nele apenas pessoas autorizadas da JadeVine e da WizeCode, empresa que desenvolve e mantém o site, com um código enviado ao e-mail. Pelo Painel, é possível buscar, analisar, imprimir, excluir e exportar cadastros para uma planilha. O sistema registra quem exportou ou excluiu pelo Painel e quando, sem dados seus nesse registro. A WizeCode também tem acesso técnico ao banco de dados, para manutenção e recuperação. Quando um cadastro chega, a JadeVine recebe um e-mail com o seu nome, a sua cidade e o link do Painel. Os cadastros enviados pelo site anterior são trazidos para este sistema, com a data original.",
         "Uso de Cookies e Tecnologias de Rastreamento",
     ].join("\n"),
 }
@@ -60,7 +60,7 @@ const purposeOfAnalysis: Difference = {
 }
 
 const noPersonalization: Difference = {
-    reason: "O site não personaliza nem recomenda nada, nem guarda preferência de comunicação (#15).",
+    reason: "O site não personaliza nem recomenda nada, nem guarda preferência de comunicação, e a JadeVine não envia ofertas nem promoções (#15).",
     before: [
         "Proporcionar, operar e melhorar nossos serviços e ofertas;",
         "Personalizar sua experiência de usuário e recomendar conteúdo ou produtos que possam ser do seu interesse;",
@@ -68,7 +68,7 @@ const noPersonalization: Difference = {
     ].join("\n"),
     after: [
         "Proporcionar, operar e melhorar nossos serviços e ofertas;",
-        "Comunicar informações importantes, ofertas e promoções;",
+        "Comunicar informações importantes;",
     ].join("\n"),
 }
 
@@ -94,7 +94,7 @@ const abroadAndTerms: Difference = {
         "Cadastro não aprovado (novo, em análise ou recusado): é apagado automaticamente 2 anos depois do envio;",
         "Cadastro enviado pelo site anterior: não é apagado automaticamente antes de 90 dias depois de trazido para o sistema atual, por isso pode ficar mais de 2 anos;",
         "Cadastro aprovado: fica até a JadeVine excluir.",
-        "O que foi apagado ainda pode ser recuperado da cópia de segurança do banco de dados por até 30 dias. Esses prazos valem para o banco de dados do site: o e-mail de aviso, as planilhas exportadas e as conversas por WhatsApp não são apagados automaticamente. De um cadastro do site anterior que for excluído, guardamos apenas o número do envio no site antigo, para que ele não seja trazido de novo.",
+        "O que foi apagado ainda pode ser recuperado da cópia de segurança do banco de dados por até 30 dias. Esses prazos valem para o banco de dados do site: o e-mail de aviso, as fichas impressas, as planilhas exportadas e as conversas por WhatsApp não são apagados automaticamente. De um cadastro do site anterior que for excluído, guardamos apenas o número do envio no site antigo, para que ele não seja trazido de novo.",
         "Links para outros Sites e Redes Sociais",
     ].join("\n"),
 }
