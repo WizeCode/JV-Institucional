@@ -1,4 +1,5 @@
 import logo from "@/site/assets/brand-mark.png"
+import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
 import type { RegistrationListData } from "@/site/components/sections/registration-list.astro"
 import type { PanelHeaderData } from "@/site/components/layout/panel-header.astro"
 
@@ -9,20 +10,62 @@ export const panelHeader: PanelHeaderData = {
     name: "Painel",
 }
 
+const statuses = {
+    new: "Nova",
+    in_review: "Em análise",
+    approved: "Aprovada",
+    rejected: "Recusada",
+}
+
+const flags = { sentBefore: "Já enviou antes" }
+
 export const registrationList: RegistrationListData = {
     title: "Cadastros",
     columns: { name: "Nome", city: "Cidade", sentAt: "Data", status: "Status" },
-    statuses: {
-        new: "Nova",
-        in_review: "Em análise",
-        approved: "Aprovada",
-        rejected: "Recusada",
+    statuses,
+    flags,
+    filter: { label: "Filtrar por status", all: "Todas" },
+    emptyFilter: {
+        title: "Nenhum Cadastro com este status",
+        description: "Escolha outro status, ou Todas para ver o que chegou.",
     },
     empty: {
         title: "Nenhum Cadastro ainda",
         description:
             "Quando uma Candidata enviar o formulário do site, o Cadastro dela aparece aqui.",
     },
+}
+
+export const registrationRecord: RegistrationRecordData = {
+    back: { label: "Voltar aos Cadastros", href: "/painel" },
+    sentAt: "Enviado em",
+    whatsapp: "Abrir o WhatsApp",
+    fieldsTitle: "Dados da Candidata",
+    fields: {
+        firstName: "Nome",
+        lastName: "Sobrenome",
+        cpf: "CPF",
+        city: "Cidade",
+        email: "E-mail",
+        phone: "Telefone",
+    },
+    review: {
+        title: "Análise",
+        status: "Status",
+        note: "Observação",
+        noteHint: "Só quem usa o Painel vê.",
+        submit: "Salvar",
+        saved: "Análise salva.",
+    },
+    others: "Outros Cadastros deste CPF",
+    statuses,
+    flags,
+}
+
+export const notFound = {
+    title: "Cadastro não encontrado",
+    description: "Ele pode ter sido excluído, ou o endereço está incompleto.",
+    back: { label: "Voltar aos Cadastros", href: "/painel" },
 }
 
 /** Answers without a page. They must not say anything about the Cadastros. */
@@ -32,4 +75,9 @@ export const refusals = {
     unavailable:
         "O Painel está fora do ar porque a configuração dele está incompleta. Avise a WizeCode.",
     failed: "Não foi possível abrir o Painel agora. Tente de novo em alguns minutos. Se continuar, avise a WizeCode.",
+    notSaved:
+        "Não foi possível salvar. Volte à página anterior e tente de novo. Se continuar, avise a WizeCode.",
+    origin: "Alteração recusada. Abra a ficha de novo pelo Painel e salve outra vez.",
+    invalid:
+        "Não foi possível salvar: confira o status e o tamanho da Observação.",
 }

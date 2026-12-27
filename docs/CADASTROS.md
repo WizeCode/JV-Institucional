@@ -12,10 +12,19 @@ Como um Cadastro sai do site, onde fica e quem o vê. As decisões estão na
 3. O Cadastro é gravado no D1. O sucesso só aparece depois da gravação confirmada. Se
    ela falhar, a Candidata vê o erro com o link do WhatsApp, e o que digitou continua no
    formulário.
-4. `/painel` lê o banco a cada visita e mostra a lista.
+4. `/painel` lê o banco a cada visita e mostra a lista, que filtra por status.
 
 **Repetição:** o botão trava durante o envio e o token do Turnstile só vale uma vez,
 então um clique duplo gera um só Cadastro.
+
+## Análise
+
+`/painel/cadastros/<id>` é a ficha: os dados da Candidata, o WhatsApp dela, o status e a
+Observação. O status vai de qualquer um para qualquer outro. A ficha e o formulário que a
+salva são HTML puro, sem script.
+
+**Já enviou antes:** há um Cadastro mais antigo com o mesmo CPF. É calculado na consulta,
+não gravado, e a ficha leva a todos os outros do mesmo CPF, inclusive os mais novos.
 
 ## Quem entra no Painel
 
@@ -23,6 +32,8 @@ O Cloudflare Access pede o login antes de o pedido chegar ao site. O Worker conf
 novo a identidade que ele manda: assinatura, emissor, destinatário, validade e e-mail.
 Assim, um erro na configuração do Access não abre o Painel.
 
+- Toda alteração (qualquer pedido que não seja `GET` ou `HEAD`) precisa vir do próprio
+  Painel: sem o cabeçalho `Origin` dele, a trava recusa.
 - A trava é `site/lib/server/panel-guard.ts`. Ela vale para toda rota em `/painel`,
   inclusive as que ainda vão existir, e é ela que entrega o banco à página, em
   `Astro.locals.panel`.

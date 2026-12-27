@@ -3,36 +3,74 @@ import type {
     RegistrationStatus,
     RegistrationSummary,
 } from "@/lib/registration"
+import { cn } from "@/lib/utils"
+import Flag from "@/site/components/ui/flag.astro"
+import { formatDay } from "@/site/lib/panel-format"
 
 /**
- * The Cadastros in the order they come, or why there are none.
+ * The Cadastros in the order they come, the filter by status, or why there are
+ * none.
  *
  * ```astro
- * <RegistrationList data={registrationList} registrations={registrations} />
+ * <RegistrationList
+ *     data={registrationList}
+ *     registrations={registrations}
+ *     status={status}
+ * />
  * ```
  */
 export interface RegistrationListData {
     title: string
     columns: Record<"name" | "city" | "sentAt" | "status", string>
     statuses: Record<RegistrationStatus, string>
+    flags: { sentBefore: string }
+    filter: { label: string; all: string }
     empty: { title: string; description: string }
+    emptyFilter: { title: string; description: string }
 }
 
 interface Props {
     data: RegistrationListData
     registrations: RegistrationSummary[]
+    /** The one being shown; all of them when absent. */
+    status?: RegistrationStatus
 }
 
-const { data, registrations } = Astro.props
-const { title, columns, statuses, empty } = data
-const day = new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeZone: "America/Sao_Paulo",
-})
+const { data, registrations, status: current } = Astro.props
+const { title, columns, statuses, flags, filter } = data
+const empty = current ? data.emptyFilter : data.empty
+const filters = [
+    { label: filter.all, href: "/painel", isCurrent: !current },
+    ...Object.entries(statuses).map(([status, label]) => ({
+        label,
+        href: `/painel?status=${status}`,
+        isCurrent: status === current,
+    })),
+]
 const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
 ---
 
 <h1 class="text-[clamp(1.875rem,3.4vw,2.75rem)] tracking-[-0.02em]">{title}</h1>
+<nav aria-label={filter.label} class="mt-6">
+    <ul class="flex flex-wrap gap-2">
+        {
+            filters.map(({ label, href, isCurrent }) => (
+                <li>
+                    <a
+                        href={href}
+                        aria-current={isCurrent ? "page" : undefined}
+                        class={cn(
+                            "flex min-h-11 items-center rounded-xl border-2 border-chrome px-4 font-semibold",
+                            isCurrent && "bg-chrome text-chrome-foreground"
+                        )}
+                    >
+                        {label}
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>
 {
     registrations.length === 0 ? (
         <div class="mt-8 max-w-[48ch] space-y-3">
@@ -58,20 +96,37 @@ const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
                 </tr>
             </thead>
             <tbody>
-                {registrations.map(({ name, city, sentAt, status }) => (
-                    <tr class="border-b border-foreground/20">
-                        <td class:list={[cell, "font-semibold wrap-anywhere"]}>
-                            {name}
-                        </td>
-                        <td class:list={[cell, "wrap-anywhere"]}>{city}</td>
-                        <td class={cell}>
-                            <time datetime={sentAt.toISOString()}>
-                                {day.format(sentAt)}
-                            </time>
-                        </td>
-                        <td class={cell}>{statuses[status]}</td>
-                    </tr>
-                ))}
+                {registrations.map(
+                    ({ id, name, city, sentAt, status, sentBefore }) => (
+                        <tr class="border-b border-foreground/20">
+                            <td
+                                class:list={[
+                                    cell,
+                                    "font-semibold wrap-anywhere",
+                                ]}
+                            >
+                                <a
+                                    href={`/painel/cadastros/${id}`}
+                                    class="underline underline-offset-4"
+                                >
+                                    {name}
+                                </a>
+                                {sentBefore && (
+                                    <p class="mt-1">
+                                        <Flag>{flags.sentBefore}</Flag>
+                                    </p>
+                                )}
+                            </td>
+                            <td class:list={[cell, "wrap-anywhere"]}>{city}</td>
+                            <td class={cell}>
+                                <time datetime={sentAt.toISOString()}>
+                                    {formatDay(sentAt)}
+                                </time>
+                            </td>
+                            <td class={cell}>{statuses[status]}</td>
+                        </tr>
+                    )
+                )}
             </tbody>
         </table>
     )

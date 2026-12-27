@@ -22,3 +22,7 @@ export function isCpf(value: string) {
         checkDigit(digits.slice(0, 10)) === digits[10]
     )
 }
+
+/** `123.456.789-09`, or the text as it is when it does not have 11 digits. */
+export const formatCpf = (digits: string) =>
+    digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4")

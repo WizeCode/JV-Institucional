@@ -22,3 +22,20 @@ export function phoneDigits(value: string) {
 
 export const isBrazilianPhone = (value: string) =>
     /^[\d\s().+-]*$/.test(value) && NATIONAL.test(phoneDigits(value))
+
+/**
+ * `(34) 90000-0000`, or the digits as they are when they are not of a Brazilian
+ * number.
+ */
+export const formatPhone = (digits: string) =>
+    NATIONAL.test(digits)
+        ? digits.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3")
+        : digits
+
+/** WhatsApp of a Candidata, or `null` when the number cannot have one. */
+export function phoneWhatsappUrl(digits: string) {
+    if (NATIONAL.test(digits)) return `https://wa.me/55${digits}`
+    return /^\+\d{8,15}$/.test(digits)
+        ? `https://wa.me/${digits.slice(1)}`
+        : null
+}

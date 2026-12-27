@@ -23,7 +23,7 @@ export async function expectContrast(page: Page) {
     expect(passes, "nenhum texto foi medido").toHaveLength(1)
 }
 
-async function expectNoSideScroll(page: Page) {
+export async function expectNoSideScroll(page: Page) {
     const { content, screen } = await page.evaluate(() => ({
         content: document.documentElement.scrollWidth,
         screen: document.documentElement.clientWidth,
