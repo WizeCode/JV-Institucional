@@ -21,7 +21,7 @@ npm run test:e2e
 | `npm run test:e2e:pages` | rotas, textos, metadados, contraste, redirecionamento e 404 |
 | `npm run test:e2e:interaction` | menus, rodapé, Maleta, perguntas e teclado |
 | `npm run test:e2e:forms` | formulário, rota que o recebe e logs |
-| `npm run test:e2e:panel` | acesso ao Painel e lista de Cadastros |
+| `npm run test:e2e:panel` | acesso ao Painel, lista, ficha e Análise |
 | `npm run test:e2e -- -- --headed` | o que vem depois do segundo `--` vai para o Playwright |
 | `npm run e2e:site` | só o site, para repetir testes sem novo build |
 

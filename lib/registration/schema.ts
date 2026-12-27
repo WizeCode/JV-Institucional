@@ -46,3 +46,15 @@ export const registrationSchema = z.object({
 export type RegistrationValues = z.input<typeof registrationSchema>
 /** The same data checked and in the format it is kept in. */
 export type RegistrationData = z.output<typeof registrationSchema>
+
+export const NOTE_MAX = 5000
+
+/** What the Painel sends to save the Análise. */
+export const reviewSchema = z.object({
+    status: z.enum(["new", "in_review", "approved", "rejected"]),
+    // A form sends each line break as two characters; the field counts one.
+    note: z
+        .string()
+        .transform((value) => value.replaceAll("\r\n", "\n"))
+        .pipe(z.string().max(NOTE_MAX)),
+})

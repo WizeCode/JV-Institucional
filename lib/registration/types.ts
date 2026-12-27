@@ -23,16 +23,54 @@ export interface NewRegistration {
 
 /** One line of the list. The CPF stays out of it on purpose (#2). */
 export interface RegistrationSummary {
+    id: string
     name: string
     city: string
     sentAt: Date
     status: RegistrationStatus
+    /** There is an earlier Cadastro with the same CPF. */
+    sentBefore: boolean
+    /** She was not 18 yet on the day she sent it. */
+    isMinor: boolean
 }
+
+/** What the client writes in the Análise. */
+export interface Review {
+    status: RegistrationStatus
+    note: string
+}
+
+/**
+ * The fields that a Cadastro may not have: the ones sent before the complete
+ * form, and the ones brought from the old site.
+ */
+type LaterFields =
+    | "birthDate"
+    | "address"
+    | "zipCode"
+    | "instagram"
+    | "hasCreditRestriction"
+    | "hasDriversLicense"
+    | "about"
+
+/** Everything about one Cadastro. */
+export type RegistrationRecord = Omit<
+    NewRegistration,
+    LaterFields | "policyVersion"
+> & { [Field in LaterFields]: NewRegistration[Field] | null } & Review &
+    Pick<RegistrationSummary, "sentAt" | "sentBefore" | "isMinor"> & {
+        /** The other Cadastros of the same CPF, from the newest to the oldest. */
+        others: Pick<RegistrationSummary, "id" | "sentAt" | "status">[]
+    }
 
 /** Where the Cadastros are kept. Every method rejects when the database fails. */
 export interface RegistrationStore {
     /** Resolves only after the Cadastro is saved, as new and sent now. */
     add(registration: NewRegistration): Promise<void>
-    /** All of them, from the newest to the oldest. */
-    list(): Promise<RegistrationSummary[]>
+    /** All of them, or the ones of a status, from the newest to the oldest. */
+    list(status?: RegistrationStatus): Promise<RegistrationSummary[]>
+    /** `null` when there is no such Cadastro. */
+    find(id: string): Promise<RegistrationRecord | null>
+    /** `false` when there is no such Cadastro. */
+    review(id: string, review: Review): Promise<boolean>
 }
