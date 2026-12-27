@@ -1,5 +1,6 @@
 import { TURNSTILE_SITE_KEY } from "astro:env/client"
 import { env } from "cloudflare:workers"
+import { createMailer, type Mailer, type MailerBinding } from "@/lib/email"
 import {
     createIdentityReader,
     isTrustedIssuer,
@@ -24,6 +25,13 @@ interface SiteEnv {
     ACCESS_ISSUER?: string
     /** The AUD tag of the application in Access. */
     ACCESS_AUDIENCE?: string
+    EMAIL?: MailerBinding
+    /** An address of the domain that sends the e-mails. */
+    NOTICE_SENDER?: string
+    /** JadeVine: told of each new Cadastro. */
+    NOTICE_RECIPIENT?: string
+    /** WizeCode: told when a Cadastro is lost. */
+    ALERT_RECIPIENT?: string
 }
 
 const bindings = env as unknown as SiteEnv
@@ -89,4 +97,20 @@ export function readPanelConfig(): {
         readIdentity: identityReader,
         store: createRegistrationStore(values.DB),
     }
+}
+
+/**
+ * Everything an e-mail needs, or `null` when something is missing. The form
+ * works without it.
+ */
+export function readEmailConfig(
+    recipient: "client" | "wizecode"
+): { mailer: Mailer; from: string; to: string } | null {
+    const { EMAIL, NOTICE_SENDER } = bindings
+    const name = recipient === "client" ? "NOTICE_RECIPIENT" : "ALERT_RECIPIENT"
+    const to = bindings[name]
+    // Under its own name, so that the log tells which one is missing.
+    const values = { EMAIL, NOTICE_SENDER, [name]: to }
+    if (!isComplete(values) || !EMAIL || !NOTICE_SENDER || !to) return null
+    return { mailer: createMailer(EMAIL), from: NOTICE_SENDER, to }
 }
