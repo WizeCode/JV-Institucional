@@ -8,6 +8,8 @@ import {
     PANEL,
     randomCpf,
     requireLocalSite,
+    search,
+    selectAll,
     signIn,
 } from "../../support/panel"
 import { body, fullName, post } from "../../support/registration"
@@ -25,7 +27,7 @@ async function send(request: APIRequestContext, change = {}) {
 
 /** Counts the calls instead of opening the dialog of the browser. */
 const watchPrint = (page: Page) =>
-    page.addInitScript(() => {
+    page.context().addInitScript(() => {
         window.print = () => {
             document.body.dataset.printed = "yes"
         }
@@ -74,21 +76,29 @@ async function listOf(page: Page, request: APIRequestContext, count: number) {
     for (let index = 0; index < count; index++)
         sent.push(await send(request, { city }))
     await page.goto(PANEL)
-    await page.getByRole("searchbox", { name: "Buscar" }).fill(city)
-    await page.getByRole("button", { name: "Buscar" }).click()
+    await search(page, city)
+    await expect(page.getByText(`Selecionar todos (${count})`)).toBeVisible()
     return sent
 }
 
-const printSheets = (page: Page) =>
-    page.getByRole("button", { name: "Imprimir fichas" }).click()
+/** The sheets open beside, and the list stays as it was. */
+async function printSheets(page: Page, count: number) {
+    const [sheetsPage] = await Promise.all([
+        page.waitForEvent("popup"),
+        page.getByRole("button", { name: `Imprimir ${count}` }).click(),
+    ])
+    await expect(page.getByText(`${count} selecionados`)).toBeVisible()
+    return sheetsPage
+}
 
-test("sem marcar nenhuma, imprime todas as da busca, uma por folha", async ({
-    page,
+test("Selecionar todos imprime todas as da busca, uma por folha", async ({
+    page: list,
     request,
 }) => {
-    await watchPrint(page)
-    const sent = await listOf(page, request, 3)
-    await printSheets(page)
+    await watchPrint(list)
+    const sent = await listOf(list, request, 3)
+    await selectAll(list, 3)
+    const page = await printSheets(list, 3)
 
     for (const data of sent)
         await expect(
@@ -102,25 +112,53 @@ test("sem marcar nenhuma, imprime todas as da busca, uma por folha", async ({
 })
 
 test("com fichas marcadas, imprime só elas e registra quantas", async ({
-    page,
+    page: list,
     request,
 }) => {
-    const [first, second, third] = await listOf(page, request, 3)
+    const [first, second, third] = await listOf(list, request, 3)
     const email = `impressao.${randomCpf()}@example.com`
-    await page
+    await list
         .context()
         .setExtraHTTPHeaders(await identity({ claims: { email } }))
     for (const data of [first, third])
-        await page
-            .getByRole("checkbox", { name: `Marcar ${fullName(data)}` })
+        await list
+            .getByRole("checkbox", { name: `Selecionar ${fullName(data)}` })
             .check()
-    await printSheets(page)
+    const page = await printSheets(list, 2)
 
     await expect(page.getByText("2 fichas")).toBeVisible()
     await expect(
         page.getByRole("heading", { name: fullName(second) })
     ).toHaveCount(0)
     expect(auditOf(email)).toMatchObject([{ action: "export", quantity: 2 }])
+})
+
+test("sem nada selecionado, nem imprime nem baixa, e nada é registrado", async ({
+    page,
+    request,
+}) => {
+    await listOf(page, request, 1)
+    const actions = page.getByRole("button", { name: /^(Imprimir|Baixar)/ })
+    await expect(actions).toHaveCount(0)
+    await selectAll(page, 1)
+    await expect(actions).toHaveCount(2)
+    await page.getByRole("button", { name: "Limpar", exact: true }).click()
+    await expect(actions).toHaveCount(0)
+
+    const email = `vazia.${randomCpf()}@example.com`
+    const headers = {
+        ...(await identity({ claims: { email } })),
+        Origin: STAGING_URL,
+    }
+    for (const path of ["imprimir", "exportar"]) {
+        const answer = await request.post(`${PANEL}/${path}`, {
+            headers,
+            form: { q: "" },
+            maxRedirects: 0,
+        })
+        expect(answer.status(), path).toBe(303)
+    }
+    expect(auditOf(email)).toEqual([])
 })
 
 test("quem não entrou não imprime", async ({ request }) => {

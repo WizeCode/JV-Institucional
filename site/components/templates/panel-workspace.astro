@@ -1,0 +1,147 @@
+---
+import type {
+    RegistrationStatus,
+    RegistrationSummary,
+} from "@/lib/registration"
+import NextIcon from "@/site/assets/icons/next.svg"
+import PreviousIcon from "@/site/assets/icons/previous.svg"
+import SidebarIcon from "@/site/assets/icons/sidebar.svg"
+import RegistrationList, {
+    type RegistrationListData,
+} from "@/site/components/sections/registration-list.astro"
+
+/**
+ * The list of the Cadastros and, beside it, the slot: the one that is open. On a
+ * phone, one or the other. `workspace.client.js` changes each side without
+ * reloading the other, closes the list and goes from one Cadastro to the next;
+ * without JavaScript, every link opens a page.
+ *
+ * ```astro
+ * <PanelWorkspace
+ *     data={panelWorkspace}
+ *     list={registrationList}
+ *     registrations={registrations}
+ *     currentId="1"
+ * >
+ *     <RegistrationRecord ... />
+ * </PanelWorkspace>
+ * ```
+ */
+export interface PanelWorkspaceData {
+    /** Name of the side of the open Cadastro for screen readers. */
+    record: string
+    /** Only on a phone. */
+    back: { label: string; href: string }
+    /** Closes the list and opens it again. */
+    close: string
+    open: string
+    previous: string
+    next: string
+    /** Between the position and the total: `3 de 12`. */
+    of: string
+    /** The open Cadastro is not in what the list shows. */
+    absent: string
+}
+
+interface Props {
+    data: PanelWorkspaceData
+    list: RegistrationListData
+    /** Everything the search finds, in any status. */
+    registrations: RegistrationSummary[]
+    status?: RegistrationStatus
+    search?: string
+    /** The open one; on a phone, the list shows when it is absent. */
+    currentId?: string
+    /** A Cadastro has just been deleted. */
+    isDeleted?: boolean
+}
+
+const { data, list, currentId, ...listProps } = Astro.props
+const barButton =
+    "min-h-11 items-center gap-2 rounded-xl px-3 font-semibold hover:bg-muted"
+const step =
+    "grid size-11 place-items-center rounded-xl hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-35"
+---
+
+<div
+    data-workspace
+    data-view={currentId ? "record" : "list"}
+    class="group/workspace flex min-h-0 grow flex-col motion-reduce:transition-none lg:grid lg:grid-cols-[24.5rem_minmax(0,1fr)] lg:grid-rows-1 lg:gap-x-3.5 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:data-solo:grid-cols-[0rem_minmax(0,1fr)] lg:data-solo:gap-x-0 print:block"
+>
+    {/* An open Cadastro brings its own title. */}
+    <h1 class="sr-only group-data-[view=record]/workspace:hidden">
+        {list.title}
+    </h1>
+    <RegistrationList
+        data={list}
+        {...listProps}
+        currentId={currentId}
+        class="motion-reduce:transition-none max-lg:grow max-lg:group-data-[view=record]/workspace:hidden lg:w-98 lg:transition-[translate,opacity,visibility] lg:duration-300 lg:group-data-solo/workspace:invisible lg:group-data-solo/workspace:-translate-x-full lg:group-data-solo/workspace:opacity-0 print:hidden"
+    />
+    <section
+        data-record
+        aria-label={data.record}
+        class="max-lg:group-data-[view=list]/workspace:hidden lg:-m-3 lg:overflow-y-auto lg:p-3 print:m-0 print:overflow-visible print:p-0"
+    >
+        <div
+            class="mx-auto mb-3.5 flex max-w-250 items-center justify-between gap-2 island px-2 py-1 print:hidden"
+        >
+            <a
+                href={data.back.href}
+                data-open
+                class:list={[barButton, "inline-flex lg:hidden"]}
+            >
+                <PreviousIcon class="size-5" aria-hidden="true" />
+                {data.back.label}
+            </a>
+            <button
+                type="button"
+                id="toggle-list"
+                data-toggle-list
+                data-needs-script
+                data-close={data.close}
+                data-open-list={data.open}
+                aria-expanded="true"
+                hidden
+                class:list={[barButton, "max-lg:hidden lg:inline-flex"]}
+            >
+                <SidebarIcon class="size-5" aria-hidden="true" />
+                <span>{data.close}</span>
+            </button>
+            {
+                currentId && (
+                    <div
+                        data-steps
+                        data-of={data.of}
+                        data-absent={data.absent}
+                        data-needs-script
+                        hidden
+                        class="flex items-center gap-1"
+                    >
+                        <a
+                            id="previous-record"
+                            data-open
+                            aria-label={data.previous}
+                            class={step}
+                        >
+                            <PreviousIcon class="size-5" aria-hidden="true" />
+                        </a>
+                        <span
+                            data-position
+                            class="text-[0.9375rem] whitespace-nowrap text-muted-foreground"
+                        />
+                        <a
+                            id="next-record"
+                            data-open
+                            aria-label={data.next}
+                            class={step}
+                        >
+                            <NextIcon class="size-5" aria-hidden="true" />
+                        </a>
+                    </div>
+                )
+            }
+        </div>
+        <slot />
+    </section>
+</div>

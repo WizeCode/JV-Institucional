@@ -27,6 +27,9 @@ const note = (page: Page) => page.getByRole("textbox", { name: "Observação" })
 const retry = (page: Page) =>
     page.getByRole("button", { name: "Tentar de novo" })
 
+/** The logo, a link to the list that loads the page again. */
+const wayOut = (page: Page) => page.getByRole("banner").getByRole("link")
+
 /** From now on, what the record sends does not arrive. */
 const cutConnection = (page: Page) =>
     page.route("**/painel/cadastros/*", (route) =>
@@ -60,7 +63,7 @@ test("quem digita e sai logo pelo link não perde o texto", async ({
     const data = await send(request)
     await openRecord(page, data)
     await note(page).fill("Escrito na pressa.")
-    await page.getByRole("link", { name: "Voltar aos Cadastros" }).click()
+    await wayOut(page).click()
     await page.waitForURL(PANEL)
     await openRecord(page, data)
     await expect(note(page)).toHaveValue("Escrito na pressa.")
@@ -94,7 +97,7 @@ test("quando não salva, avisa, guarda o texto e tenta de novo", async ({
     await expect(note(page)).toHaveValue("Sem internet.")
 
     // The first try to leave saves again, and stays if it cannot.
-    const back = page.getByRole("link", { name: "Voltar aos Cadastros" })
+    const back = wayOut(page)
     await back.click()
     await expect(page.getByRole("status")).toContainText("Não salvou")
     // Insisting would lose the text: the browser asks first.
@@ -151,9 +154,7 @@ test("quem volta atrás antes da resposta e sai fica com a última escolha", asy
     )
     await status(page, "Recusada").check()
     await status(page, "Nova").check()
-    const leaving = page
-        .getByRole("link", { name: "Voltar aos Cadastros" })
-        .click()
+    const leaving = wayOut(page).click()
     arrive()
     await leaving
     await page.waitForURL(PANEL)
@@ -203,7 +204,7 @@ test("a impressão logo depois de digitar traz o texto novo", async ({
     })
     await openRecord(page, await send(request))
     await note(page).fill("Última hora.")
-    await page.getByRole("button", { name: "Imprimir" }).click()
+    await page.getByRole("button", { name: "Imprimir", exact: true }).click()
     await expect(page.locator("body")).toHaveAttribute(
         "data-printed",
         /Última hora\./

@@ -88,7 +88,7 @@ test("nenhuma forma de escrever o endereço passa sem identidade", async ({
     ]) {
         const response = await request.get(STAGING_URL + path)
         expect(response.status(), path).toBeGreaterThanOrEqual(400)
-        expect(await response.text(), path).not.toContain("<table")
+        expect(await response.text(), path).not.toContain("data-workspace")
     }
 })
 

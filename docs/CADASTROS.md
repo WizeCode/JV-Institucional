@@ -13,7 +13,8 @@ Como um Cadastro sai do site, onde fica e quem o vê. As decisões estão na
    ela falhar, a Candidata vê o erro com o link do WhatsApp, e o que digitou continua no
    formulário.
 4. Depois da resposta, sai o aviso por e-mail para a JadeVine.
-5. `/painel` lê o banco a cada visita e mostra a lista, que filtra por status.
+5. `/painel` lê o banco a cada visita e mostra a lista, que filtra por status, com a ficha
+   aberta ao lado.
 
 **Repetição:** o botão trava durante o envio e o token do Turnstile só vale uma vez,
 então um clique duplo gera um só Cadastro.
@@ -47,6 +48,23 @@ configuração, o Cadastro e a resposta não mudam: fica só um código no log. 
 produção, nada vai para a JadeVine**, mesmo com `NOTICE_RECIPIENT` preenchido, e o assunto
 começa com `[Teste]`. Os textos estão em `site/data/email.data.ts`.
 
+## Lista e ficha
+
+As duas ficam lado a lado (`panel-workspace.astro`); no celular, uma toma o lugar da outra.
+A lista fecha para focar em uma ficha.
+
+- Abrir outra ficha, buscar e filtrar troca só a parte que muda
+  (`site/lib/workspace.client.js`). Assim, a busca, as marcadas e a posição na lista
+  continuam. O endereço passa a ser o da ficha, sem a busca: ao recarregar, a lista volta
+  inteira.
+- As setas da ficha seguem a ordem do que a lista mostra.
+- Uma ficha que muda de status continua na lista, mesmo fora do filtro, até a próxima
+  busca ou filtro. As contagens mudam na hora.
+- Trocar de ficha espera salvar a que está aberta. Se não salvar, ela fica.
+- Se o login venceu, o navegador recarrega a página para pedi-lo de novo.
+- **Sem JavaScript** tudo vira link e formulário, com os botões Buscar e Salvar.
+- A lista não leva CPF, e-mail nem telefone.
+
 ## Análise
 
 `/painel/cadastros/<id>` é a ficha: os dados da Candidata, o WhatsApp dela, o status e a
@@ -76,11 +94,14 @@ não gravado, e a ficha leva a todos os outros do mesmo CPF, inclusive os mais n
 **Busca:** por nome, cidade ou e-mail, sem ligar para acentos, maiúsculas e pontuação, ou
 por um pedaço do CPF ou do telefone. O que se busca vai no corpo de um `POST`, nunca no
 endereço, que fica no histórico e em logs; por isso, com uma busca ativa, o filtro por
-status também é um formulário. A comparação é feita em `lib/registration/search.ts`, e não
+status também vai por `POST`. A comparação é feita em `lib/registration/search.ts`, e não
 no SQL, que não ignora acentos.
 
-**Exportação:** `POST /painel/exportar` baixa um CSV do que a lista mostra, com a busca e o
-filtro ativos: `;` entre as colunas e marca UTF-8, como o Excel em português espera. O que
+**Selecionar:** imprimir e baixar valem só para as marcadas na lista. "Selecionar todos"
+marca o que a busca e o filtro mostram, e o que sai da lista deixa de estar marcado. Um
+pedido sem nenhuma marcada volta à lista e não é registrado.
+
+**Exportação:** "Baixar Excel" (`POST /painel/exportar`) baixa um CSV das marcadas: `;` entre as colunas e marca UTF-8, como o Excel em português espera. O que
 começaria uma fórmula (`=`, `+`, `-`, `@`) ganha um apóstrofo na frente; no Instagram,
 o `@` de um nome de usuário sai. O arquivo tem todos os dados das Candidatas: depois de
 baixado, o site não o alcança mais, nem pelo prazo nem pela exclusão.
@@ -91,12 +112,12 @@ baixado, o site não o alcança mais, nem pelo prazo nem pela exclusão.
 Cadastro, com o status e a Observação (`registration-sheet.astro`). Mostra o que está
 salvo; o botão espera salvar o que acabou de ser digitado.
 
-**Várias:** "Imprimir fichas" manda por `POST /painel/imprimir` as marcadas na lista ou,
-sem nenhuma marcada, todas as da busca e do filtro, uma por folha. É registrada como
+**Várias:** "Imprimir", na lista, manda por `POST /painel/imprimir` as marcadas, uma por
+folha, em outra aba, para a lista não perder a busca nem as marcadas. É registrada como
 exportação.
 
-**Script:** o Painel só tem dois, o do botão e o do salvamento automático
-(`site/lib/panel-scripts.ts`). A política da trava libera só esses textos, pelo hash. Sem
+**Script:** o Painel só tem um, no fim de cada página, feito dos arquivos `.client.js`
+(`site/lib/panel-script.ts`). A política da trava libera só esse texto, pelo hash. Sem
 JavaScript o botão Imprimir não aparece.
 
 ## Exclusão e prazo
@@ -148,8 +169,8 @@ Assim, um erro na configuração do Access não abre o Painel.
   inclusive as que ainda vão existir, e é ela que entrega o banco à página, em
   `Astro.locals.panel`.
 - Toda resposta sai sem cache, fora dos buscadores e com uma política que impede o
-  navegador de carregar qualquer coisa de fora, inclusive scripts. Os scripts do Painel só
-  falam com o próprio site.
+  navegador de carregar qualquer coisa de fora, inclusive scripts. O script do Painel só
+  fala com o próprio site.
 - Os e-mails autorizados ficam só na Cloudflare. O site não os conhece.
 - **Rota nova com código precisa estar em `runWorkerFirst`**, no
   `cloudflare.config.ts`. Sem isso, ela responde 404.

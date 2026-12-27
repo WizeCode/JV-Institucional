@@ -1,14 +1,18 @@
-// Saves the Análise by itself: the status at once, the Observação when the typing
-// stops. Only what changed is sent. See registration-record.astro.
-;(() => {
+/**
+ * Saves the Análise by itself: the status at once, the Observação when the typing
+ * stops. Only what changed is sent. See registration-record.astro.
+ * `onStatus(from, to, page)` hears of each status saved, with the page answered.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by workspace.client.js
+function startReview(form, onStatus) {
     const TYPING_PAUSE = 800
 
-    const form = document.querySelector("[data-review]")
+    const root = form.closest("[data-record]")
     const note = form.elements.note
     const message = form.querySelector("[role=status]")
     const retryButton = form.querySelector("[data-retry]")
     const undoButton = form.querySelector("[data-undo-status]")
-    const unapproval = document.querySelector("[data-unapproval]")
+    const unapproval = root.querySelector("[data-unapproval]")
 
     const optionOf = (status) =>
         form.querySelector(`[name=status][value=${status}]`)
@@ -46,7 +50,7 @@
 
     function send(entries, isLeaving = false) {
         request = new AbortController()
-        return fetch(location.pathname, {
+        return fetch(form.action, {
             method: "POST",
             body: new URLSearchParams(entries),
             // Goes on after the page is closed.
@@ -62,7 +66,7 @@
             await response.text(),
             "text/html"
         )
-        for (const old of document.querySelectorAll("[data-refresh]")) {
+        for (const old of root.querySelectorAll("[data-refresh]")) {
             const fresh = page.querySelector(
                 `[data-refresh=${old.dataset.refresh}]`
             )
@@ -70,6 +74,7 @@
             if (!fresh) throw new Error("not saved")
             old.replaceWith(fresh)
         }
+        return page
     }
 
     /** One at a time, so that the last change is the one that stays. */
@@ -78,11 +83,12 @@
         try {
             for (let entries; (entries = changes()).length > 0;) {
                 for (const [name] of entries) saved[name] = undefined
-                await refresh(await send(entries))
+                const page = await refresh(await send(entries))
                 Object.assign(saved, Object.fromEntries(entries))
                 if (saved.status !== savedStatus) {
                     previousStatus = savedStatus
                     savedStatus = saved.status
+                    onStatus(previousStatus, savedStatus, page)
                 }
             }
             hasFailed = false
@@ -104,7 +110,6 @@
         return running
     }
 
-    form.querySelector("[type=submit]").hidden = true
     if (!message.textContent.trim()) message.textContent = form.dataset.auto
 
     form.addEventListener("submit", (event) => {
@@ -147,44 +152,21 @@
         message.focus()
         save()
     })
-    window.addEventListener("online", save)
 
-    // Leaving or printing waits for what is still to be saved. After a failure,
-    // a link goes on and the browser asks before losing the text.
-    document.addEventListener(
-        "click",
-        async (event) => {
-            const target = event.target.closest(
-                "a[href]:not([target]), [data-print]"
-            )
-            const isNewTab = event.ctrlKey || event.metaKey || event.shiftKey
-            if (
-                !target ||
-                isNewTab ||
-                state === "failed" ||
-                changes().length === 0
-            )
-                return
-            event.preventDefault()
-            event.stopImmediatePropagation()
-            await save()
-            if (state !== "failed") target.click()
+    return {
+        save,
+        isUnsaved: () => changes().length > 0,
+        isFailing: () => state === "failed",
+        /** Leaving now would lose what was written. */
+        isAtRisk: () =>
+            (hasFailed || !navigator.onLine) && changes().length > 0,
+        /** Sends what is missing without waiting for the answer. */
+        leave() {
+            const entries = changes()
+            if (entries.length === 0) return
+            // What is on its way may be older: the last one must win.
+            request?.abort()
+            send(entries, true).catch(() => {})
         },
-        { capture: true }
-    )
-    window.addEventListener("beforeunload", (event) => {
-        if ((hasFailed || !navigator.onLine) && changes().length > 0)
-            event.preventDefault()
-    })
-    // Closing the page, or changing apps on the phone, does not wait.
-    window.addEventListener("pagehide", () => {
-        const entries = changes()
-        if (entries.length === 0) return
-        // What is on its way may be older: the last one must win.
-        request?.abort()
-        send(entries, true).catch(() => {})
-    })
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") save()
-    })
-})()
+    }
+}

@@ -12,9 +12,17 @@ const SCREENS = [
 
 /** At least 4.5:1 in common text and 3:1 in large text, as WCAG AA asks. */
 export async function expectContrast(page: Page) {
+    // A part that scrolls by itself, as in the Painel, hides text from the tool:
+    // the page grows to show it whole.
+    const setHeight = (height: string) =>
+        page.evaluate((value) => {
+            document.body.style.height = value
+        }, height)
+    await setHeight("auto")
     const { violations, incomplete, passes } = await new AxeBuilder({ page })
         .withRules("color-contrast")
         .analyze()
+    await setHeight("")
     // What the tool could not measure is not approved either.
     const problems = [...violations, ...incomplete].flatMap(({ nodes }) =>
         nodes.map(({ target, any }) => `${target}: ${any[0]?.message}`)

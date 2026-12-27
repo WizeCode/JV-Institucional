@@ -72,7 +72,7 @@ test("a Candidata envia o formulário e o Cadastro chega ao Painel", async ({
 
     await signIn(page)
     await page.goto(PANEL)
-    await expect(page.getByRole("cell", { name: fullName(data) })).toBeVisible()
+    await expect(page.getByRole("link", { name: fullName(data) })).toBeVisible()
 })
 
 test("o sucesso só aparece depois da resposta do servidor", async ({
@@ -274,7 +274,7 @@ test("um clique duplo envia uma vez só", async ({ page }) => {
     expect(requests).toBe(1)
     await signIn(page)
     await page.goto(PANEL)
-    await expect(page.getByRole("cell", { name: fullName(data) })).toHaveCount(
+    await expect(page.getByRole("link", { name: fullName(data) })).toHaveCount(
         1
     )
 })

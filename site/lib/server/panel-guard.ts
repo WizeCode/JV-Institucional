@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "astro"
 import { refusals } from "@/site/data/panel.data"
-import { PANEL_SCRIPTS } from "@/site/lib/panel-scripts"
+import { PANEL_SCRIPT } from "@/site/lib/panel-script"
 import { readPanelConfig } from "./config"
 import { errorName, log } from "./log"
 
@@ -21,17 +21,14 @@ async function sourceOf(script: string) {
 }
 
 /**
- * Only what the site itself serves, and no script but the ones of the Painel. The
+ * Only what the site itself serves, and no script but the one of the Painel. The
  * styles inline are the ones Astro writes in the page.
  */
 async function contentPolicy() {
-    const scripts = await Promise.all(
-        Object.values(PANEL_SCRIPTS).map(sourceOf)
-    )
     return [
         "default-src 'none'",
-        `script-src ${scripts.join(" ")}`,
-        // The Análise is saved without leaving the page.
+        `script-src ${await sourceOf(PANEL_SCRIPT)}`,
+        // The Análise is saved, and the list changes, without leaving the page.
         "connect-src 'self'",
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",

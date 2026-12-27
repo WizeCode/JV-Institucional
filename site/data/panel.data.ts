@@ -1,4 +1,6 @@
 import logo from "@/site/assets/brand-mark.png"
+import type { PanelWorkspaceData } from "@/site/components/templates/panel-workspace.astro"
+import type { RegistrationNoneData } from "@/site/components/sections/registration-none.astro"
 import type { RegistrationPrintData } from "@/site/components/sections/registration-print.astro"
 import type { RegistrationMissingData } from "@/site/components/sections/registration-missing.astro"
 import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
@@ -25,22 +27,24 @@ const flags = { sentBefore: "Já enviou antes", minor: "Menor de 18" }
 
 export const registrationList: RegistrationListData = {
     title: "Cadastros",
-    columns: { name: "Nome", city: "Cidade", sentAt: "Data", status: "Status" },
     statuses,
     flags,
     deleted: "Cadastro excluído.",
     filter: { label: "Filtrar por status", all: "Todas" },
     search: {
         label: "Buscar",
-        hint: "Nome, cidade, CPF, telefone ou e-mail.",
+        hint: "Nome, cidade, CPF ou telefone",
         submit: "Buscar",
         clear: "Limpar busca",
+        failed: "Não foi possível atualizar a lista. Confira a internet e tente de novo.",
     },
-    export: "Exportar para Excel",
-    print: {
-        submit: "Imprimir fichas",
-        hint: "Marque as fichas que quer imprimir. Sem marcar nenhuma, saem todas as da lista.",
-        select: "Marcar",
+    selection: {
+        all: "Selecionar todos",
+        one: "Selecionar",
+        count: { one: "selecionado", many: "selecionados" },
+        clear: "Limpar",
+        print: "Imprimir",
+        export: "Baixar Excel",
     },
     emptySearch: {
         title: "Nenhum Cadastro encontrado",
@@ -58,14 +62,31 @@ export const registrationList: RegistrationListData = {
     },
 }
 
+export const panelWorkspace: PanelWorkspaceData = {
+    record: "Ficha",
+    back: { label: "Voltar à lista", href: "/painel" },
+    close: "Fechar a lista",
+    open: "Abrir a lista",
+    previous: "Ficha anterior",
+    next: "Próxima ficha",
+    of: "de",
+    absent: "Fora da lista",
+}
+
+export const registrationNone: RegistrationNoneData = {
+    title: "Escolha um Cadastro na lista",
+    description: "A ficha abre aqui.",
+}
+
 const back = { label: "Voltar aos Cadastros", href: "/painel" }
 
 export const registrationRecord: RegistrationRecordData = {
-    back,
     sentAt: "Enviado em",
-    whatsapp: "Abrir o WhatsApp",
+    whatsapp: "WhatsApp",
     print: "Imprimir",
-    fieldsTitle: "Dados da Candidata",
+    copyCpf: { label: "Copiar CPF", done: "CPF copiado", failed: "Não copiou" },
+    contactTitle: "Contato e endereço",
+    answersTitle: "Respostas dela",
     fields: {
         firstName: "Nome",
         lastName: "Sobrenome",
@@ -79,7 +100,7 @@ export const registrationRecord: RegistrationRecordData = {
         instagram: "Instagram",
         hasCreditRestriction: "Restrição no SPC/Serasa",
         hasDriversLicense: "CNH",
-        about: "Sobre a Candidata",
+        about: "O que escreveu",
     },
     answers: { yes: "Sim", no: "Não", missing: "Não informado" },
     review: {
@@ -96,7 +117,6 @@ export const registrationRecord: RegistrationRecordData = {
         undo: "Voltar para",
     },
     deletion: {
-        title: "Exclusão",
         deadline: "Se não for aprovado, será apagado sozinho a partir de",
         overdue:
             "O prazo deste Cadastro já passou. Se não for aprovado, será apagado sozinho na próxima madrugada.",

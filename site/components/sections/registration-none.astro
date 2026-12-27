@@ -1,0 +1,24 @@
+---
+/**
+ * Beside the list, while no Cadastro is open.
+ *
+ * ```astro
+ * <RegistrationNone data={registrationNone} />
+ * ```
+ */
+export interface RegistrationNoneData {
+    title: string
+    description: string
+}
+
+interface Props {
+    data: RegistrationNoneData
+}
+
+const { title, description } = Astro.props.data
+---
+
+<div class="space-y-2 island p-8">
+    <p class="text-xl font-semibold">{title}</p>
+    <p>{description}</p>
+</div>
