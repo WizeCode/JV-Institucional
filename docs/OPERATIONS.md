@@ -80,12 +80,15 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
 
 ### E-mails
 
-1. No Email Service, ligue ao **Email Sending** um subdomínio só para os avisos. Não use
-   a raiz: a ligação cria um registro DMARC `p=reject`, que recusaria o e-mail que outro
-   servidor mande em nome dela.
-2. Em *Destination addresses*, cadastre o e-mail da JadeVine e o da WizeCode. Cada um
-   recebe um link e precisa confirmar. Para endereços confirmados o envio é gratuito;
-   sem a confirmação, o plano gratuito não envia.
+Em qualquer projeto da WizeCode, o envio sai do domínio da **WizeCode**, nunca do
+domínio do cliente.
+
+1. Reaproveite o subdomínio `envios.wizecode.com.br`, já ligado ao **Email Sending**.
+   Não mexa nos registros de e-mail de `wizecode.com.br`.
+2. `NOTICE_SENDER` é um endereço desse subdomínio, por exemplo
+   `avisos@envios.wizecode.com.br`.
+3. O plano da conta envia para qualquer destinatário. No plano gratuito, cada destino
+   precisaria ser confirmado antes em *Destination addresses*.
 
 ## Conferir depois de publicar
 
