@@ -1,14 +1,23 @@
+import type { Difference } from "../../contract/differences"
 import { checkPage } from "../../support/check-page"
 import { baseURL } from "../../support/env"
 import { expectContrast } from "../../support/readability"
 import { expect, test } from "../../support/test"
 
-// The reference is the text of the WordPress `/colecao` page, followed here by
-// the gallery of its only catalog, which repeats the last two lines.
+// The reference is the text of the WordPress `/colecao` page followed by the text
+// of its only catalog, which is now part of it.
 
 const PAGE = "/colecao"
 const OLD_CATALOG = "/peca-de-catalogo/joias-verao-2026"
+/** What the WordPress catalog had. Adding a photo must not fail the suite. */
 const PHOTOS = 27
+const CATALOG_TOP = "Novidades 2026\nSeleções incríveis para você!"
+
+const onePage: Difference = {
+    reason: "A Coleção e o catálogo viraram uma página só; o título e a frase que se repetiam aparecem uma vez (#2).",
+    before: `${CATALOG_TOP}\n${CATALOG_TOP}`,
+    after: CATALOG_TOP,
+}
 
 checkPage({
     path: PAGE,
@@ -16,6 +25,7 @@ checkPage({
     title: "Coleção - JadeVine Semijoias",
     description: "Nossa coleção que inspira",
     heading: "Nossa coleção que inspira",
+    textDifferences: [onePage],
 })
 
 for (const path of [OLD_CATALOG, `${OLD_CATALOG}/`])
@@ -30,12 +40,12 @@ for (const path of [OLD_CATALOG, `${OLD_CATALOG}/`])
         expect(location.pathname + location.search).toBe(`${PAGE}?origem=teste`)
     })
 
-test(`${PAGE} mostra as ${PHOTOS} fotos, otimizadas e com descrição`, async ({
+test(`${PAGE} mostra pelo menos as ${PHOTOS} fotos, otimizadas e com descrição`, async ({
     page,
 }) => {
     await page.goto(PAGE)
     const photos = page.getByRole("main").getByRole("img")
-    await expect(photos).toHaveCount(PHOTOS)
+    await expect(photos.nth(PHOTOS - 1)).toBeAttached()
     for (const photo of await photos.all()) {
         await expect(photo).toHaveAttribute("alt", /\S/)
         await expect(photo).toHaveAttribute("srcset", /\.webp/)

@@ -26,7 +26,8 @@ interface Props {
 
 const { title, description, openLabel, closeLabel, photos } = Astro.props.data
 
-// The first ones are on the screen as the page opens.
+// The first ones are surely on the screen as the page opens. The browser loads
+// the other visible ones (the tops of the other columns) even being lazy.
 const EAGER = 2
 ---
 
