@@ -1,6 +1,6 @@
 # Testes e CI
 
-Há **um só ponto de teste**: o site construído, rodando no motor da Cloudflare
+Há **um só ponto de teste**: o site construído, em produção e em homologação, rodando no motor da Cloudflare
 (`workerd`) e visto por HTTP e pelo navegador. Não há teste unitário. Nenhum teste
 chama terceiros nem usa dado real: o navegador só alcança o próprio site.
 
@@ -29,7 +29,7 @@ mudar o código, reinicie-o.
 | --- | --- |
 | `E2E_BASE_URL` | testa outro endereço |
 | `E2E_WORKERS` | quantos testes rodam ao mesmo tempo |
-| `E2E_SKIP_BUILD=1` | usa o último build |
+| `E2E_SKIP_BUILD=1` | usa os últimos builds feitos pela suíte |
 | `E2E_CHROMIUM_PATH` | usa um Chromium já instalado, onde o Playwright não consegue baixar o dele |
 
 O relatório fica em `playwright-report/`.
@@ -114,7 +114,7 @@ push na `development`. Não usa segredos e não publica nada. São dois checks:
 | Nome exato do check | O que confere |
 | --- | --- |
 | `Tipos e lint` | `typecheck`, `lint` sem avisos e `format:check` |
-| `Build e testes` | build, a suíte inteira e a publicação simulada |
+| `Build e testes` | os dois builds, a publicação simulada, as travas de publicação e a suíte |
 
 Para que nenhum PR entre sem eles, marque os dois nomes como obrigatórios nas regras
 da `development` **e** da `main` (GitHub → Settings → Rules).
