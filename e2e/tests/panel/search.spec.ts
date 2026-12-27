@@ -139,9 +139,18 @@ test("só o código do país não casa com todos os telefones", async ({
     page,
     request,
 }) => {
-    const { data } = unique()
+    // No "55" in what is searched, or the Cadastro would answer to it rightly.
+    const id = randomUUID().replace(/[^a-f]/g, "")
+    let cpf = randomCpf()
+    while (cpf.includes("55")) cpf = randomCpf()
+    const data = body({
+        lastName: `de Teste ${id}`,
+        email: `pais.${id}@example.com`,
+        cpf,
+    })
     await post(request, data, { site: STAGING_URL })
     await page.goto(PANEL)
+    await expect(row(page, data)).toHaveCount(1)
     await search(page, "+55")
     await expect(row(page, data)).toHaveCount(0)
 })
