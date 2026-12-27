@@ -87,7 +87,7 @@ test("CPF repetido é gravado e recebe a mesma resposta de um CPF novo", async (
     }
     expect(responses[1]).toEqual(responses[0])
     expect(responses[0]).toEqual([200, { success: true }])
-    expect(savedRegistrations(again.lastName)).toHaveLength(1)
+    expect((await readPanel(request)).split(again.lastName)).toHaveLength(2)
 })
 
 for (const { name, change } of [

@@ -1,4 +1,5 @@
 import { Fragment, type ComponentProps } from "react"
+import { cn } from "@/lib/utils"
 
 /** The error of a control goes under it, tied by `errorProps`. */
 export function FieldError({ id, error }: { id: string; error?: string }) {
@@ -49,7 +50,7 @@ export function TextField({
             <input
                 id={id}
                 aria-required
-                className={`${BOX} h-13`}
+                className={cn(BOX, "h-13")}
                 {...errorProps(id, error)}
                 {...props}
             />
@@ -80,7 +81,7 @@ export function TextAreaField({
             <textarea
                 id={id}
                 rows={3}
-                className={`${BOX} py-3`}
+                className={cn(BOX, "py-3")}
                 {...errorProps(id, error)}
                 {...props}
             />

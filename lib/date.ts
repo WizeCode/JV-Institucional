@@ -13,10 +13,17 @@ const today = () =>
 export const formatIsoDate = (value: string) =>
     value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1")
 
-/** `20/05/1990`, also while it is being typed. */
-export const formatDate = (value: string) =>
+/**
+ * `20/05/1990`, also while it is being typed. `isAtEnd` is false while something
+ * in the middle is being corrected, when nothing may be added.
+ */
+export function formatDate(value: string, isAtEnd = true) {
     // Autofill may give the date the other way round.
-    applyPattern(formatIsoDate(value.trim()), "00/00/0000")
+    let date = formatIsoDate(value.trim())
+    // A day or a month written with one digit and a slash gets its zero.
+    if (isAtEnd) date = date.replace(/(^|\/)(\d)(?=\/)/g, "$10$2")
+    return applyPattern(date, "00/00/0000")
+}
 
 /**
  * `20/05/1990` → `1990-05-20`. `null` when it is not a day that someone alive

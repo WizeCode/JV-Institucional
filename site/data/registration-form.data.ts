@@ -1,3 +1,4 @@
+import { siteContact } from "@/lib/contact"
 import type { RegistrationFormData } from "@/site/components/forms/registration-form"
 
 export const metadata = {
@@ -16,13 +17,16 @@ export const registrationForm: RegistrationFormData = {
         cpf: { label: "CPF", placeholder: "XXX.XXX.XXX-XX" },
         address: {
             label: "Endereço",
-            placeholder: "Av. Minas Gerais, 1017, Gerônimo Mendonça",
+            placeholder: `${siteContact.address.street}, Gerônimo Mendonça`,
         },
         zipCode: { label: "CEP", placeholder: "XXXXX-XXX" },
         city: { label: "Cidade", placeholder: "Ituiutaba" },
         email: { label: "E-mail", placeholder: "nome@exemplo.com.br" },
         phone: { label: "Telefone", placeholder: "(XX) XXXXX-XXXX" },
-        instagram: { label: "Instagram", placeholder: "@jadevinesemijoia" },
+        instagram: {
+            label: "Instagram",
+            placeholder: siteContact.instagram.display,
+        },
         about: {
             label: "Conte-nos um pouco mais sobre você!",
             placeholder:

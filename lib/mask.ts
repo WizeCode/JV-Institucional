@@ -15,25 +15,3 @@ export function applyPattern(value: string, pattern: string) {
     }
     return result
 }
-
-/** Formats an input in place, with the cursor after the same digit. */
-export function maskInput(
-    input: HTMLInputElement,
-    format: (value: string) => string
-) {
-    const { value, selectionStart } = input
-    const formatted = format(value)
-    if (formatted === value) return
-    input.value = formatted
-    // The browser leaves the cursor at the end, where it already was.
-    if (selectionStart === null || selectionStart === value.length) return
-    const digitsBefore = value.slice(0, selectionStart).replace(/\D/g, "")
-    let position = 0
-    for (
-        let left = digitsBefore.length;
-        left && formatted[position];
-        position++
-    )
-        if (/\d/.test(formatted[position])) left--
-    input.setSelectionRange(position, position)
-}

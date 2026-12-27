@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test"
 import { NO_DATABASE_URL, STAGING_URL } from "../../site/ports.mjs"
-import { savedRegistrations } from "../../support/database"
 import { PANEL, requireLocalSite, signIn } from "../../support/panel"
 import { candidate, fullName, type Candidate } from "../../support/registration"
 import { expect, test } from "../../support/test"
@@ -53,8 +52,7 @@ const questions = Object.keys(QUESTIONS) as Question[]
 
 async function fill(page: Page, data: Candidate) {
     for (const name of names) await field(page, name).fill(data[name])
-    for (const name of questions)
-        await answer(page, name, data[name] as "yes" | "no").check()
+    for (const name of questions) await answer(page, name, data[name]).check()
     await consent(page).check()
 }
 
@@ -114,9 +112,7 @@ test("se a gravação falha, avisa, oferece o WhatsApp e mantém o que foi digit
     for (const name of names)
         await expect(field(page, name)).toHaveValue(data[name])
     for (const name of questions)
-        await expect(
-            answer(page, name, data[name] as "yes" | "no")
-        ).toBeChecked()
+        await expect(answer(page, name, data[name])).toBeChecked()
     await expect(consent(page)).toBeChecked()
     // Another check has passed, so it can be sent again.
     await expect(submit(page)).toBeEnabled()
@@ -276,5 +272,62 @@ test("um clique duplo envia uma vez só", async ({ page }) => {
     await submit(page).dblclick()
     await expect(success(page)).toBeVisible()
     expect(requests).toBe(1)
-    expect(savedRegistrations(data.lastName)).toHaveLength(1)
+    await signIn(page)
+    await page.goto(PANEL)
+    await expect(page.getByRole("cell", { name: fullName(data) })).toHaveCount(
+        1
+    )
+})
+
+test("o que foi respondido antes de o JavaScript carregar continua lá", async ({
+    page,
+}) => {
+    let release = () => {}
+    const held = new Promise<void>((done) => (release = done))
+    await page.route("**/*.js", async (route) => {
+        if (route.request().url().startsWith(STAGING_URL)) await held
+        await route.fallback()
+    })
+    const data = candidate()
+    await page.goto(`${STAGING_URL}/formulario`, { waitUntil: "commit" })
+    await field(page, "firstName").fill(data.firstName)
+    await answer(page, "hasCreditRestriction", "no").check()
+    await answer(page, "hasDriversLicense", "no").check()
+    await consent(page).check()
+    release()
+    await expect(submit(page)).toBeEnabled()
+    await expect(field(page, "firstName")).toHaveValue(data.firstName)
+    for (const name of questions)
+        await expect(answer(page, name, "no")).toBeChecked()
+    await expect(consent(page)).toBeChecked()
+})
+
+for (const { typed, shown } of [
+    { typed: "1/2/1990", shown: "01/02/1990" },
+    { typed: "20/5/1990", shown: "20/05/1990" },
+    { typed: "20/05/1990", shown: "20/05/1990" },
+])
+    test(`aceita a data escrita com barras: ${typed}`, async ({ page }) => {
+        await page.goto(`${STAGING_URL}/formulario`)
+        await expect(submit(page)).toBeEnabled()
+        const date = field(page, "birthDate")
+        await date.pressSequentially(typed)
+        await expect(date).toHaveValue(shown)
+        // Pasted, all at once.
+        await date.fill(typed)
+        await expect(date).toHaveValue(shown)
+    })
+
+test("corrigir o dia no meio da data não embaralha o resto", async ({
+    page,
+}) => {
+    await page.goto(`${STAGING_URL}/formulario`)
+    await expect(submit(page)).toBeEnabled()
+    const date = field(page, "birthDate")
+    await date.pressSequentially("12051990")
+    // After the 2 of the day.
+    for (let step = 0; step < 8; step++) await date.press("ArrowLeft")
+    await date.press("Backspace")
+    await date.press("3")
+    await expect(date).toHaveValue("13/05/1990")
 })

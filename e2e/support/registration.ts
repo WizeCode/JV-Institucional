@@ -19,8 +19,8 @@ export const candidate = () => ({
     email: "candidata@example.com",
     phone: "(34) 90000-0000",
     instagram: "@candidata_de_teste",
-    hasCreditRestriction: "no",
-    hasDriversLicense: "yes",
+    hasCreditRestriction: "no" as "yes" | "no",
+    hasDriversLicense: "yes" as "yes" | "no",
     about: "Texto de teste.",
 })
 export type Candidate = ReturnType<typeof candidate>

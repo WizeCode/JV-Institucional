@@ -7,7 +7,6 @@ import { whatsappUrl } from "@/lib/contact"
 import { formatCpf } from "@/lib/cpf"
 import { formatDate } from "@/lib/date"
 import type { Link } from "@/lib/link"
-import { maskInput } from "@/lib/mask"
 import { formatPhone } from "@/lib/phone"
 import {
     registrationSchema,
@@ -22,6 +21,7 @@ import {
     TextAreaField,
     TextField,
 } from "@/site/components/forms/fields/field"
+import { maskInput } from "@/site/components/forms/fields/mask-input"
 import {
     FormError,
     type FormErrorData,
@@ -68,6 +68,18 @@ interface RegistrationFormProps {
     formError: FormErrorData
 }
 
+/**
+ * What was answered before the JavaScript loaded. React Hook Form keeps what was
+ * typed, but would uncheck the second option of a question.
+ */
+function chosenBefore(name: QuestionName) {
+    if (typeof document === "undefined") return undefined
+    const chosen = document.querySelector<HTMLInputElement>(
+        `input[name="${name}"]:checked`
+    )
+    return chosen?.value as "yes" | "no" | undefined
+}
+
 /** Use through `registration-form.astro`, which brings the texts. */
 export function RegistrationForm({
     data,
@@ -82,8 +94,8 @@ export function RegistrationForm({
     /** First name of the Candidata whose Cadastro was saved. */
     const [savedName, setSavedName] = useState<string>()
 
-    // No default values: they would erase what was typed before the JavaScript
-    // loaded.
+    // No default values other than what is on the screen: they would erase what
+    // was typed before the JavaScript loaded.
     const {
         register,
         handleSubmit,
@@ -91,6 +103,10 @@ export function RegistrationForm({
     } = useForm<RegistrationValues>({
         // The server receives what was typed, and checks and converts it itself.
         resolver: zodResolver(registrationSchema, undefined, { raw: true }),
+        defaultValues: {
+            hasCreditRestriction: chosenBefore("hasCreditRestriction"),
+            hasDriversLicense: chosenBefore("hasDriversLicense"),
+        },
     })
 
     function textField(name: TextName) {
@@ -106,7 +122,10 @@ export function RegistrationForm({
     }
 
     /** A text field that is formatted while it is being typed. */
-    function maskedField(name: TextName, format: (value: string) => string) {
+    function maskedField(
+        name: TextName,
+        format: Parameters<typeof maskInput>[1]
+    ) {
         const field = textField(name)
         return {
             ...field,

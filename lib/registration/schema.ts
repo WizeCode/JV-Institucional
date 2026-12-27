@@ -20,9 +20,12 @@ const yesOrNo = z
 export const registrationSchema = z.object({
     firstName: text(100),
     lastName: text(100),
-    birthDate: text(20)
-        .refine((value) => birthDateToIso(value) !== null, problem("invalid"))
-        .transform((value) => birthDateToIso(value) ?? ""),
+    birthDate: text(20).transform((value, context) => {
+        const iso = birthDateToIso(value)
+        if (iso) return iso
+        context.addIssue({ code: "custom", message: problem("invalid") })
+        return z.NEVER
+    }),
     cpf: text(20).refine(isCpf, problem("invalid")).transform(cpfDigits),
     address: text(200),
     zipCode: text(12).refine(isCep, problem("invalid")).transform(cepDigits),
