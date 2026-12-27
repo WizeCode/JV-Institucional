@@ -13,8 +13,7 @@ export interface FaqData {
     /** Name of the section in the address. */
     id: string
     title: string
-    /** Each answer is a list of paragraphs. */
-    questions: { question: string; answer: string[] }[]
+    questions: { question: string; answer: string }[]
 }
 
 interface Props {
@@ -37,11 +36,7 @@ const { id, title, questions } = Astro.props.data
                         <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-xl leading-tight font-semibold after:mr-1 after:size-2.75 after:shrink-0 after:-translate-y-0.5 after:rotate-45 after:border-r-2 after:border-b-2 after:transition-transform group-open:after:translate-y-1 group-open:after:rotate-225 motion-reduce:after:transition-none [&::-webkit-details-marker]:hidden">
                             {question}
                         </summary>
-                        <div class="max-w-[62ch] space-y-2 pr-10 pb-6">
-                            {answer.map((paragraph) => (
-                                <p>{paragraph}</p>
-                            ))}
-                        </div>
+                        <p class="max-w-[62ch] pr-10 pb-6">{answer}</p>
                     </details>
                 </li>
             ))

@@ -169,41 +169,26 @@ export const showroom: ShowroomData = {
     link: { label: "Marcar pelo WhatsApp", href: siteContact.whatsapp.href },
 }
 
-/** The questions keep the text of the WordPress site, mistakes included (#5). */
 export const faq: FaqData = {
     // The WordPress site used this name: links to it are out there.
     id: "faq",
     title: "Dúvidas de quem está começando",
     questions: [
         {
-            question: "Zero Investimento? Como assim?",
-            answer: [
-                "Isso mesmo, nós trabalhamos com o método consignado, ou seja você não precisa investir nada para começar, e o que não revender você devolve e troca por outras mercadorias.",
-                "Assim você sempre terá novas peças para mostrar às suas clientes, além de não perder dinheiro com peças que poderiam ser vendidas!",
-            ],
+            question: "Preciso investir para começar?",
+            answer: "Não. Trabalhamos com consignação: você não paga nada antes. O que não vender, devolve e troca por outras peças.",
         },
         {
-            question: "Mas, eu não tenho maleta e agora?",
-            answer: [
-                "Não se preocupe, nós oferecemos material de apoio, veludo, caixinhas para presente, maleta e mostruários!",
-            ],
+            question: "Não tenho maleta. E agora?",
+            answer: "Não se preocupe. Nós oferecemos a maleta, o mostruário, o veludo e as caixinhas para presente.",
         },
         {
-            question: "As peças possuem garantia?",
-            answer: [
-                "Sim. Todas as nossas peças de semijoias possuem um ano de garantia, exceto os anéis que são seis meses. As bijoux não possui garantia.",
-            ],
+            question: "As peças têm garantia?",
+            answer: "Sim. As semijoias têm um ano de garantia, e os anéis, seis meses. As bijuterias não têm garantia.",
         },
         {
-            question: "Na JadeVine tenho comissionamento?",
-            answer: [
-                "É claro! Vamos te explicar melhor:",
-                "🔹Para as vendas de até R$500,00 – 20%",
-                "🔹Para as vendas de 500 a até R$1000,00 – 30%",
-                "🔹Para as vendas acima de R$1000,00 – 40%",
-                "💰Quanto mais você vende, mais você ganha!",
-                "🤫E vamos te contar um segredinho, nossa peças são lindas e se vendem sozinhas!✨",
-            ],
+            question: "Como funciona a comissão?",
+            answer: "Você fica com 20% nas vendas até R$ 500, 30% de R$ 500 a R$ 1.000 e 40% acima de R$ 1.000.",
         },
     ],
 }

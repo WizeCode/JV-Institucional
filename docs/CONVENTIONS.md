@@ -70,7 +70,6 @@ tinha o seu, e um deles abria um número inválido.
 ### De onde vem o texto
 
 A home, o cabeçalho e o rodapé seguem a versão A do protótipo, aprovada pelo Pedro.
-As perguntas da home são a exceção: mantêm o texto do WordPress (#5).
 Nas outras páginas, o texto é idêntico ao do WordPress, com os erros conhecidos:
 correção de texto é outro trabalho, pedido pela cliente. O que muda de propósito é
 declarado no teste (`docs/TESTING.md`).

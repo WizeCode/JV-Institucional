@@ -1,14 +1,7 @@
 import type { Page } from "@playwright/test"
-import type { Difference } from "../../contract/differences"
 import { checkPage } from "../../support/check-page"
 import { expect, test } from "../../support/test"
 import { expectReferenceText } from "../../support/text"
-
-const todaysQuestion = (before: string, after: string): Difference => ({
-    reason: `Home: a pergunta "${after}" mantém o texto do WordPress, e não o do protótipo (#5).`,
-    before,
-    after,
-})
 
 checkPage({
     path: "/",
@@ -17,26 +10,13 @@ checkPage({
     description:
         "Torne-se uma revendedora JadeVine: você recebe a maleta de semijoias em consignação, vende e fica com até 40% de comissão.",
     heading: "Sua maleta de semijoias, sem pagar nada para começar",
-    textDifferences: [
-        todaysQuestion(
-            "Preciso investir para começar?",
-            "Zero Investimento? Como assim?"
-        ),
-        todaysQuestion(
-            "Não tenho maleta. E agora?",
-            "Mas, eu não tenho maleta e agora?"
-        ),
-        todaysQuestion("As peças têm garantia?", "As peças possuem garantia?"),
-        todaysQuestion(
-            "Como funciona a comissão?",
-            "Na JadeVine tenho comissionamento?"
-        ),
-    ],
 })
 
 const main = (page: Page) => page.getByRole("main")
 
-test("as perguntas e as respostas são as do site atual", async ({ page }) => {
+test("as perguntas e as respostas são as da versão aprovada", async ({
+    page,
+}) => {
     await page.goto("/")
     const faq = page.locator("#faq")
     for (const question of await faq.locator("summary").all())

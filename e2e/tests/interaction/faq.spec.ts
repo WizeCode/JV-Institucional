@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 import { expect, test } from "../../support/test"
 
 const question = (page: Page) =>
-    page.locator("#faq summary", { hasText: "As peças possuem garantia?" })
+    page.locator("#faq summary", { hasText: "As peças têm garantia?" })
 const answer = (page: Page) => page.getByText("um ano de garantia")
 
 test("a pergunta abre e fecha pelo teclado", async ({ page }) => {
