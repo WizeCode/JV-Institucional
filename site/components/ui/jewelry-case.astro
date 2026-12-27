@@ -399,7 +399,7 @@ const LID_LAYERS = layers(8, 0.6)
     .toggle:not([hidden]) {
         display: block;
         min-height: 2.75rem;
-        margin: 0.25rem 4cqw 0 auto;
+        margin: 0.25rem auto 0;
         padding-inline: 0.25rem;
         font-size: 0.9375rem;
         color: var(--chrome-muted);
@@ -417,6 +417,9 @@ const LID_LAYERS = layers(8, 0.6)
         .case {
             inset: auto 4cqw 7cqw;
             height: 51cqw;
+        }
+        .toggle:not([hidden]) {
+            margin-right: 4cqw;
         }
     }
 </style>

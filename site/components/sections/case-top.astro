@@ -34,16 +34,20 @@ const { title, description, action, secondaryLink, jewelryCase } =
     <div
         class="content-width grid items-center gap-3 pt-[clamp(1.5rem,4vw,3.5rem)] pb-[clamp(3rem,7vw,6rem)] lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1fr)] lg:gap-[clamp(1.75rem,5vw,4.75rem)]"
     >
-        <div>
+        <div class="max-lg:text-center max-lg:text-balance">
             <h1
                 class="text-[clamp(2.25rem,5.1vw,4.375rem)] tracking-[-0.02em] wrap-break-word"
             >
                 {title}
             </h1>
-            <p class="mt-6 mb-8 max-w-[40ch] text-xl text-chrome-muted">
+            <p
+                class="mt-6 mb-8 max-w-[40ch] text-xl text-chrome-muted max-lg:mx-auto"
+            >
                 {description}
             </p>
-            <div class="flex flex-wrap items-center gap-x-6.5 gap-y-3">
+            <div
+                class="flex flex-wrap items-center gap-x-6.5 gap-y-3 max-lg:justify-center"
+            >
                 <ButtonLink href={action.href}>{action.label}</ButtonLink>
                 <TextLink href={secondaryLink.href}>
                     {secondaryLink.label}

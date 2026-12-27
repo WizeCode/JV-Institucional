@@ -15,9 +15,11 @@ const { title } = Astro.props
 ---
 
 <section class="bg-chrome text-chrome-foreground">
-    <div class="content-width pt-8 pb-14 lg:pt-14 lg:pb-20">
+    <div
+        class="content-width pt-8 pb-14 max-lg:text-center max-lg:text-balance lg:pt-14 lg:pb-20"
+    >
         <h1
-            class="max-w-[20ch] text-[clamp(2.25rem,5.1vw,4.375rem)] tracking-[-0.02em] wrap-break-word"
+            class="max-w-[20ch] text-[clamp(2.25rem,5.1vw,4.375rem)] tracking-[-0.02em] wrap-break-word max-lg:mx-auto"
         >
             {title}
         </h1>
