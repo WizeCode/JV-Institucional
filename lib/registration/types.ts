@@ -65,12 +65,33 @@ export type RegistrationRecord = Omit<
         others: Pick<RegistrationSummary, "id" | "sentAt" | "status">[]
     }
 
+/** Which Cadastros to show. All of them when nothing is asked. */
+export interface RegistrationFilter {
+    status?: RegistrationStatus
+    /** Name, city, CPF, phone or e-mail, as it was typed. */
+    search?: string
+}
+
+/** A whole Cadastro, as it goes to the file that the client takes away. */
+export type ExportedRegistration = Omit<
+    RegistrationRecord,
+    "expiresAt" | "others"
+>
+
 /** Where the Cadastros are kept. Every method rejects when the database fails. */
 export interface RegistrationStore {
     /** Resolves only after the Cadastro is saved, as new and sent now. */
     add(registration: NewRegistration): Promise<void>
-    /** All of them, or the ones of a status, from the newest to the oldest. */
-    list(status?: RegistrationStatus): Promise<RegistrationSummary[]>
+    /** From the newest to the oldest. */
+    list(filter?: RegistrationFilter): Promise<RegistrationSummary[]>
+    /**
+     * What `list` would show, whole, and registers who took it and how many.
+     * Nothing comes out without being registered.
+     */
+    export(
+        filter: RegistrationFilter,
+        email: string
+    ): Promise<ExportedRegistration[]>
     /** `null` when there is no such Cadastro. */
     find(id: string): Promise<RegistrationRecord | null>
     /** `false` when there is no such Cadastro. */

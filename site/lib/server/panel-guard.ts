@@ -59,7 +59,10 @@ export const panelGuard: MiddlewareHandler = async (context, next) => {
 
     const answer = await handle().catch((error: unknown) => {
         log("unexpected_error", { route: "panel", reason: errorName(error) })
-        return refuse(isChange ? "notSaved" : "failed", 500)
+        // A search and an export are sent by POST, and save nothing.
+        const onlyReads =
+            !isChange || /^\/painel(\/exportar)?$/.test(context.routePattern)
+        return refuse(onlyReads ? "failed" : "notSaved", 500)
     })
     const response = new Response(answer.body, answer)
     for (const [name, value] of Object.entries(HEADERS))

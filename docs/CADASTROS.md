@@ -60,6 +60,20 @@ informado" no que eles não têm.
 **Já enviou antes:** há um Cadastro mais antigo com o mesmo CPF. É calculado na consulta,
 não gravado, e a ficha leva a todos os outros do mesmo CPF, inclusive os mais novos.
 
+## Busca e exportação
+
+**Busca:** por nome, cidade ou e-mail, sem ligar para acentos, maiúsculas e pontuação, ou
+por um pedaço do CPF ou do telefone. O que se busca vai no corpo de um `POST`, nunca no
+endereço, que fica no histórico e em logs; por isso, com uma busca ativa, o filtro por
+status também é um formulário. A comparação é feita em `lib/registration/search.ts`, e não
+no SQL, que não ignora acentos.
+
+**Exportação:** `POST /painel/exportar` baixa um CSV do que a lista mostra, com a busca e o
+filtro ativos: `;` entre as colunas e marca UTF-8, como o Excel em português espera. O que
+começaria uma fórmula (`=`, `+`, `-`, `@`) ganha um apóstrofo na frente; no Instagram,
+o `@` de um nome de usuário sai. O arquivo tem todos os dados das Candidatas: depois de
+baixado, o site não o alcança mais, nem pelo prazo nem pela exclusão.
+
 ## Exclusão e prazo
 
 **Pela cliente:** a ficha leva a `/painel/cadastros/<id>/excluir`, que pede confirmação.
@@ -82,7 +96,7 @@ recusada que passaram do prazo:
 - A rotina começa em `site/worker.ts`, e o horário está no `cloudflare.config.ts`. **A
   Cloudflare não a executa em Preview**: na homologação nada é apagado sozinho.
 
-**Registro:** a tabela `audit_log` guarda a ação (`delete` ou `expire`; `export` está reservado à exportação), o e-mail
+**Registro:** a tabela `audit_log` guarda a ação (`export`, `delete` ou `expire`), o e-mail
 de quem fez, a data e a quantidade, sem nada da Candidata, nem o identificador do Cadastro.
 A rotina entra como `expire`, sem e-mail, e só quando apaga algo. A exclusão e o registro
 são gravados juntos: ou os dois, ou nenhum. Nenhuma tela mostra o registro.

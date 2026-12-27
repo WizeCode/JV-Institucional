@@ -1,23 +1,27 @@
 ---
-import { reviewSchema } from "@/lib/registration/schema"
 import RegistrationList from "@/site/components/sections/registration-list.astro"
 import { metadata, registrationList } from "@/site/data/panel.data"
 import PanelLayout from "@/site/layouts/panel-layout.astro"
+import { readFilter } from "@/site/lib/panel-filter"
 
 export const prerender = false
 
-// Anything else in the address shows them all.
-const status = reviewSchema.shape.status.safeParse(
-    Astro.url.searchParams.get("status")
-).data
-const registrations = await Astro.locals.panel.store.list(status)
+// A search comes in the body: a CPF, a phone or an e-mail must not go to the
+// address, which stays in the history and in logs.
+const filter = readFilter(
+    Astro.request.method === "POST"
+        ? await Astro.request.formData()
+        : Astro.url.searchParams
+)
+const registrations = await Astro.locals.panel.store.list(filter)
 ---
 
 <PanelLayout {...metadata}>
     <RegistrationList
         data={registrationList}
         registrations={registrations}
-        status={status}
+        status={filter.status}
+        search={filter.search}
         isDeleted={Astro.url.searchParams.has("excluido")}
     />
 </PanelLayout>
