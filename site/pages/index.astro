@@ -1,9 +1,33 @@
 ---
-import MessageTop from "@/site/components/sections/message-top.astro"
-import { hero, metadata } from "@/site/data/home.data"
+import CaseTop from "@/site/components/sections/case-top.astro"
+import ClosingCall from "@/site/components/sections/closing-call.astro"
+import CommissionTiers from "@/site/components/sections/commission-tiers.astro"
+import Faq from "@/site/components/sections/faq.astro"
+import Founder from "@/site/components/sections/founder.astro"
+import PhotoMosaic from "@/site/components/sections/photo-mosaic.astro"
+import Showroom from "@/site/components/sections/showroom.astro"
+import Steps from "@/site/components/sections/steps.astro"
+import {
+    closing,
+    commission,
+    faq,
+    founder,
+    metadata,
+    pieces,
+    showroom,
+    steps,
+    top,
+} from "@/site/data/home.data"
 import BaseLayout from "@/site/layouts/base-layout.astro"
 ---
 
 <BaseLayout {...metadata} canonical="/">
-    <MessageTop data={hero} />
+    <CaseTop data={top} />
+    <Steps data={steps} />
+    <CommissionTiers data={commission} />
+    <PhotoMosaic data={pieces} />
+    <Founder data={founder} />
+    <Showroom data={showroom} />
+    <Faq data={faq} />
+    <ClosingCall data={closing} />
 </BaseLayout>
