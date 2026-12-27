@@ -29,7 +29,7 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" }
 ---
 
 <footer
-    class="content-width flex flex-wrap items-center gap-x-16 gap-y-7 py-11"
+    class="content-width flex flex-wrap items-center gap-x-16 gap-y-7 py-11 max-lg:flex-col max-lg:text-center"
 >
     <Logo data={logo} width={150} class="h-29.5 w-37.5" />
     <ul class="space-y-1">
@@ -47,7 +47,7 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" }
             ))
         }
     </ul>
-    <p class="basis-full text-sm">
+    <p class="text-sm lg:basis-full">
         {copyright}{" "}{credit.before}{" "}<a
             href={credit.link.href}
             class="underline underline-offset-3"

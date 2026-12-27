@@ -32,10 +32,12 @@ const EAGER = 2
 ---
 
 <section class="content-width py-12 lg:py-20">
-    <h2 class="text-[clamp(1.625rem,2.6vw,2.125rem)] tracking-[-0.015em]">
+    <h2
+        class="text-[clamp(1.625rem,2.6vw,2.125rem)] tracking-[-0.015em] max-lg:text-center"
+    >
         {title}
     </h2>
-    <p class="mt-3 mb-8">{description}</p>
+    <p class="mt-3 mb-8 max-lg:text-center">{description}</p>
     <ul class="columns-2 gap-3 md:columns-3 lg:columns-4">
         {
             photos.map(({ image, alt }, index) => (

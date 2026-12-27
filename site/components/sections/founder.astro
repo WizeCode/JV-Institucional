@@ -35,7 +35,7 @@ const { title, photo, paragraphs, numbers } = Astro.props.data
                 sizes="(min-width: 51.3125rem) min(45vw, 37rem), 100vw"
             />
         </div>
-        <div>
+        <div class="max-lg:text-center max-lg:text-balance">
             <SectionHeading>{title}</SectionHeading>
             {
                 paragraphs.map((paragraph) => (
@@ -43,7 +43,7 @@ const { title, photo, paragraphs, numbers } = Astro.props.data
                 ))
             }
             <dl
-                class="mt-8.5 grid grid-cols-[repeat(2,auto)] justify-start gap-x-13 gap-y-5"
+                class="mt-8.5 grid grid-cols-[repeat(2,auto)] justify-start gap-x-13 gap-y-5 max-lg:justify-center"
             >
                 {
                     numbers.map(({ label, value }) => (

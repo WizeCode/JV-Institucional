@@ -32,11 +32,14 @@ const { id, title, questions } = Astro.props.data
         {
             questions.map(({ question, answer }) => (
                 <li class="border-t border-foreground/25">
-                    <details class="group">
-                        <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-xl leading-tight font-semibold after:mr-1 after:size-2.75 after:shrink-0 after:-translate-y-0.5 after:rotate-45 after:border-r-2 after:border-b-2 after:transition-transform group-open:after:translate-y-1 group-open:after:rotate-225 motion-reduce:after:transition-none [&::-webkit-details-marker]:hidden">
+                    <details class="group motion-safe:details-content:grid motion-safe:details-content:grid-rows-[0fr] motion-safe:details-content:transition-[grid-template-rows,content-visibility] motion-safe:details-content:transition-discrete motion-safe:details-content:duration-300 motion-safe:details-content:ease-out motion-safe:open:details-content:grid-rows-[1fr]">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-xl leading-tight font-semibold after:mr-1 after:size-2.75 after:shrink-0 after:-translate-y-0.5 after:rotate-45 after:border-r-2 after:border-b-2 after:transition-transform after:duration-300 group-open:after:translate-y-1 group-open:after:rotate-225 motion-reduce:after:transition-none [&::-webkit-details-marker]:hidden">
                             {question}
                         </summary>
-                        <p class="max-w-[62ch] pr-10 pb-6">{answer}</p>
+                        {/* What shrinks as the answer slides open and closed. */}
+                        <div class="min-h-0 overflow-hidden">
+                            <p class="max-w-[62ch] pr-10 pb-6">{answer}</p>
+                        </div>
                     </details>
                 </li>
             ))
