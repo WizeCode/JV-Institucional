@@ -24,12 +24,15 @@ Comando de build:
 [ "$WORKERS_CI_BRANCH" != development ] || npm run build:preview
 ```
 
-Comando de deploy, com `ID_DO_BANCO` trocado, no painel, pelo ID do D1 de
-homologação:
+Comando de deploy:
 
 ```bash
-[ "$WORKERS_CI_BRANCH" != development ] || { { [ ! -d migrations ] || npx cf d1 migrations apply ID_DO_BANCO; } && npx cf previews deploy --prebuilt --preview-name staging; }
+[ "$WORKERS_CI_BRANCH" != development ] || { { [ ! -d migrations ] || npx cf d1 migrations apply "$D1_STAGING_ID"; } && npx cf previews deploy --prebuilt --preview-name staging; }
 ```
+
+`D1_STAGING_ID` é uma variável de **build**, cadastrada no Workers Builds com o ID do
+banco de homologação. Sem ela o build para: o `cf` publicaria o Preview sem banco, sem
+avisar.
 
 As migrações rodam antes da publicação. Para isso, o token do Workers Builds precisa
 da permissão **D1: Edit**, que o token criado automaticamente não traz.
@@ -75,8 +78,10 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
    `staging.site.jadevine.com.br/painel` e `/painel/*`, com login só por código no
    e-mail (*One-time PIN*) e sessão de 7 dias. Os e-mails autorizados ficam só na
    política do Access.
-8. Nas configurações de Preview do Worker, cadastre os segredos que o formulário e o
-   Painel pedem.
+8. Cadastre no Preview `staging` os segredos que o formulário e o Painel pedem
+   ([`CADASTROS.md`](CADASTROS.md)), depois da primeira publicação. Os da *Previews
+   Base* não chegaram a ela. Cada publicação herda os da anterior; apagar o Preview
+   apaga os segredos.
 
 ## Conferir depois de publicar
 
