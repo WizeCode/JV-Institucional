@@ -117,6 +117,20 @@ produção, o Painel também recusa um emissor que não seja da Cloudflare: o em
 teste só vale no Preview. O `cf` se recusa a publicar a produção sem os segredos, mas
 não confere isso no Preview.
 
+## Cookies e medição
+
+- O aviso de cookies aparece até a visitante escolher; o link "Gerenciar cookies" do
+  rodapé o reabre. A escolha fica no cookie `consentimento`.
+- O Pixel da Meta (`lib/measurement/`) só carrega depois do aceite, e só em
+  `www.jadevine.com.br`. Homologação e máquina local não mandam nada.
+- Retirar o aceite apaga `_fbp` e `_fbc` e recarrega a página. No formulário, o que
+  estava digitado se perde.
+- `Lead` sai depois da gravação confirmada, sem nenhum dado da Candidata. A coleta
+  automática (`autoConfig`) fica desligada.
+- **Correspondência avançada automática** é uma opção da conta, no Gerenciador de
+  Eventos da Meta, e o código não a controla. Ela precisa ficar **desligada**.
+- O Painel usa outro layout e não tem aviso nem Pixel.
+
 ## Logs
 
 Só códigos, nunca dados da Candidata nem de quem entra no Painel. Os logs de invocação

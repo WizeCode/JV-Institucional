@@ -192,7 +192,13 @@ test.describe("menu no celular", () => {
 test.describe("rodapé", () => {
     test("tem os textos e os destinos da versão aprovada", async ({ page }) => {
         await page.goto(PAGE)
-        await expectReferenceText(footer(page), "footer")
+        await expectReferenceText(footer(page), "footer", [
+            {
+                reason: "O site pede consentimento e o rodapé reabre a escolha (#14).",
+                before: "Política de Privacidade.",
+                after: "Política de Privacidade.\nGerenciar cookies",
+            },
+        ])
         for (const { name, href } of [
             { name: "WhatsApp 34 98434-5298", href: WHATSAPP },
             {
