@@ -47,6 +47,10 @@ function printSummary(reading: Reading, numbers: string) {
         ],
     ]
     console.log(`Cadastros no arquivo para importar: ${reading.records.length}`)
+    const fresh = reading.records.filter(({ status }) => status === "new")
+    console.log(
+        `Entram como nova: ${fresh.length}. Em análise: ${reading.records.length - fresh.length}.`
+    )
     if (reading.refusedByTheNewForm.size)
         console.log(
             `Entram como estão, mas o formulário novo recusaria (${numbers}):`

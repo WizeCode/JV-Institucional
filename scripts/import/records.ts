@@ -124,11 +124,18 @@ const PROBLEMS: Record<string, string> = {
     tooLong: "longo demais",
 }
 
+/**
+ * The entries of the old site from this number on still wait for a first look,
+ * and come in as new. The ones before come in as in review (#13).
+ */
+const FIRST_NEW_ENTRY = 171
+
 /** One Cadastro as it goes into the table. Empty is kept as `NULL`. */
 export interface ImportRecord {
     /** From the old site, so that running again does not repeat it. */
     id: string
     sentAt: string
+    status: "new" | "in_review"
     firstName: string
     lastName: string
     birthDate: string
@@ -263,6 +270,7 @@ export function readRecords(
         reading.records.push({
             id: `wp-${id}`,
             sentAt,
+            status: Number(id) >= FIRST_NEW_ENTRY ? "new" : "in_review",
             firstName,
             lastName,
             // What is not a date, as a year of two digits, stays as typed.

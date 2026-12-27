@@ -7,8 +7,10 @@ conversa. A importação real acontece uma vez, na virada.
 
 ## O que acontece
 
-- Cada Cadastro entra com a data original (hora de Brasília), status **nova** e origem
-  **importação**. Nenhum e-mail é enviado.
+- Cada Cadastro entra com a data original (hora de Brasília) e origem **importação**.
+  Nenhum e-mail é enviado.
+- Status inicial, pelo `ID de envio` do site antigo: até o **170** entra **em análise**;
+  do **171** em diante, **nova**.
 - Dados que o formulário novo recusaria (CPF inválido, data que não existe) **entram**.
   O resumo mostra o motivo e só o número: a linha da planilha no CSV, o `ID de envio`
   no JSON. CPF, CEP e telefone são guardados só com os algarismos.
@@ -20,9 +22,9 @@ conversa. A importação real acontece uma vez, na virada.
   WordPress antes de exportar.
 - Rodar de novo não duplica nem apaga a Análise já feita: o número de envio do site
   antigo identifica cada Cadastro. Um importado que foi excluído não volta.
-- Todos entram como **nova**. A cliente precisa marcar como aprovadas as Revendedoras
-  atuais nos **90 dias** seguintes: depois disso, o que não foi aprovado e tem mais de
-  2 anos é apagado.
+- **Em análise não protege da exclusão.** A cliente precisa marcar como aprovadas as
+  Revendedoras atuais nos **90 dias** seguintes: depois disso, o que não foi aprovado e
+  tem mais de 2 anos é apagado.
 
 ## Roteiro
 

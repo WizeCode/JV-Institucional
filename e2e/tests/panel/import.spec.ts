@@ -70,10 +70,12 @@ test("importar duas vezes leva cada Cadastro antigo uma só vez ao Painel", asyn
     expect(second.output).toContain("Importados agora: 0")
 
     await page.goto(PANEL)
-    for (const name of NAMES) {
+    // Entries 170 and 171 of the old site: only from 171 on it is new.
+    const statuses = ["Nova", "Nova", "Em análise", "Nova"]
+    for (const [index, name] of NAMES.entries()) {
         const row = page.getByRole("row").filter({ hasText: name })
         await expect(row).toHaveCount(1)
-        await expect(row.getByRole("cell").last()).toHaveText("Nova")
+        await expect(row.getByRole("cell").last()).toHaveText(statuses[index])
     }
 
     await page.getByRole("link", { name: NAMES[0] }).click()
@@ -103,6 +105,7 @@ test("o resumo aponta as linhas só pelo número, sem dado de ninguém", async (
     const { output } = importCsv(FILE, ["--conferir"])
 
     expect(output).toContain("Cadastros no arquivo para importar: 4")
+    expect(output).toContain("Entram como nova: 3. Em análise: 1.")
     expect(output).toContain("recusaria (linhas da planilha):")
     for (const reason of [
         "CPF (inválido): 3",

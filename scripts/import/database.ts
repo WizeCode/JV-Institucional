@@ -71,6 +71,7 @@ function insert(record: ImportRecord, importedAt: string) {
         ["id", record.id],
         ["sent_at", record.sentAt],
         ["source", "import"],
+        ["status", record.status],
         ["imported_at", importedAt],
         ["first_name", record.firstName],
         ["last_name", record.lastName],
