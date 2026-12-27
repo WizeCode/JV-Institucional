@@ -139,9 +139,19 @@ test("só o código do país não casa com todos os telefones", async ({
     page,
     request,
 }) => {
-    const { data } = unique()
-    await post(request, data, { site: STAGING_URL })
+    // "+55" is also looked for as "55" in the CPF, the name, the city and the
+    // e-mail, so none of them may bring it. Punctuation does not count there, so
+    // no 5 at all goes into what is random.
+    const id = randomUUID().replaceAll("5", "a")
+    const data = body({
+        lastName: `de Teste ${id}`,
+        cpf: "123.456.789-09",
+        city: "Cidade de Teste",
+        email: `pais.${id}@example.com`,
+    })
+    expect((await post(request, data, { site: STAGING_URL })).ok()).toBe(true)
     await page.goto(PANEL)
+    await expect(row(page, data)).toHaveCount(1)
     await search(page, "+55")
     await expect(row(page, data)).toHaveCount(0)
 })
