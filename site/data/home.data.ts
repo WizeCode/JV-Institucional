@@ -160,7 +160,12 @@ export const showroom: ShowroomData = {
     // The WordPress site used this name: links to it are out there.
     id: "contato",
     title: "Venha conhecer o showroom",
-    photo: { image: showroomPhoto, alt: "Showroom da JadeVine" },
+    photo: {
+        image: showroomPhoto,
+        alt: "Showroom da JadeVine",
+        // Keeps the logo on the wall whole on phones.
+        focus: "100% 50%",
+    },
     address: {
         label: siteContact.address.display,
         href: siteContact.address.href,

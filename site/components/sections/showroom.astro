@@ -5,7 +5,7 @@ import SectionHeading from "@/site/components/ui/section-heading.astro"
 import TextLink from "@/site/components/ui/text-link.astro"
 
 /**
- * Wide photo of the place, with the address and how to book a visit. The links
+ * Photo of the place, with the address and how to book a visit. The links
  * open in a new tab: they leave the site.
  *
  * ```astro
@@ -32,12 +32,14 @@ const { id, title, photo, address, invitation, link } = Astro.props.data
 const newTab = { target: "_blank", rel: "noopener noreferrer" }
 ---
 
-<section id={id}>
-    <div class="h-[clamp(18.75rem,42vw,35rem)]">
-        <Photo data={photo} sizes="100vw" />
+<section id={id} class="content-width pt-[clamp(3.75rem,8vw,7.5rem)]">
+    <div
+        class="h-[clamp(18.75rem,42vw,35rem)] overflow-hidden rounded-[1.25rem]"
+    >
+        <Photo data={photo} sizes="min(92vw, 77.5rem)" />
     </div>
     <div
-        class="relative -mt-22.5 ml-[max(4vw,50%-38.75rem)] w-[min(38.75rem,92%)] rounded-t-[1.25rem] bg-background px-[clamp(1.375rem,4vw,3rem)] pt-8 lg:-mt-30"
+        class="relative -mt-22.5 w-[min(36rem,92%)] rounded-tr-[1.25rem] bg-background pt-8 pr-[clamp(1.375rem,4vw,3rem)] lg:-mt-30"
     >
         <SectionHeading>{title}</SectionHeading>
         <p class="my-3">
