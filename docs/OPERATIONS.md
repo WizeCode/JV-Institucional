@@ -78,6 +78,8 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
    `staging.site.jadevine.com.br/painel` e `/painel/*`, com login só por código no
    e-mail (*One-time PIN*) e sessão de 7 dias. Os e-mails autorizados ficam só na
    política do Access.
+   A conta exige MFA em todo aplicativo do Access. Neste, escolha **Disable MFA**: o
+   combinado é só o código no e-mail. O aplicativo de produção precisa do mesmo.
 8. Cadastre no Preview `staging` os segredos que o formulário, o Painel e os e-mails
    pedem ([`CADASTROS.md`](CADASTROS.md#configuração)), depois da primeira publicação.
    Os da *Previews Base* não chegaram a ela. Cada publicação herda os da anterior;
