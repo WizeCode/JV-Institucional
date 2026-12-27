@@ -11,4 +11,4 @@ O Cadastro traz CPF, endereço e restrição de crédito, então fica em um só 
 
 - A WizeCode mantém um pequeno sistema, não só um site estático.
 - Se o banco falhar, o Cadastro não é guardado em outro lugar. A Candidata vê o erro, mantém o que digitou e recebe o link do WhatsApp; a WizeCode recebe um alerta sem dados.
-- Uma rotina diária apaga, 2 anos depois do envio, o Cadastro que não foi aprovado. O aprovado fica até a JadeVine excluir. O que foi apagado ainda pode ser recuperado pelo D1 durante o prazo de recuperação do plano.
+- Uma rotina diária apaga, 2 anos depois do envio, o Cadastro que não foi aprovado. O importado do site antigo tem ao menos 90 dias no Painel antes disso, para a JadeVine marcar quem já é Revendedora. O aprovado fica até a JadeVine excluir. O que foi apagado ainda pode ser recuperado pelo D1 durante o prazo de recuperação do plano.

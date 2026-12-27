@@ -1,6 +1,7 @@
 import logo from "@/site/assets/brand-mark.png"
 import type { RegistrationMissingData } from "@/site/components/sections/registration-missing.astro"
 import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
+import type { RegistrationDeletionData } from "@/site/components/sections/registration-deletion.astro"
 import type { RegistrationListData } from "@/site/components/sections/registration-list.astro"
 import type { PanelHeaderData } from "@/site/components/layout/panel-header.astro"
 
@@ -25,6 +26,7 @@ export const registrationList: RegistrationListData = {
     columns: { name: "Nome", city: "Cidade", sentAt: "Data", status: "Status" },
     statuses,
     flags,
+    deleted: "Cadastro excluído.",
     filter: { label: "Filtrar por status", all: "Todas" },
     emptyFilter: {
         title: "Nenhum Cadastro com este status",
@@ -68,6 +70,14 @@ export const registrationRecord: RegistrationRecordData = {
         submit: "Salvar",
         saved: "Análise salva.",
     },
+    deletion: {
+        title: "Exclusão",
+        deadline: "Se não for aprovado, será apagado sozinho a partir de",
+        overdue:
+            "O prazo deste Cadastro já passou. Se não for aprovado, será apagado sozinho na próxima madrugada.",
+        never: "Aprovado: não será apagado sozinho, só se alguém excluir.",
+        link: "Excluir Cadastro",
+    },
     others: "Outros Cadastros deste CPF",
     statuses,
     flags,
@@ -79,6 +89,16 @@ export const registrationMissing: RegistrationMissingData = {
     back,
 }
 
+export const registrationDeletion: RegistrationDeletionData = {
+    title: "Excluir este Cadastro?",
+    sentAt: "Enviado em",
+    warning:
+        "Os dados da Candidata e a Observação serão apagados. Não dá para desfazer pelo Painel.",
+    others: "Outros Cadastros da mesma pessoa não são apagados.",
+    submit: "Excluir de vez",
+    back: "Voltar à ficha",
+}
+
 /** Answers without a page. They must not say anything about the Cadastros. */
 export const refusals = {
     forbidden:
@@ -88,7 +108,7 @@ export const refusals = {
     failed: "Não foi possível abrir o Painel agora. Tente de novo em alguns minutos. Se continuar, avise a WizeCode.",
     notSaved:
         "Não foi possível salvar. Volte à página anterior e tente de novo. Se continuar, avise a WizeCode.",
-    origin: "Alteração recusada. Abra a ficha de novo pelo Painel e salve outra vez.",
+    origin: "Alteração recusada. Abra a ficha de novo pelo Painel e tente outra vez.",
     invalid:
         "Não foi possível salvar: confira o status e o tamanho da Observação.",
 }

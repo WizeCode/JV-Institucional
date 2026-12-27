@@ -60,6 +60,7 @@ Use `cva()` + `VariantProps` e componha com `cn()`. **Nunca use `!important`.**
 | --- | --- |
 | `site/pages/` | rotas |
 | `site/layouts/` | o documento comum a toda página |
+| `site/worker.ts` | o que a Cloudflare chama: visita e rotina diária |
 | `site/data/` | todo o conteúdo |
 | `site/components/layout/` | **só o que é global**: cabeçalho, rodapé, menus |
 | `site/components/sections/` | blocos de seção concretos |

@@ -21,7 +21,7 @@ npm run test:e2e
 | `npm run test:e2e:pages` | rotas, textos, metadados, contraste, redirecionamento e 404 |
 | `npm run test:e2e:interaction` | menus, rodapé, Maleta, perguntas e teclado |
 | `npm run test:e2e:forms` | formulário, rota que o recebe e logs |
-| `npm run test:e2e:panel` | acesso ao Painel, lista, ficha e Análise |
+| `npm run test:e2e:panel` | acesso ao Painel, lista, ficha, Análise, exclusão e prazo |
 | `npm run test:e2e -- -- --headed` | o que vem depois do segundo `--` vai para o Playwright |
 | `npm run e2e:site` | só o site, para repetir testes sem novo build |
 
@@ -62,9 +62,12 @@ A suíte sobe, ao lado do site, um D1 local com as migrações do repositório e
 que faz o papel do Turnstile e do emissor do Access (`e2e/site/stub.mjs`). Cada execução
 começa com o banco vazio. O que nenhuma tela mostra (formato gravado, versão da Política,
 origem) é lido direto desse D1, por `e2e/support/database.ts`; o que uma tela mostra é
-conferido na tela. A caixa de e-mail é simulada pelo motor local: nada é enviado, e
-`e2e/support/mailbox.ts` lê o que sairia. Só os sites que a suíte sobe recebem formulário;
-o envio para qualquer outro endereço é bloqueado.
+conferido na tela. Para mudar uma data ou a origem, o teste pede ao próprio motor local, e
+não escreve no arquivo do banco, o que faria falhar as consultas dos outros testes. A
+rotina diária é disparada por `/cdn-cgi/local/scheduled`, que só existe no motor local. A
+caixa de e-mail é simulada pelo motor local: nada é enviado, e `e2e/support/mailbox.ts` lê
+o que sairia. Só os sites que a suíte sobe recebem formulário; o envio para qualquer outro
+endereço é bloqueado.
 
 | Endereço | O que é |
 | --- | --- |

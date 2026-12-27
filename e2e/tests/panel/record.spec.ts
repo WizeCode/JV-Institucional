@@ -75,7 +75,7 @@ test("um Cadastro antigo, sem os campos novos, mostra o que falta", async ({
     request,
 }) => {
     const data = await send(request)
-    eraseNewFields(data.lastName)
+    await eraseNewFields(data.lastName)
     await openRecord(page, data)
 
     await expect(page.getByRole("term")).toHaveText(LABELS)
@@ -151,6 +151,7 @@ test("a Observação é salva e reaparece na ficha", async ({ page, request }) =
     await expect(note).toHaveValue(text)
     await note.fill("")
     await save(page).click()
+    await expect(page.getByRole("status")).toBeVisible()
     await page.reload()
     await expect(note).toHaveValue("")
 })
