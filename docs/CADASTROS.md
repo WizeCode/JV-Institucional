@@ -12,10 +12,23 @@ Como um Cadastro sai do site, onde fica e quem o vê. As decisões estão na
 3. O Cadastro é gravado no D1. O sucesso só aparece depois da gravação confirmada. Se
    ela falhar, a Candidata vê o erro com o link do WhatsApp, e o que digitou continua no
    formulário.
-4. `/painel` lê o banco a cada visita e mostra a lista.
+4. Depois da resposta, sai o aviso por e-mail para a JadeVine.
+5. `/painel` lê o banco a cada visita e mostra a lista.
 
 **Repetição:** o botão trava durante o envio e o token do Turnstile só vale uma vez,
 então um clique duplo gera um só Cadastro.
+
+## E-mails
+
+| Quando | Para quem | O que leva |
+| --- | --- | --- |
+| Cadastro gravado | JadeVine; fora da produção, WizeCode | nome, cidade e link do Painel |
+| O banco falhou | WizeCode | nenhum dado da Candidata |
+
+Saem pelo Email Service da Cloudflare, depois da resposta. Se o envio falhar, ou faltar
+configuração, o Cadastro e a resposta não mudam: fica só um código no log. **Fora da
+produção, nada vai para a JadeVine**, mesmo com `NOTICE_RECIPIENT` preenchido, e o assunto
+começa com `[Teste]`. Os textos estão em `site/data/email.data.ts`.
 
 ## Quem entra no Painel
 
@@ -57,14 +70,17 @@ Nenhum valor está no repositório, que é público.
 | `TURNSTILE_SECRET_KEY` | segredo do Worker ou do Preview | chave secreta do Turnstile |
 | `ACCESS_ISSUER` | segredo do Worker ou do Preview | `https://<time>.cloudflareaccess.com`, sem barra no fim |
 | `ACCESS_AUDIENCE` | segredo do Worker ou do Preview | a etiqueta AUD do aplicativo no Access |
+| `NOTICE_SENDER` | segredo do Worker ou do Preview | endereço que envia, de um domínio ligado ao Email Sending |
+| `NOTICE_RECIPIENT` | segredo do Worker | e-mail da JadeVine que recebe o aviso; o Preview não usa |
+| `ALERT_RECIPIENT` | segredo do Worker ou do Preview | e-mail da WizeCode |
 | `TURNSTILE_SITE_KEY` | variável de **build** | chave pública do Turnstile; só a produção precisa |
-| `SITE_ENVIRONMENT`, `DB` | no código | `cloudflare.config.ts` |
+| `SITE_ENVIRONMENT`, `DB`, `EMAIL` | no código | `cloudflare.config.ts` |
 
 A homologação usa a chave pública de teste do Turnstile, que pede o
 [segredo de teste](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
 e aprova qualquer um.
 
-**Falha fechada:** se faltar qualquer item, o formulário ou o Painel responde 503. Em
+**Falha fechada:** se faltar qualquer item do formulário ou do Painel, o formulário ou o Painel responde 503. Em
 produção, o Painel também recusa um emissor que não seja da Cloudflare: o emissor de
 teste só vale no Preview. O `cf` se recusa a publicar a produção sem os segredos, mas
 não confere isso no Preview.
@@ -80,13 +96,14 @@ ficam desligados.
 | `config_wrong_environment` | emissor de teste em produção |
 | `turnstile_refused` | verificação de segurança recusada |
 | `registration_not_saved` | o banco falhou, e o Cadastro não foi gravado |
+| `email_not_sent` | o aviso (`notice`) ou o alerta (`alert`) não saiu, com o código do erro |
 | `identity_refused` | alguém chegou ao Painel sem identidade válida |
 | `unexpected_error` | qualquer outra falha, na rota indicada |
 
 ## Rodar localmente
 
-Crie um `.dev.vars`, que fica fora do Git, com os três segredos da tabela acima. Para
+Crie um `.dev.vars`, que fica fora do Git, com os segredos da tabela acima. Para
 mexer no visual, qualquer valor serve. O `npm run dev` conta como Preview. O envio falha,
-porque o banco local não tem tabelas, e o Painel recusa a visita, porque não há Access na
-máquina local. Para o caminho inteiro com Cadastros fictícios, use a homologação ou a
+porque o banco local não tem tabelas, o Painel recusa a visita, porque não há Access na
+máquina local, e nenhum e-mail sai: o envio é simulado. Para o caminho inteiro com Cadastros fictícios, use a homologação ou a
 suíte ([`TESTING.md`](TESTING.md)).

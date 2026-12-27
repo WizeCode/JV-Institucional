@@ -39,6 +39,13 @@ export default defineConfig(({ isPreview, mode }) => ({
             TURNSTILE_SECRET_KEY: bindings.secret(),
             ACCESS_ISSUER: bindings.secret(),
             ACCESS_AUDIENCE: bindings.secret(),
+            // The e-mails: who sends, JadeVine and WizeCode. Both recipients
+            // are verified destination addresses of the account, which makes
+            // sending to them free.
+            EMAIL: bindings.sendEmail(),
+            NOTICE_SENDER: bindings.secret(),
+            NOTICE_RECIPIENT: bindings.secret(),
+            ALERT_RECIPIENT: bindings.secret(),
         },
         // The form and the Painel log codes when they fail. Invocation logs stay
         // off: they keep the address and the headers of every visitor.
