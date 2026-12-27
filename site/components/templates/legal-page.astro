@@ -1,0 +1,50 @@
+---
+import PageTop from "@/site/components/sections/page-top.astro"
+
+/**
+ * Whole page for a legal document, written as a sequence of blocks.
+ *
+ * ```astro
+ * <LegalPage data={content} />
+ * ```
+ */
+export type LegalBlock =
+    { heading: string } | { paragraph: string } | { list: string[] }
+
+export interface LegalPageData {
+    title: string
+    blocks: LegalBlock[]
+}
+
+interface Props {
+    data: LegalPageData
+}
+
+const { title, blocks } = Astro.props.data
+---
+
+<article>
+    <PageTop title={title} />
+    <div class="content-width py-12 lg:py-20">
+        <div class="max-w-[68ch] space-y-4 wrap-anywhere">
+            {
+                blocks.map((block) => {
+                    if ("heading" in block)
+                        return (
+                            <h2 class="mt-14 mb-5 text-[clamp(1.625rem,2.6vw,2.125rem)] tracking-[-0.015em]">
+                                {block.heading}
+                            </h2>
+                        )
+                    if ("paragraph" in block) return <p>{block.paragraph}</p>
+                    return (
+                        <ul class="list-disc space-y-3 pl-5 marker:text-primary">
+                            {block.list.map((item) => (
+                                <li class="pl-1">{item}</li>
+                            ))}
+                        </ul>
+                    )
+                })
+            }
+        </div>
+    </div>
+</article>

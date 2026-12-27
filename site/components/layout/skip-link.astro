@@ -1,0 +1,15 @@
+---
+import type { Link } from "@/lib/link"
+
+/** First stop of the keyboard: jumps over the menu. Hidden until focused. */
+type Props = Link
+
+const { label, href } = Astro.props
+---
+
+<a
+    href={href}
+    class="sr-only z-50 rounded-xl bg-background p-4 font-semibold text-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+>
+    {label}
+</a>

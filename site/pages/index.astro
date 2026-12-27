@@ -1,0 +1,9 @@
+---
+import MessageTop from "@/site/components/sections/message-top.astro"
+import { hero, metadata } from "@/site/data/home.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout {...metadata} canonical="/">
+    <MessageTop data={hero} />
+</BaseLayout>

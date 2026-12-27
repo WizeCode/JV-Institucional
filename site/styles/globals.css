@@ -1,0 +1,60 @@
+@import "tailwindcss" source("../..");
+
+@theme inline {
+    /* Where the desktop layout takes over, as in the approved prototype. */
+    --breakpoint-lg: 51.3125rem;
+
+    --font-sans: var(--font-gabarito);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-chrome: var(--chrome);
+    --color-chrome-foreground: var(--chrome-foreground);
+    --color-chrome-muted: var(--chrome-muted);
+    --color-ring: var(--ring);
+}
+
+:root {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #12353a;
+    /* Brand turquoise. White text on it cannot be read: always use the dark one. */
+    --primary: #5fd9d9;
+    --primary-foreground: #0b4448;
+    --primary-hover: #8ce8e6;
+    /* Dark jade: header and top of the pages. */
+    --chrome: #0b4448;
+    --chrome-foreground: #ffffff;
+    --chrome-muted: #d5f0ee;
+    --ring: #e0699a;
+}
+
+@layer base {
+    html {
+        @apply font-sans;
+    }
+    body {
+        @apply bg-background text-[1.0625rem] leading-[1.6] text-foreground;
+    }
+    h1,
+    h2,
+    h3 {
+        @apply leading-[1.06] font-semibold text-balance;
+    }
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+    :focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 3px;
+    }
+}
+
+/* Side margins and maximum width of the content, the same on every page. */
+@utility content-width {
+    width: min(77.5rem, 100% - clamp(2rem, 8vw, 7rem));
+    margin-inline: auto;
+}
