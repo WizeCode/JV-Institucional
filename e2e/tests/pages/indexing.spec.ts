@@ -5,6 +5,7 @@ import { expect, test } from "../../support/test"
 const ANSWERS = [
     { kind: "página", path: "/politica-de-privacidade", status: 200 },
     { kind: "arquivo", path: "/ico/favicon-32x32.png", status: 200 },
+    { kind: "sitemap", path: "/sitemap.xml", status: 200 },
     {
         kind: "redirecionamento",
         path: "/politica-de-privacidade/",

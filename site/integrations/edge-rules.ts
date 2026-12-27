@@ -1,8 +1,24 @@
 import { appendFile } from "node:fs/promises"
 import type { AstroIntegration } from "astro"
 
-/** Addresses of the WordPress site that are somewhere else now. */
-const OLD_ADDRESSES = [["/peca-de-catalogo/joias-verao-2026", "/colecao"]]
+/** Pages of the WordPress site that are somewhere else now. */
+const OLD_PAGES = [
+    ["/peca-de-catalogo/joias-verao-2026", "/colecao"],
+    ["/home", "/"],
+    ["/category/sem-categoria", "/"],
+]
+
+/** Its sitemaps: search engines still ask for them. */
+const OLD_SITEMAPS = [
+    "/sitemaps.xml",
+    "/sitemap_index.xml",
+    "/wp-sitemap.xml",
+    "/sitemap.xml.gz",
+    "/page-sitemap.xml",
+    "/page-sitemap1.xml",
+    "/post-sitemap.xml",
+    "/category-sitemap.xml",
+]
 
 /**
  * Writes the `_headers` and `_redirects` files the Worker applies to static
@@ -35,8 +51,10 @@ export function edgeRules(): AstroIntegration {
                     .map(({ pathname }) => `/${pathname}`)
                     .filter((path) => path !== "/" && path !== "/404")
                     .map((path) => `${path}/ ${path} 308`)
-                for (const [from, to] of OLD_ADDRESSES)
+                for (const [from, to] of OLD_PAGES)
                     redirects.push(`${from} ${to} 308`, `${from}/ ${to} 308`)
+                for (const from of OLD_SITEMAPS)
+                    redirects.push(`${from} /sitemap.xml 308`)
                 await appendFile(
                     new URL("_redirects", dir),
                     `\n${redirects.join("\n")}\n`
