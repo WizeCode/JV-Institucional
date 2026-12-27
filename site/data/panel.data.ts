@@ -4,6 +4,7 @@ import type { RegistrationRecordData } from "@/site/components/sections/registra
 import type { RegistrationDeletionData } from "@/site/components/sections/registration-deletion.astro"
 import type { RegistrationListData } from "@/site/components/sections/registration-list.astro"
 import type { PanelHeaderData } from "@/site/components/layout/panel-header.astro"
+import type { RegistrationExportData } from "@/site/lib/server/export-file"
 
 export const metadata = { title: "Cadastros - Painel JadeVine" }
 
@@ -28,6 +29,18 @@ export const registrationList: RegistrationListData = {
     flags,
     deleted: "Cadastro excluído.",
     filter: { label: "Filtrar por status", all: "Todas" },
+    search: {
+        label: "Buscar",
+        hint: "Nome, cidade, CPF, telefone ou e-mail.",
+        submit: "Buscar",
+        clear: "Limpar busca",
+    },
+    export: "Exportar para Excel",
+    emptySearch: {
+        title: "Nenhum Cadastro encontrado",
+        description:
+            "Nada com o que foi buscado neste filtro. Confira o que digitou, escolha Todas ou limpe a busca.",
+    },
     emptyFilter: {
         title: "Nenhum Cadastro com este status",
         description: "Escolha outro status, ou Todas para ver o que chegou.",
@@ -81,6 +94,21 @@ export const registrationRecord: RegistrationRecordData = {
     others: "Outros Cadastros deste CPF",
     statuses,
     flags,
+}
+
+/** The file that opens in Excel. */
+export const registrationExport: RegistrationExportData = {
+    fileName: "cadastros",
+    columns: {
+        sentAt: "Data do envio",
+        status: "Status",
+        ...registrationRecord.fields,
+        note: registrationRecord.review.note,
+        isMinor: flags.minor,
+        sentBefore: flags.sentBefore,
+    },
+    answers: registrationRecord.answers,
+    statuses,
 }
 
 export const registrationMissing: RegistrationMissingData = {
