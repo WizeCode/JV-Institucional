@@ -73,6 +73,8 @@ export const registrationRecord: RegistrationRecordData = {
     deletion: {
         title: "Exclusão",
         deadline: "Se não for aprovado, será apagado sozinho a partir de",
+        overdue:
+            "O prazo deste Cadastro já passou. Se não for aprovado, será apagado sozinho na próxima madrugada.",
         never: "Aprovado: não será apagado sozinho, só se alguém excluir.",
         link: "Excluir Cadastro",
     },

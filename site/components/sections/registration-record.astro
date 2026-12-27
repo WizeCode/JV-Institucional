@@ -45,7 +45,10 @@ export interface RegistrationRecordData {
         "title" | "status" | "note" | "noteHint" | "submit" | "saved",
         string
     >
-    deletion: Record<"title" | "deadline" | "never" | "link", string>
+    deletion: Record<
+        "title" | "deadline" | "overdue" | "never" | "link",
+        string
+    >
     others: string
     statuses: Record<RegistrationStatus, string>
     flags: { sentBefore: string; minor: string }
@@ -81,6 +84,11 @@ const values: [string, string | null][] = [
     [fields.hasDriversLicense, answer(record.hasDriversLicense)],
     [fields.about, record.about],
 ]
+const deadline = !record.expiresAt
+    ? deletion.never
+    : record.expiresAt <= new Date()
+      ? deletion.overdue
+      : `${deletion.deadline} ${formatDay(record.expiresAt)}.`
 const subtitle = "text-xl"
 ---
 
@@ -213,13 +221,7 @@ const subtitle = "text-xl"
 
 <section aria-labelledby="deletion-title" class="mt-12">
     <h2 id="deletion-title" class={subtitle}>{deletion.title}</h2>
-    <p class="mt-3">
-        {
-            record.expiresAt
-                ? `${deletion.deadline} ${formatDay(record.expiresAt)}.`
-                : deletion.never
-        }
-    </p>
+    <p class="mt-3">{deadline}</p>
     <p class="mt-3">
         <a
             href={deletionHref}
