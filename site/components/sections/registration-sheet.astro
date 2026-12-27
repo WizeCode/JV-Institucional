@@ -1,0 +1,59 @@
+---
+import type { ExportedRegistration } from "@/lib/registration"
+import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
+import Flag from "@/site/components/ui/flag.astro"
+import { formatMoment } from "@/site/lib/panel-format"
+import { recordValues } from "@/site/lib/panel-record"
+
+/**
+ * One Cadastro as it goes to paper: everything about it, the Análise included,
+ * and nothing to click. The class says when it shows and where the page breaks.
+ *
+ * ```astro
+ * <RegistrationSheet
+ *     data={registrationRecord}
+ *     record={record}
+ *     class="hidden print:block"
+ * />
+ * ```
+ */
+interface Props {
+    data: RegistrationRecordData
+    record: ExportedRegistration
+    class?: string
+}
+
+const { data, record, class: className } = Astro.props
+const { sentAt, review, answers, statuses, flags } = data
+// Side by side on paper, but for the long ones.
+const long: string[] = [data.fields.address, data.fields.about, review.note]
+const values: [string, string][] = [
+    ...recordValues(data, record),
+    [review.status, statuses[record.status]],
+    [review.note, record.note || answers.missing],
+]
+---
+
+<article class:list={["wrap-anywhere", className]}>
+    <h2 class="text-2xl">{`${record.firstName} ${record.lastName}`}</h2>
+    <p class="mt-2 flex flex-wrap items-center gap-3">
+        <span>{`${sentAt} ${formatMoment(record.sentAt)}`}</span>
+        {record.isMinor && <Flag>{flags.minor}</Flag>}
+        {record.sentBefore && <Flag>{flags.sentBefore}</Flag>}
+    </p>
+    <dl class="mt-4 grid grid-cols-2 gap-x-8">
+        {
+            values.map(([label, value]) => (
+                <div
+                    class:list={[
+                        "border-b border-foreground/20 py-2",
+                        long.includes(label) && "col-span-2",
+                    ]}
+                >
+                    <dt class="text-sm text-muted-foreground">{label}</dt>
+                    <dd class="whitespace-pre-line">{value}</dd>
+                </div>
+            ))
+        }
+    </dl>
+</article>

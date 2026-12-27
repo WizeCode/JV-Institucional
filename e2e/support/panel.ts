@@ -51,6 +51,8 @@ export async function readPanel(
 export async function openRecord(page: Page, data: Candidate) {
     await page.goto(PANEL)
     await page.getByRole("link", { name: fullName(data) }).click()
+    // Only once loaded: before the styles, the sheet for printing counts too.
+    await page.waitForURL(/\/painel\/cadastros\//)
 }
 
 /**

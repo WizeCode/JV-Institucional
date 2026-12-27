@@ -51,7 +51,9 @@ test("a ficha mostra o que a Candidata preencheu, inclusive o CPF", async ({
     await expect(
         page.getByRole("heading", { level: 1, name: fullName(data) })
     ).toBeVisible()
-    await expect(page.getByText(/^Enviado em \d{2}\/\d{2}/)).toBeVisible()
+    await expect(
+        page.getByText(/^Enviado em \d{2}\/\d{2}/).filter({ visible: true })
+    ).toBeVisible()
     await expect(page.getByRole("term")).toHaveText(LABELS)
     await expect(page.getByRole("definition")).toHaveText([
         data.firstName,
@@ -82,7 +84,9 @@ test("um Cadastro antigo, sem os campos novos, mostra o que falta", async ({
     await expect(
         page.getByRole("definition").filter({ hasText: "Não informado" })
     ).toHaveCount(7)
-    await expect(page.getByText("Menor de 18")).toHaveCount(0)
+    await expect(
+        page.getByText("Menor de 18").filter({ visible: true })
+    ).toHaveCount(0)
 })
 
 /** The day, in Brasília, of someone who turns 18 `days` from today. */
@@ -110,9 +114,13 @@ test("sinaliza quem era menor de 18 anos no envio", async ({
     await expect(row(adult)).not.toContainText("Menor de 18")
 
     await openRecord(page, minor)
-    await expect(page.getByText("Menor de 18")).toBeVisible()
+    await expect(
+        page.getByText("Menor de 18").filter({ visible: true })
+    ).toBeVisible()
     await openRecord(page, adult)
-    await expect(page.getByText("Menor de 18")).toHaveCount(0)
+    await expect(
+        page.getByText("Menor de 18").filter({ visible: true })
+    ).toHaveCount(0)
 })
 
 test("a ficha abre o WhatsApp da Candidata", async ({ page, request }) => {
@@ -214,7 +222,9 @@ test("marca quem já enviou antes e leva aos outros Cadastros", async ({
     await expect(row(alone)).not.toContainText("Já enviou antes")
 
     await openRecord(page, second)
-    await expect(page.getByText("Já enviou antes")).toBeVisible()
+    await expect(
+        page.getByText("Já enviou antes").filter({ visible: true })
+    ).toBeVisible()
     const others = page.getByRole("region", {
         name: "Outros Cadastros deste CPF",
     })
@@ -224,7 +234,9 @@ test("marca quem já enviou antes e leva aos outros Cadastros", async ({
         page.getByRole("heading", { level: 1, name: fullName(first) })
     ).toBeVisible()
     // The first one did not send before, but the later one is still reachable.
-    await expect(page.getByText("Já enviou antes")).toHaveCount(0)
+    await expect(
+        page.getByText("Já enviou antes").filter({ visible: true })
+    ).toHaveCount(0)
     await expect(others.getByRole("link")).toHaveCount(1)
 
     await openRecord(page, alone)

@@ -32,6 +32,7 @@ export interface RegistrationListData {
     filter: { label: string; all: string }
     search: { label: string; hint: string; submit: string; clear: string }
     export: string
+    print: { submit: string; hint: string; select: string }
     /** Shown right after a deletion. */
     deleted: string
     empty: { title: string; description: string }
@@ -77,6 +78,9 @@ const filterClass = (isCurrent: boolean) =>
         "flex min-h-11 cursor-pointer items-center rounded-xl border-2 border-chrome px-4 font-semibold",
         isCurrent && "bg-chrome text-chrome-foreground"
     )
+const printForm = "print-form"
+// The box is named by this word and by the link: the name is written only once.
+const selectId = "select-word"
 const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
 ---
 
@@ -163,13 +167,31 @@ const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
 </nav>
 {
     registrations.length > 0 && (
-        <form method="post" action="/painel/exportar" class="mt-6">
-            <input type="hidden" name="q" value={search} />
-            <input type="hidden" name="status" value={current} />
-            <button type="submit" class={buttonVariants({ size: "compact" })}>
-                {data.export}
-            </button>
-        </form>
+        <div class="mt-6">
+            <div class="flex flex-wrap gap-2">
+                <form method="post" action="/painel/exportar">
+                    <input type="hidden" name="q" value={search} />
+                    <input type="hidden" name="status" value={current} />
+                    <button
+                        type="submit"
+                        class={buttonVariants({ size: "compact" })}
+                    >
+                        {data.export}
+                    </button>
+                </form>
+                <form method="post" action="/painel/imprimir" id={printForm}>
+                    <input type="hidden" name="q" value={search} />
+                    <input type="hidden" name="status" value={current} />
+                    <button
+                        type="submit"
+                        class={buttonVariants({ size: "compact" })}
+                    >
+                        {data.print.submit}
+                    </button>
+                </form>
+            </div>
+            <p class="mt-2 text-sm text-muted-foreground">{data.print.hint}</p>
+        </div>
     )
 }
 {
@@ -179,67 +201,85 @@ const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
             <p>{empty.description}</p>
         </div>
     ) : (
-        <table class="mt-8 w-full text-left text-sm lg:text-base">
-            <thead>
-                <tr class="border-b-2 border-chrome">
-                    <th scope="col" class={cell}>
-                        {columns.name}
-                    </th>
-                    <th scope="col" class={cell}>
-                        {columns.city}
-                    </th>
-                    <th scope="col" class={cell}>
-                        {columns.sentAt}
-                    </th>
-                    <th scope="col" class={cell}>
-                        {columns.status}
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
-                {registrations.map(
-                    ({
-                        id,
-                        name,
-                        city,
-                        sentAt,
-                        status,
-                        sentBefore,
-                        isMinor,
-                    }) => (
-                        <tr class="border-b border-foreground/20">
-                            <td
-                                class:list={[
-                                    cell,
-                                    "font-semibold wrap-anywhere",
-                                ]}
-                            >
-                                <a
-                                    href={`/painel/cadastros/${id}`}
-                                    class="underline underline-offset-4"
+        <>
+            <span id={selectId} hidden>
+                {data.print.select}
+            </span>
+            <table class="mt-8 w-full text-left text-sm lg:text-base">
+                <thead>
+                    <tr class="border-b-2 border-chrome">
+                        <th scope="col" class={cell}>
+                            {columns.name}
+                        </th>
+                        <th scope="col" class={cell}>
+                            {columns.city}
+                        </th>
+                        <th scope="col" class={cell}>
+                            {columns.sentAt}
+                        </th>
+                        <th scope="col" class={cell}>
+                            {columns.status}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {registrations.map(
+                        ({
+                            id,
+                            name,
+                            city,
+                            sentAt,
+                            status,
+                            sentBefore,
+                            isMinor,
+                        }) => (
+                            <tr class="border-b border-foreground/20">
+                                <td
+                                    class:list={[
+                                        cell,
+                                        "font-semibold wrap-anywhere",
+                                    ]}
                                 >
-                                    {name}
-                                </a>
-                                {(isMinor || sentBefore) && (
-                                    <p class="mt-1 flex flex-wrap gap-1">
-                                        {isMinor && <Flag>{flags.minor}</Flag>}
-                                        {sentBefore && (
-                                            <Flag>{flags.sentBefore}</Flag>
-                                        )}
-                                    </p>
-                                )}
-                            </td>
-                            <td class:list={[cell, "wrap-anywhere"]}>{city}</td>
-                            <td class={cell}>
-                                <time datetime={sentAt.toISOString()}>
-                                    {formatDay(sentAt)}
-                                </time>
-                            </td>
-                            <td class={cell}>{statuses[status]}</td>
-                        </tr>
-                    )
-                )}
-            </tbody>
-        </table>
+                                    <input
+                                        type="checkbox"
+                                        name="id"
+                                        value={id}
+                                        form={printForm}
+                                        aria-labelledby={`${selectId} name-${id}`}
+                                        class="mr-2 size-5 align-[-0.25rem] accent-chrome"
+                                    />
+                                    <a
+                                        href={`/painel/cadastros/${id}`}
+                                        id={`name-${id}`}
+                                        class="underline underline-offset-4"
+                                    >
+                                        {name}
+                                    </a>
+                                    {(isMinor || sentBefore) && (
+                                        <p class="mt-1 flex flex-wrap gap-1">
+                                            {isMinor && (
+                                                <Flag>{flags.minor}</Flag>
+                                            )}
+                                            {sentBefore && (
+                                                <Flag>{flags.sentBefore}</Flag>
+                                            )}
+                                        </p>
+                                    )}
+                                </td>
+                                <td class:list={[cell, "wrap-anywhere"]}>
+                                    {city}
+                                </td>
+                                <td class={cell}>
+                                    <time datetime={sentAt.toISOString()}>
+                                        {formatDay(sentAt)}
+                                    </time>
+                                </td>
+                                <td class={cell}>{statuses[status]}</td>
+                            </tr>
+                        )
+                    )}
+                </tbody>
+            </table>
+        </>
     )
 }

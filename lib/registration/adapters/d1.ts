@@ -108,7 +108,7 @@ const toDetails = (row: RecordRow): ExportedRegistration => ({
  */
 async function select(
     database: D1Binding,
-    { status, search }: RegistrationFilter
+    { status, search, ids }: RegistrationFilter
 ) {
     const { results } = await database
         .prepare(
@@ -119,9 +119,10 @@ async function select(
         )
         .bind(status ?? null)
         .all<RecordRow>()
-    if (!search) return results
+    const asked = ids ? results.filter(({ id }) => ids.includes(id)) : results
+    if (!search) return asked
     const matches = matcher(search)
-    return results.filter((row) =>
+    return asked.filter((row) =>
         matches({
             name: `${row.first_name} ${row.last_name}`,
             city: row.city,

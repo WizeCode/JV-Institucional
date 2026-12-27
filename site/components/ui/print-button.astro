@@ -1,0 +1,27 @@
+---
+import { buttonVariants } from "@/lib/button-variants"
+import { cn } from "@/lib/utils"
+import { PRINT_SCRIPT } from "@/site/lib/print-script"
+
+/**
+ * Opens the print dialog of the browser. Without JavaScript it stays hidden. One
+ * per page. The text comes in the slot.
+ *
+ * ```astro
+ * <PrintButton class="w-full">Imprimir</PrintButton>
+ * ```
+ */
+interface Props {
+    class?: string
+}
+---
+
+<button
+    type="button"
+    data-print
+    hidden
+    class={cn(buttonVariants(), Astro.props.class)}
+>
+    <slot />
+</button>
+<script is:inline set:html={PRINT_SCRIPT} />

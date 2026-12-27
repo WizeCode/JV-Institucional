@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from "astro"
 import { refusals } from "@/site/data/panel.data"
+import { PRINT_SCRIPT } from "@/site/lib/print-script"
 import { readPanelConfig } from "./config"
 import { errorName, log } from "./log"
 
@@ -7,19 +8,30 @@ const HEADERS = {
     // Personal data: no copy may stay in the browser or on the way.
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex, nofollow",
-    // Only what the site itself serves, and no script at all. The styles inline
-    // are the ones Astro writes in the page.
-    "Content-Security-Policy": [
+    "Referrer-Policy": "same-origin",
+    "X-Content-Type-Options": "nosniff",
+}
+
+/**
+ * Only what the site itself serves, and no script but the one that prints. The
+ * styles inline are the ones Astro writes in the page.
+ */
+async function contentPolicy() {
+    const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(PRINT_SCRIPT)
+    )
+    const hash = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    return [
         "default-src 'none'",
+        `script-src 'sha256-${hash}'`,
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",
         "img-src 'self'",
         "form-action 'self'",
         "base-uri 'none'",
         "frame-ancestors 'none'",
-    ].join("; "),
-    "Referrer-Policy": "same-origin",
-    "X-Content-Type-Options": "nosniff",
+    ].join("; ")
 }
 
 function refuse(reason: keyof typeof refusals, status: number) {
@@ -59,13 +71,15 @@ export const panelGuard: MiddlewareHandler = async (context, next) => {
 
     const answer = await handle().catch((error: unknown) => {
         log("unexpected_error", { route: "panel", reason: errorName(error) })
-        // A search and an export are sent by POST, and save nothing.
+        // A search, an export and a print are sent by POST, and save nothing.
         const onlyReads =
-            !isChange || /^\/painel(\/exportar)?$/.test(context.routePattern)
+            !isChange ||
+            /^\/painel(\/exportar|\/imprimir)?$/.test(context.routePattern)
         return refuse(onlyReads ? "failed" : "notSaved", 500)
     })
     const response = new Response(answer.body, answer)
     for (const [name, value] of Object.entries(HEADERS))
         response.headers.set(name, value)
+    response.headers.set("Content-Security-Policy", await contentPolicy())
     return response
 }
