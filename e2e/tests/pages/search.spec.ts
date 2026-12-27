@@ -1,8 +1,7 @@
+import { CANONICAL_ORIGIN as ORIGIN } from "../../support/check-page"
 import { baseURL } from "../../support/env"
 import { expect, test } from "../../support/test"
 
-/** Address the site declares to search engines, whatever host serves it. */
-const ORIGIN = "https://www.jadevine.com.br"
 const PUBLIC_PAGES = [
     "/",
     "/colecao",
@@ -71,5 +70,12 @@ const redirectsTo = (from: string, to: string) =>
     })
 
 for (const path of OLD_SITEMAPS) redirectsTo(path, "/sitemap.xml")
-// WordPress sends this one to the home page.
-for (const path of ["/home", "/home/"]) redirectsTo(path, "/")
+// WordPress sends /home to the home page. The category is empty, but its old
+// sitemap lists it.
+for (const path of [
+    "/home",
+    "/home/",
+    "/category/sem-categoria",
+    "/category/sem-categoria/",
+])
+    redirectsTo(path, "/")

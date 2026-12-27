@@ -5,6 +5,7 @@ import type { AstroIntegration } from "astro"
 const OLD_PAGES = [
     ["/peca-de-catalogo/joias-verao-2026", "/colecao"],
     ["/home", "/"],
+    ["/category/sem-categoria", "/"],
 ]
 
 /** Its sitemaps: search engines still ask for them. */

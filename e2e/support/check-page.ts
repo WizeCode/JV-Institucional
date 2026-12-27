@@ -6,7 +6,7 @@ import { expect, test } from "./test"
 import { expectReferenceText } from "./text"
 
 /** Address the site declares to search engines, whatever host serves it. */
-const CANONICAL_ORIGIN = "https://www.jadevine.com.br"
+export const CANONICAL_ORIGIN = "https://www.jadevine.com.br"
 const PERMANENT = [301, 308]
 
 const slashInAddress = (path: string): Difference => ({

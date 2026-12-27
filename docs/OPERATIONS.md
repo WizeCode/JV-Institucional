@@ -60,7 +60,12 @@ O build escreve `/sitemap.xml` com as páginas estáticas, menos a 404
 WordPress redirecionam para ele (`site/integrations/edge-rules.ts`).
 
 O `public/robots.txt` não tem regra para robôs de IA: quem as põe é a Cloudflare, na
-zona, na frente do arquivo do site. Não desligue essa opção na virada.
+zona, na frente do arquivo do site. Não desligue essa opção na virada. Confira que as
+duas partes aparecem, a da Cloudflare (`Managed content`) e a linha `Sitemap`:
+
+```bash
+curl -s https://www.jadevine.com.br/robots.txt
+```
 
 ## Configuração na Cloudflare
 
