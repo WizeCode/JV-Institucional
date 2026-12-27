@@ -1,0 +1,35 @@
+---
+import type { ImageMetadata } from "astro"
+import { getImage } from "astro:assets"
+import { cn } from "@/lib/utils"
+
+/**
+ * The drawing of the logo alone. The file only gives the shape: the color is the
+ * one of the text around it. The size comes in `class`; `width` is the largest
+ * one shown, in pixels.
+ */
+interface Props {
+    image: ImageMetadata
+    width: number
+    class: string
+}
+
+const { image, width, class: className } = Astro.props
+// Images are only optimized in the build. A page made on demand, as in the
+// Painel, gets the original file.
+const { src } = Astro.isPrerendered
+    ? await getImage({
+          src: image,
+          // Three times the size, for the screens of today's phones.
+          width: Math.min(width * 3, image.width),
+          format: "webp",
+      })
+    : image
+---
+
+<span
+    class={cn(
+        "block bg-current mask-(--logo) mask-contain mask-center mask-no-repeat forced-color-adjust-none [print-color-adjust:exact]",
+        className
+    )}
+    style={`--logo: url("${src}")`}></span>

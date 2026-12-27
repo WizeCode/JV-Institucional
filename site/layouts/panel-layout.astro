@@ -5,6 +5,7 @@ import PanelHeader from "@/site/components/layout/panel-header.astro"
 import SkipLink from "@/site/components/layout/skip-link.astro"
 import { skipLink } from "@/site/data/layout.data"
 import { panelHeader } from "@/site/data/panel.data"
+import { PANEL_SCRIPT } from "@/site/lib/panel-script"
 
 /**
  * Document shared by every page of the Painel. Nothing from outside may be added
@@ -37,7 +38,9 @@ const { title } = Astro.props
         />
         <link rel="apple-touch-icon" href="/ico/apple-touch-icon.png" />
     </head>
-    <body class="flex min-h-dvh flex-col print:block print:min-h-0">
+    <body
+        class="flex min-h-dvh flex-col gap-2.5 bg-muted p-2.5 lg:gap-3.5 lg:p-3.5 lg:not-print:has-data-workspace:h-dvh print:block print:min-h-0 print:bg-background print:p-0"
+    >
         <div class="contents print:hidden">
             <SkipLink {...skipLink} />
             <PanelHeader data={panelHeader} />
@@ -45,10 +48,11 @@ const { title } = Astro.props
         <main
             id={skipLink.href.slice(1)}
             tabindex="-1"
-            class="content-width grow py-10 outline-none lg:py-14 print:w-full print:py-0"
+            class="flex min-h-0 grow flex-col outline-none print:block"
         >
             <slot />
         </main>
+        <script is:inline set:html={PANEL_SCRIPT} />
     </body>
 </html>
 

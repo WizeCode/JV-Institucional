@@ -47,6 +47,25 @@ export async function readPanel(
     return response.text()
 }
 
+/** A Cadastro in the list. */
+export const rowOf = (page: Page, data: Pick<Candidate, "lastName">) =>
+    page
+        .getByRole("complementary", { name: "Cadastros" })
+        .getByRole("listitem")
+        .filter({ hasText: data.lastName })
+
+/** The open Cadastro, beside the list. */
+export const recordOf = (page: Page) =>
+    page.getByRole("region", { name: "Ficha", exact: true })
+
+/** The list follows the typing: what comes next has to wait for it. */
+export const search = (page: Page, text: string) =>
+    page.getByRole("searchbox", { name: "Buscar" }).fill(text)
+
+/** Selects everything in the list, once it shows that many. */
+export const selectAll = (page: Page, count: number) =>
+    page.getByRole("checkbox", { name: `Selecionar todos (${count})` }).check()
+
 /** From the list to the record, as the client does. */
 export async function openRecord(page: Page, data: Candidate) {
     await page.goto(PANEL)

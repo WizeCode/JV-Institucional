@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto"
-import type { Page } from "@playwright/test"
 import { NO_DATABASE_URL, STAGING_URL } from "../../site/ports.mjs"
 import {
     identity,
     PANEL,
     randomCpf,
     requireLocalSite,
+    rowOf,
+    search,
     signIn,
 } from "../../support/panel"
 import { checkReadability } from "../../support/readability"
@@ -17,14 +18,6 @@ test.beforeEach(({ page }) => signIn(page))
 
 const digits = (length: number) =>
     Array.from({ length }, () => Math.floor(Math.random() * 10)).join("")
-
-async function search(page: Page, text: string) {
-    await page.getByRole("searchbox", { name: "Buscar" }).fill(text)
-    await page.getByRole("button", { name: "Buscar" }).click()
-}
-
-const row = (page: Page, data: { lastName: string }) =>
-    page.getByRole("row").filter({ hasText: data.lastName })
 
 /** A Cadastro that no other test matches in any of the searched fields. */
 function unique() {
@@ -71,8 +64,8 @@ test("acha por nome, cidade, CPF, telefone ou e-mail, com ou sem pontuação", a
         `busca ${id} example com`,
     ]) {
         await search(page, text)
-        await expect(row(page, data), text).toHaveCount(1)
-        await expect(row(page, other), text).toHaveCount(0)
+        await expect(rowOf(page, data), text).toHaveCount(1)
+        await expect(rowOf(page, other), text).toHaveCount(0)
         await expect(page.getByRole("searchbox")).toHaveValue(text)
     }
 })
@@ -90,11 +83,19 @@ test("o que foi buscado não vai para o endereço, nem ao filtrar", async ({
     const filter = page.getByRole("navigation", { name: "Filtrar por status" })
     await filter.getByRole("button", { name: "Recusada" }).click()
     // The search stays on, together with the status.
+    await expect(
+        filter.getByRole("button", { name: "Recusada" })
+    ).toHaveAttribute("aria-current", "page")
     await expect(page.getByRole("searchbox")).toHaveValue(cpf)
-    await expect(row(page, data)).toHaveCount(0)
+    await expect(rowOf(page, data)).toHaveCount(0)
     await filter.getByRole("button", { name: "Nova" }).click()
-    await expect(row(page, data)).toHaveCount(1)
+    await expect(rowOf(page, data)).toHaveCount(1)
     expect(page.url()).toBe(PANEL)
+    // Nor when a Cadastro is opened, and the search goes on.
+    await rowOf(page, data).getByRole("link").click()
+    await page.waitForURL(/\/painel\/cadastros\//)
+    await expect(page.getByRole("searchbox")).toHaveValue(cpf)
+    await expect(rowOf(page, data)).toHaveCount(1)
     for (const address of addresses) expect(address).not.toContain(cpf)
 })
 
@@ -107,7 +108,7 @@ test("explica a busca sem resultado e deixa voltar para todos", async ({
         await expect(
             page.getByRole("heading", { name: "Nenhum Cadastro encontrado" })
         ).toBeVisible()
-        await expect(page.getByRole("table")).toHaveCount(0)
+        await expect(page.getByRole("checkbox")).toHaveCount(0)
     }
     await page.getByRole("link", { name: "Limpar busca" }).click()
     await expect(page.getByRole("searchbox")).toHaveValue("")
@@ -151,9 +152,9 @@ test("só o código do país não casa com todos os telefones", async ({
     })
     expect((await post(request, data, { site: STAGING_URL })).ok()).toBe(true)
     await page.goto(PANEL)
-    await expect(row(page, data)).toHaveCount(1)
+    await expect(rowOf(page, data)).toHaveCount(1)
     await search(page, "+55")
-    await expect(row(page, data)).toHaveCount(0)
+    await expect(rowOf(page, data)).toHaveCount(0)
 })
 
 test("uma busca escrita no endereço não vale", async ({ page, request }) => {
@@ -163,5 +164,5 @@ test("uma busca escrita no endereço não vale", async ({ page, request }) => {
         await post(request, sent, { site: STAGING_URL })
     await page.goto(`${PANEL}?q=${id}`)
     await expect(page.getByRole("searchbox")).toHaveValue("")
-    await expect(row(page, other)).toHaveCount(1)
+    await expect(rowOf(page, other)).toHaveCount(1)
 })

@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs"
 import { deleteRegistrations, savedRegistrations } from "../../support/database"
 import { importCsv, STAGING_STATE } from "../../support/importer"
 import { emailsWith } from "../../support/mailbox"
-import { PANEL, requireLocalSite, signIn } from "../../support/panel"
+import { PANEL, recordOf, requireLocalSite, signIn } from "../../support/panel"
 import { expect, test } from "../../support/test"
 
 /** Made up, with the columns that Fluent Forms exports. */
@@ -73,9 +73,9 @@ test("importar duas vezes leva cada Cadastro antigo uma só vez ao Painel", asyn
     // Entries 170 and 171 of the old site: only from 171 on it is new.
     const statuses = ["Nova", "Nova", "Em análise", "Nova"]
     for (const [index, name] of NAMES.entries()) {
-        const row = page.getByRole("row").filter({ hasText: name })
+        const row = page.getByRole("listitem").filter({ hasText: name })
         await expect(row).toHaveCount(1)
-        await expect(row.getByRole("cell").last()).toHaveText(statuses[index])
+        await expect(row).toContainText(statuses[index])
     }
 
     await page.getByRole("link", { name: NAMES[0] }).click()
@@ -86,23 +86,21 @@ test("importar duas vezes leva cada Cadastro antigo uma só vez ao Painel", asyn
             .filter({ visible: true })
     ).toBeVisible()
     await expect(page.getByRole("definition")).toHaveText([
-        "Amélia",
-        "Antiga de Teste",
-        "20/05/1990",
         "529.982.247-25",
-        "Rua Fictícia, 10, Bairro de Teste",
-        "38300-000",
-        "Ituiutaba",
-        "amelia@example.com",
         "(34) 90000-0001",
         "@amelia_de_teste",
+        "amelia@example.com",
+        "Rua Fictícia, 10, Bairro de Teste",
+        "Ituiutaba",
+        "38300-000",
         "Não",
         "Sim",
+        "20/05/1990",
         'Primeira linha, com vírgula e "aspas".\nSegunda linha.',
     ])
     // The one of 2019 has the same CPF, so this one was sent before.
     await expect(
-        page.getByText("Já enviou antes").filter({ visible: true })
+        recordOf(page).getByText("Já enviou antes").filter({ visible: true })
     ).toBeVisible()
 })
 
@@ -149,18 +147,18 @@ test("entra como importado, com os dados antigos, e não manda e-mail", async ({
     await page.getByRole("link", { name: NAMES[1] }).click()
     await page.waitForURL(/\/painel\/cadastros\//)
     const answers = page.getByRole("definition")
-    await expect(answers.nth(2)).toHaveText("31/02/1990")
+    await expect(answers.nth(9)).toHaveText("31/02/1990")
     // Not answered is not the same as "Não".
-    for (const index of [5, 6, 10])
+    for (const index of [5, 6, 7])
         await expect(answers.nth(index)).toHaveText("Não informado")
 
     // A year with two digits is kept as typed, and says nothing about the age.
     await page.goto(PANEL)
     await page.getByRole("link", { name: NAMES[3] }).click()
     await page.waitForURL(/\/painel\/cadastros\//)
-    await expect(answers.nth(2)).toHaveText("30/05/90")
+    await expect(answers.nth(9)).toHaveText("30/05/90")
     await expect(
-        page.getByText("Menor de 18").filter({ visible: true })
+        recordOf(page).getByText("Menor de 18").filter({ visible: true })
     ).toHaveCount(0)
 })
 
@@ -204,7 +202,9 @@ test("a exportação em JSON também entra, com a data de cada Cadastro", async 
             .getByText(/^Enviado em 10\/03\/2025.*14:30/)
             .filter({ visible: true })
     ).toBeVisible()
-    await expect(page.getByRole("definition").nth(1)).toHaveText(lastName)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        `Zélia ${lastName}`
+    )
     await expect(page.getByRole("definition").last()).toHaveText(
         "Texto de teste."
     )

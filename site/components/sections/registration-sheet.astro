@@ -1,9 +1,12 @@
 ---
 import type { ExportedRegistration } from "@/lib/registration"
+import brandMark from "@/site/assets/brand-mark.png"
 import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
+import Facts from "@/site/components/ui/facts.astro"
 import Flag from "@/site/components/ui/flag.astro"
+import LogoMark from "@/site/components/ui/logo-mark.astro"
 import { formatMoment } from "@/site/lib/panel-format"
-import { recordValues } from "@/site/lib/panel-record"
+import { recordFacts, type Fact } from "@/site/lib/panel-record"
 
 /**
  * One Cadastro as it goes to paper: everything about it, the Análise included,
@@ -25,35 +28,44 @@ interface Props {
 
 const { data, record, class: className } = Astro.props
 const { sentAt, review, answers, statuses, flags } = data
-// Side by side on paper, but for the long ones.
-const long: string[] = [data.fields.address, data.fields.about, review.note]
-const values: [string, string][] = [
-    ...recordValues(data, record),
-    [review.status, statuses[record.status]],
-    [review.note, record.note || answers.missing],
+const facts = recordFacts(data, record)
+// The short ones first, so that they share the lines.
+const all: Fact[] = [
+    ...facts.contact,
+    ...facts.answers,
+    [review.note, record.note || answers.missing, true],
 ]
 ---
 
 <article class:list={["wrap-anywhere", className]}>
-    <h2 class="text-2xl">{`${record.firstName} ${record.lastName}`}</h2>
-    <p class="mt-2 flex flex-wrap items-center gap-3">
-        <span>{`${sentAt} ${formatMoment(record.sentAt)}`}</span>
-        {record.isMinor && <Flag>{flags.minor}</Flag>}
-        {record.sentBefore && <Flag>{flags.sentBefore}</Flag>}
-    </p>
-    <dl class="mt-4 grid grid-cols-2 gap-x-8">
-        {
-            values.map(([label, value]) => (
-                <div
-                    class:list={[
-                        "border-b border-foreground/20 py-2",
-                        long.includes(label) && "col-span-2",
-                    ]}
-                >
-                    <dt class="text-sm text-muted-foreground">{label}</dt>
-                    <dd class="whitespace-pre-line">{value}</dd>
-                </div>
-            ))
-        }
-    </dl>
+    <div
+        class="flex items-center justify-between gap-4 border-b-2 border-chrome pb-3"
+    >
+        <div>
+            <h2 class="text-[1.625rem]">
+                {`${record.firstName} ${record.lastName}`}
+            </h2>
+            <p class="mt-1">{`${sentAt} ${formatMoment(record.sentAt)}`}</p>
+            <p class="flex flex-wrap gap-x-3">
+                {record.isMinor && <Flag>{flags.minor}</Flag>}
+                {record.sentBefore && <Flag>{flags.sentBefore}</Flag>}
+            </p>
+        </div>
+        <LogoMark
+            image={brandMark}
+            width={74}
+            class="h-11 w-18.5 shrink-0 text-chrome"
+        />
+    </div>
+    <Facts
+        items={[facts.cpf, [review.status, statuses[record.status]]]}
+        class="mt-4 grid-cols-2 text-xl font-semibold [&_dt]:font-normal"
+    />
+    <Facts
+        items={[
+            ...all.filter(([, , isWide]) => !isWide),
+            ...all.filter(([, , isWide]) => isWide),
+        ]}
+        class="mt-4 grid-cols-2 sm:grid-cols-3"
+    />
 </article>

@@ -1,13 +1,8 @@
 ---
 import type { ImageMetadata } from "astro"
-import { getImage } from "astro:assets"
-import { cn } from "@/lib/utils"
+import LogoMark from "@/site/components/ui/logo-mark.astro"
 
-/**
- * Logo linked to the start page. The file only gives the shape: the color is the
- * one of the text around it. The size comes in `class`; `width` is the largest
- * one shown, in pixels.
- */
+/** Logo linked to the start page. `width` and `class` are the ones of its drawing. */
 export interface LogoData {
     image: ImageMetadata
     /** Name of the link for screen readers. */
@@ -22,23 +17,8 @@ interface Props {
 }
 
 const { data, width, class: className } = Astro.props
-// Images are only optimized in the build. A page made on demand, as in the
-// Painel, gets the original file.
-const { src } = Astro.isPrerendered
-    ? await getImage({
-          src: data.image,
-          // Three times the size, for the screens of today's phones.
-          width: Math.min(width * 3, data.image.width),
-          format: "webp",
-      })
-    : data.image
 ---
 
 <a href={data.href} aria-label={data.alt} class="block w-fit shrink-0">
-    <span
-        class={cn(
-            "block bg-current mask-(--logo) mask-contain mask-center mask-no-repeat forced-color-adjust-none",
-            className
-        )}
-        style={`--logo: url("${src}")`}></span>
+    <LogoMark image={data.image} width={width} class={className} />
 </a>

@@ -1,5 +1,11 @@
 import { EMPTY_URL, STAGING_URL } from "../../site/ports.mjs"
-import { PANEL, randomCpf, requireLocalSite, signIn } from "../../support/panel"
+import {
+    PANEL,
+    randomCpf,
+    requireLocalSite,
+    rowOf,
+    signIn,
+} from "../../support/panel"
 import { checkReadability } from "../../support/readability"
 import { body, fullName, post } from "../../support/registration"
 import { expect, test } from "../../support/test"
@@ -22,27 +28,17 @@ test("mostra nome, cidade, data e status, do mais novo para o mais antigo", asyn
         )
     await page.goto(PANEL)
 
-    await expect(page.getByRole("columnheader")).toHaveText([
-        "Nome",
-        "Cidade",
-        "Data",
-        "Status",
-    ])
     const today = new Date().toLocaleDateString("pt-BR", {
         timeZone: "America/Sao_Paulo",
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
     })
-    const row = (data: typeof older) =>
-        page.getByRole("row").filter({ hasText: data.lastName })
-    await expect(row(newer).getByRole("cell")).toHaveText([
-        fullName(newer),
-        "Cidade de Teste",
-        today,
-        "Nova",
-    ])
-    const names = await page.getByRole("row").allInnerTexts()
+    await expect(rowOf(page, newer).getByRole("link")).toHaveText(
+        [fullName(newer), today, "Cidade de Teste", "Nova"].join(" "),
+        { useInnerText: true }
+    )
+    const names = await page.getByRole("listitem").allInnerTexts()
     const position = (data: typeof older) =>
         names.findIndex((text) => text.includes(data.lastName))
     expect(position(newer)).toBeLessThan(position(older))
@@ -71,7 +67,7 @@ test("código digitado pela Candidata vira texto", async ({ page, request }) => 
     data.lastName += "<img src=x onerror=alert(1)>"
     await post(request, data, { site: STAGING_URL })
     await page.goto(PANEL)
-    await expect(page.getByRole("cell", { name: fullName(data) })).toBeVisible()
+    await expect(page.getByText(fullName(data))).toBeVisible()
 })
 
 test("explica a lista vazia", async ({ page }) => {
@@ -79,7 +75,7 @@ test("explica a lista vazia", async ({ page }) => {
     await expect(
         page.getByRole("heading", { name: "Nenhum Cadastro ainda" })
     ).toBeVisible()
-    await expect(page.getByRole("table")).toHaveCount(0)
+    await expect(page.getByRole("checkbox")).toHaveCount(0)
 })
 
 test("nunca fica em cache, está fora dos buscadores e não carrega nada de terceiros", async ({
@@ -104,7 +100,9 @@ test("nunca fica em cache, está fora dos buscadores e não carrega nada de terc
         "noindex, nofollow"
     )
     expect(origins).toEqual(new Set([STAGING_URL]))
-    await expect(page.locator("script")).toHaveCount(0)
+    // Its own script, and nothing else.
+    await expect(page.locator("script")).toHaveCount(1)
+    await expect(page.locator("script[src]")).toHaveCount(0)
     // Nothing the page needs is stopped by its own policy.
     expect(problems).toEqual([])
 })

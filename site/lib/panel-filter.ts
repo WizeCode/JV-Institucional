@@ -18,3 +18,6 @@ export function readFilter(sent: {
             undefined,
     }
 }
+
+/** The Cadastros selected in the list. None is not the same as all of them. */
+export const readSelection = (form: FormData) => form.getAll("id").map(String)

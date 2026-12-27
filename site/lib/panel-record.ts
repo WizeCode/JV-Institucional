@@ -5,30 +5,42 @@ import { formatPhone } from "@/lib/phone"
 import type { ExportedRegistration } from "@/lib/registration"
 import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
 
-/**
- * What the Candidata sent, as the client reads it: the title and the value of
- * each field, in the order of the form.
- */
-export function recordValues(
+/** A title, a value and whether it needs the whole width. */
+export type Fact = [label: string, value: string, isWide?: boolean]
+
+/** What the Candidata sent, as the client reads it, by subject. */
+export function recordFacts(
     { fields, answers }: Pick<RegistrationRecordData, "fields" | "answers">,
     record: ExportedRegistration
-): [string, string][] {
+) {
     const answer = (value: boolean | null) =>
         value === null ? null : value ? answers.yes : answers.no
-    const values: [string, string | null][] = [
-        [fields.firstName, record.firstName],
-        [fields.lastName, record.lastName],
-        [fields.birthDate, record.birthDate && formatIsoDate(record.birthDate)],
-        [fields.cpf, formatCpf(record.cpf)],
-        [fields.address, record.address],
-        [fields.zipCode, record.zipCode && formatCep(record.zipCode)],
-        [fields.city, record.city],
-        [fields.email, record.email],
-        [fields.phone, formatPhone(record.phone)],
-        [fields.instagram, record.instagram],
-        [fields.hasCreditRestriction, answer(record.hasCreditRestriction)],
-        [fields.hasDriversLicense, answer(record.hasDriversLicense)],
-        [fields.about, record.about],
-    ]
-    return values.map(([label, value]) => [label, value || answers.missing])
+    const fact = (
+        label: string,
+        value: string | null,
+        isWide = false
+    ): Fact => [label, value || answers.missing, isWide]
+    return {
+        cpf: fact(fields.cpf, formatCpf(record.cpf)),
+        contact: [
+            fact(fields.phone, formatPhone(record.phone)),
+            fact(fields.instagram, record.instagram),
+            fact(fields.email, record.email, true),
+            fact(fields.address, record.address, true),
+            fact(fields.city, record.city),
+            fact(fields.zipCode, record.zipCode && formatCep(record.zipCode)),
+        ],
+        answers: [
+            fact(
+                fields.hasCreditRestriction,
+                answer(record.hasCreditRestriction)
+            ),
+            fact(fields.hasDriversLicense, answer(record.hasDriversLicense)),
+            fact(
+                fields.birthDate,
+                record.birthDate && formatIsoDate(record.birthDate)
+            ),
+            fact(fields.about, record.about, true),
+        ],
+    }
 }

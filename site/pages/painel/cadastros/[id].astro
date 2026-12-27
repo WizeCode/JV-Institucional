@@ -2,9 +2,12 @@
 import { reviewChangeSchema } from "@/lib/registration/schema"
 import RegistrationMissing from "@/site/components/sections/registration-missing.astro"
 import RegistrationRecord from "@/site/components/sections/registration-record.astro"
+import PanelWorkspace from "@/site/components/templates/panel-workspace.astro"
 import {
     metadata,
+    panelWorkspace,
     refusals,
+    registrationList,
     registrationMissing,
     registrationRecord,
 } from "@/site/data/panel.data"
@@ -25,21 +28,31 @@ if (Astro.request.method === "POST") {
         return Astro.redirect(`/painel/cadastros/${id}?salvo`, 303)
 }
 
-const record = await store.find(id)
+const [record, registrations] = await Promise.all([
+    store.find(id),
+    store.list(),
+])
 if (!record) Astro.response.status = 404
 ---
 
 <PanelLayout {...metadata}>
-    {
-        record ? (
-            <RegistrationRecord
-                data={registrationRecord}
-                record={record}
-                deletionHref={`/painel/cadastros/${id}/excluir`}
-                isSaved={Astro.url.searchParams.has("salvo")}
-            />
-        ) : (
-            <RegistrationMissing data={registrationMissing} />
-        )
-    }
+    <PanelWorkspace
+        data={panelWorkspace}
+        list={registrationList}
+        registrations={registrations}
+        currentId={id}
+    >
+        {
+            record ? (
+                <RegistrationRecord
+                    data={registrationRecord}
+                    record={record}
+                    href={`/painel/cadastros/${id}`}
+                    isSaved={Astro.url.searchParams.has("salvo")}
+                />
+            ) : (
+                <RegistrationMissing data={registrationMissing} />
+            )
+        }
+    </PanelWorkspace>
 </PanelLayout>

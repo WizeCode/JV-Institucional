@@ -19,11 +19,14 @@ interface Props {
 const { title, description, back } = Astro.props.data
 ---
 
-<div class="max-w-[48ch] space-y-3">
+<div class="mx-auto max-w-250 space-y-3 island p-6 lg:p-8">
     <h1 class="text-3xl">{title}</h1>
     <p>{description}</p>
     <p>
-        <a href={back.href} class="underline underline-offset-4">{back.label}</a
+        <a
+            href={back.href}
+            class="inline-flex min-h-11 items-center underline underline-offset-4"
+            >{back.label}</a
         >
     </p>
 </div>

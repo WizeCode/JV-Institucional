@@ -21,6 +21,11 @@
     --color-muted-foreground: var(--muted-foreground);
     --color-destructive: var(--destructive);
     --color-ring: var(--ring);
+    --color-status-new: var(--status-new);
+    --color-status-in-review: var(--status-in-review);
+    --color-status-in-review-foreground: var(--status-in-review-foreground);
+    --color-status-rejected: var(--status-rejected);
+    --color-status-rejected-foreground: var(--status-rejected-foreground);
 }
 
 :root {
@@ -46,6 +51,13 @@
     /* Errors. */
     --destructive: #b3261e;
     --ring: #e0699a;
+
+    /* Status of a Cadastro, in the Painel. The approved one uses the chrome. */
+    --status-new: #c9f3f1;
+    --status-in-review: #f8ebc8;
+    --status-in-review-foreground: #5c3f10;
+    --status-rejected: #f3e1de;
+    --status-rejected-foreground: #7a3b3a;
 
     /* The drawn case: shell, velvet and golden metal. */
     --case-shell: #4fc3c5;
@@ -87,4 +99,9 @@
 @utility content-width {
     width: min(77.5rem, 100% - clamp(2rem, 8vw, 7rem));
     margin-inline: auto;
+}
+
+/* A block of the Painel, loose over the turquoise. On paper it is only its text. */
+@utility island {
+    @apply rounded-3xl bg-background shadow-lg shadow-chrome/8 print:rounded-none print:shadow-none;
 }

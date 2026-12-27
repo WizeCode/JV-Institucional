@@ -1,18 +1,22 @@
 ---
+import { buttonVariants } from "@/lib/button-variants"
 import type {
     RegistrationStatus,
     RegistrationSummary,
 } from "@/lib/registration"
-import { buttonVariants } from "@/lib/button-variants"
 import { cn } from "@/lib/utils"
+import PrintIcon from "@/site/assets/icons/print.svg"
+import SearchIcon from "@/site/assets/icons/search.svg"
 import Flag from "@/site/components/ui/flag.astro"
+import StatusTag from "@/site/components/ui/status-tag.astro"
 import { SEARCH_MAX } from "@/site/lib/panel-filter"
 import { formatDay } from "@/site/lib/panel-format"
 
 /**
- * The Cadastros in the order they come, the search, the filter by status and the
- * export, or why there are none. What is searched only travels in forms sent by
- * POST.
+ * The Cadastros in the order they come, the search, the filter by status and what
+ * to do with the selected ones, or why there are none. What is searched only
+ * travels in forms sent by POST. `workspace.client.js` replaces the part with
+ * `data-results` while the client types or filters.
  *
  * ```astro
  * <RegistrationList
@@ -26,13 +30,19 @@ import { formatDay } from "@/site/lib/panel-format"
  */
 export interface RegistrationListData {
     title: string
-    columns: Record<"name" | "city" | "sentAt" | "status", string>
     statuses: Record<RegistrationStatus, string>
     flags: { sentBefore: string; minor: string }
     filter: { label: string; all: string }
-    search: { label: string; hint: string; submit: string; clear: string }
-    export: string
-    print: { submit: string; hint: string; select: string }
+    search: Record<"label" | "hint" | "submit" | "clear" | "failed", string>
+    selection: {
+        all: string
+        /** Before the name, for screen readers. */
+        one: string
+        count: { one: string; many: string }
+        clear: string
+        print: string
+        export: string
+    }
     /** Shown right after a deletion. */
     deleted: string
     empty: { title: string; description: string }
@@ -42,13 +52,17 @@ export interface RegistrationListData {
 
 interface Props {
     data: RegistrationListData
+    /** Everything the search finds, in any status. */
     registrations: RegistrationSummary[]
     /** The one being shown; all of them when absent. */
     status?: RegistrationStatus
     /** What is being searched. */
     search?: string
+    /** The one open beside the list. */
+    currentId?: string
     /** A Cadastro has just been deleted. */
     isDeleted?: boolean
+    class?: string
 }
 
 const {
@@ -56,9 +70,14 @@ const {
     registrations,
     status: current,
     search,
+    currentId,
     isDeleted = false,
+    class: className,
 } = Astro.props
-const { title, columns, statuses, flags, filter } = data
+const { title, statuses, flags, filter, selection } = data
+const shown = current
+    ? registrations.filter(({ status }) => status === current)
+    : registrations
 const empty = search
     ? data.emptySearch
     : current
@@ -68,218 +87,307 @@ const hrefOf = (status: string) =>
     status ? `/painel?status=${status}` : "/painel"
 const filters = [["", filter.all], ...Object.entries(statuses)].map(
     ([status, label]) => ({
+        id: `filter-${status || "all"}`,
         status,
         label,
+        count: status
+            ? registrations.filter((each) => each.status === status).length
+            : registrations.length,
         isCurrent: status === (current ?? ""),
     })
 )
 const filterClass = (isCurrent: boolean) =>
     cn(
-        "flex min-h-11 cursor-pointer items-center rounded-xl border-2 border-chrome px-4 font-semibold",
-        isCurrent && "bg-chrome text-chrome-foreground"
+        "grid cursor-pointer justify-items-center rounded-lg px-1 py-1 text-sm leading-snug font-semibold hover:bg-muted sm:px-1.5",
+        isCurrent && "bg-chrome text-chrome-foreground hover:bg-chrome"
     )
-const printForm = "print-form"
-// The box is named by this word and by the link: the name is written only once.
+const searchForm = "search-form"
+const selectionForm = "selection-form"
+// Each box is named by this word and by the link: the name is written only once.
 const selectId = "select-word"
-const cell = "py-3 pr-3 align-top last:pr-0 lg:pr-8"
+const box = "size-5 accent-chrome"
 ---
 
-<h1 class="text-[clamp(1.875rem,3.4vw,2.75rem)] tracking-[-0.02em]">{title}</h1>
-{
-    isDeleted && (
-        <p role="status" class="mt-4 font-semibold">
-            {data.deleted}
-        </p>
-    )
-}
-<form method="post" action="/painel" role="search" class="mt-6 max-w-xl">
-    {current && <input type="hidden" name="status" value={current} />}
-    <label for="search" class="font-semibold">{data.search.label}</label>
-    <p id="search-hint" class="text-sm text-muted-foreground">
-        {data.search.hint}
-    </p>
-    <div class="mt-2 flex flex-wrap gap-2">
-        <input
-            id="search"
-            type="search"
-            name="q"
-            value={search}
-            maxlength={SEARCH_MAX}
-            autocomplete="off"
-            aria-describedby="search-hint"
-            class="min-h-11 min-w-0 grow basis-48 rounded-xl border border-muted-foreground px-3"
-        />
-        <button type="submit" class={buttonVariants({ size: "compact" })}>
+<aside
+    aria-label={title}
+    class={cn("flex min-h-0 flex-col island lg:overflow-hidden", className)}
+>
+    <form
+        method="post"
+        action="/painel"
+        role="search"
+        id={searchForm}
+        data-list-form
+        class="flex gap-2 px-4 pt-4"
+    >
+        <label for="search" class="sr-only">{data.search.label}</label>
+        <div class="relative grow">
+            <SearchIcon
+                class="pointer-events-none absolute top-3 left-3 size-5"
+                aria-hidden="true"
+            />
+            <input
+                id="search"
+                type="search"
+                name="q"
+                value={search}
+                maxlength={SEARCH_MAX}
+                autocomplete="off"
+                placeholder={data.search.hint}
+                class="min-h-11 w-full rounded-xl bg-muted pr-3 pl-10.5 placeholder:text-foreground/85"
+            />
+        </div>
+        <button
+            type="submit"
+            data-without-script
+            class={buttonVariants({ size: "compact" })}
+        >
             {data.search.submit}
         </button>
-    </div>
+    </form>
+    <p
+        data-list-failed
+        role="alert"
+        hidden
+        class="px-5 pt-2 text-sm font-semibold text-destructive"
+    >
+        {data.search.failed}
+    </p>
     {
-        search && (
-            <p class="mt-2">
-                <a
-                    href={hrefOf(current ?? "")}
-                    class="underline underline-offset-4"
-                >
-                    {data.search.clear}
-                </a>
+        isDeleted && (
+            <p role="status" class="px-5 pt-3 font-semibold">
+                {data.deleted}
             </p>
         )
     }
-</form>
-<nav aria-label={filter.label} class="mt-6">
-    {
-        /* With a search on, the filter is a form too: a link would lose it. */
-        search ? (
-            <form method="post" action="/painel">
-                <input type="hidden" name="q" value={search} />
-                <ul class="flex flex-wrap gap-2">
-                    {filters.map(({ status, label, isCurrent }) => (
-                        <li>
-                            <button
-                                type="submit"
-                                name="status"
-                                value={status}
-                                aria-current={isCurrent ? "page" : undefined}
-                                class={filterClass(isCurrent)}
-                            >
-                                {label}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </form>
-        ) : (
-            <ul class="flex flex-wrap gap-2">
-                {filters.map(({ status, label, isCurrent }) => (
-                    <li>
-                        <a
-                            href={hrefOf(status)}
-                            aria-current={isCurrent ? "page" : undefined}
-                            class={filterClass(isCurrent)}
-                        >
-                            {label}
-                        </a>
-                    </li>
-                ))}
-            </ul>
-        )
-    }
-</nav>
-{
-    registrations.length > 0 && (
-        <div class="mt-6">
-            <div class="flex flex-wrap gap-2">
-                <form method="post" action="/painel/exportar">
-                    <input type="hidden" name="q" value={search} />
-                    <input type="hidden" name="status" value={current} />
-                    <button
-                        type="submit"
-                        class={buttonVariants({ size: "compact" })}
-                    >
-                        {data.export}
-                    </button>
-                </form>
-                <form method="post" action="/painel/imprimir" id={printForm}>
-                    <input type="hidden" name="q" value={search} />
-                    <input type="hidden" name="status" value={current} />
-                    <button
-                        type="submit"
-                        class={buttonVariants({ size: "compact" })}
-                    >
-                        {data.print.submit}
-                    </button>
-                </form>
-            </div>
-            <p class="mt-2 text-sm text-muted-foreground">{data.print.hint}</p>
-        </div>
-    )
-}
-{
-    registrations.length === 0 ? (
-        <div class="mt-8 max-w-[48ch] space-y-3">
-            <h2 class="text-xl">{empty.title}</h2>
-            <p>{empty.description}</p>
-        </div>
-    ) : (
-        <>
-            <span id={selectId} hidden>
-                {data.print.select}
-            </span>
-            <table class="mt-8 w-full text-left text-sm lg:text-base">
-                <thead>
-                    <tr class="border-b-2 border-chrome">
-                        <th scope="col" class={cell}>
-                            {columns.name}
-                        </th>
-                        <th scope="col" class={cell}>
-                            {columns.city}
-                        </th>
-                        <th scope="col" class={cell}>
-                            {columns.sentAt}
-                        </th>
-                        <th scope="col" class={cell}>
-                            {columns.status}
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {registrations.map(
-                        ({
-                            id,
-                            name,
-                            city,
-                            sentAt,
-                            status,
-                            sentBefore,
-                            isMinor,
-                        }) => (
-                            <tr class="border-b border-foreground/20">
-                                <td
-                                    class:list={[
-                                        cell,
-                                        "font-semibold wrap-anywhere",
-                                    ]}
+    <div data-results class="flex min-h-0 grow flex-col">
+        <input
+            type="hidden"
+            name="status"
+            value={current}
+            form={searchForm}
+            disabled={!current}
+        />
+        <nav aria-label={filter.label} class="px-2 pt-2">
+            {
+                /* With a search on, the filter is a form too: a link would lose it. */
+                search ? (
+                    <form method="post" action="/painel" data-list-form>
+                        <input type="hidden" name="q" value={search} />
+                        <ul class="flex justify-between">
+                            {filters.map((each) => (
+                                <li>
+                                    <button
+                                        type="submit"
+                                        id={each.id}
+                                        name="status"
+                                        value={each.status}
+                                        aria-current={
+                                            each.isCurrent ? "page" : undefined
+                                        }
+                                        class={filterClass(each.isCurrent)}
+                                    >
+                                        {each.label}
+                                        <span
+                                            data-count={each.status}
+                                            class="font-normal"
+                                        >
+                                            {each.count}
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </form>
+                ) : (
+                    <ul class="flex justify-between">
+                        {filters.map((each) => (
+                            <li>
+                                <a
+                                    href={hrefOf(each.status)}
+                                    id={each.id}
+                                    data-list-link
+                                    aria-current={
+                                        each.isCurrent ? "page" : undefined
+                                    }
+                                    class={filterClass(each.isCurrent)}
                                 >
-                                    <input
-                                        type="checkbox"
-                                        name="id"
-                                        value={id}
-                                        form={printForm}
-                                        aria-labelledby={`${selectId} name-${id}`}
-                                        class="mr-2 size-5 align-[-0.25rem] accent-chrome"
-                                    />
+                                    {each.label}
+                                    <span
+                                        data-count={each.status}
+                                        class="font-normal"
+                                    >
+                                        {each.count}
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                )
+            }
+        </nav>
+        {
+            shown.length === 0 ? (
+                <div class="space-y-3 px-5 py-8">
+                    <h2 class="text-xl">{empty.title}</h2>
+                    <p>{empty.description}</p>
+                    {search && (
+                        <p>
+                            <a
+                                href={hrefOf(current ?? "")}
+                                data-list-link
+                                data-clear-search
+                                class="inline-flex min-h-11 items-center underline underline-offset-4"
+                            >
+                                {data.search.clear}
+                            </a>
+                        </p>
+                    )}
+                </div>
+            ) : (
+                <>
+                    <span id={selectId} hidden>
+                        {selection.one}
+                    </span>
+                    <label
+                        data-needs-script
+                        hidden
+                        class="mx-4 flex min-h-11 cursor-pointer items-center gap-3 border-b border-border pl-3 text-[0.9375rem] font-semibold"
+                    >
+                        <input
+                            type="checkbox"
+                            id="select-all"
+                            data-select-all
+                            class={box}
+                        />
+                        {`${selection.all} (${shown.length})`}
+                    </label>
+                    <ul
+                        data-rows
+                        class="grow px-2 py-1.5 lg:min-h-0 lg:overflow-y-auto"
+                    >
+                        {shown.map(
+                            ({
+                                id,
+                                name,
+                                city,
+                                sentAt,
+                                status,
+                                sentBefore,
+                                isMinor,
+                            }) => (
+                                <li class="flex rounded-xl hover:bg-muted/50 has-aria-[current=page]:bg-muted">
+                                    <label class="grid w-13 shrink-0 cursor-pointer place-items-center pl-2">
+                                        <input
+                                            type="checkbox"
+                                            name="id"
+                                            value={id}
+                                            form={selectionForm}
+                                            aria-labelledby={`${selectId} name-${id}`}
+                                            class={box}
+                                        />
+                                    </label>
                                     <a
                                         href={`/painel/cadastros/${id}`}
-                                        id={`name-${id}`}
-                                        class="underline underline-offset-4"
+                                        data-open
+                                        aria-current={
+                                            id === currentId
+                                                ? "page"
+                                                : undefined
+                                        }
+                                        class="grid grow grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-xl py-2.5 pr-3.5"
                                     >
-                                        {name}
+                                        <span
+                                            id={`name-${id}`}
+                                            class="font-semibold wrap-anywhere"
+                                        >
+                                            {name}
+                                        </span>
+                                        <time
+                                            datetime={sentAt.toISOString()}
+                                            class="justify-self-end text-sm"
+                                        >
+                                            {formatDay(sentAt)}
+                                        </time>
+                                        <span class="text-sm wrap-anywhere">
+                                            {city}
+                                        </span>
+                                        <StatusTag
+                                            status={status}
+                                            id={`status-${id}`}
+                                            class="justify-self-end"
+                                        >
+                                            {statuses[status]}
+                                        </StatusTag>
+                                        {(isMinor || sentBefore) && (
+                                            <span class="col-span-full flex flex-wrap gap-x-3">
+                                                {isMinor && (
+                                                    <Flag>{flags.minor}</Flag>
+                                                )}
+                                                {sentBefore && (
+                                                    <Flag>
+                                                        {flags.sentBefore}
+                                                    </Flag>
+                                                )}
+                                            </span>
+                                        )}
                                     </a>
-                                    {(isMinor || sentBefore) && (
-                                        <p class="mt-1 flex flex-wrap gap-1">
-                                            {isMinor && (
-                                                <Flag>{flags.minor}</Flag>
-                                            )}
-                                            {sentBefore && (
-                                                <Flag>{flags.sentBefore}</Flag>
-                                            )}
-                                        </p>
-                                    )}
-                                </td>
-                                <td class:list={[cell, "wrap-anywhere"]}>
-                                    {city}
-                                </td>
-                                <td class={cell}>
-                                    <time datetime={sentAt.toISOString()}>
-                                        {formatDay(sentAt)}
-                                    </time>
-                                </td>
-                                <td class={cell}>{statuses[status]}</td>
-                            </tr>
-                        )
-                    )}
-                </tbody>
-            </table>
-        </>
-    )
-}
+                                </li>
+                            )
+                        )}
+                    </ul>
+                    <form
+                        method="post"
+                        id={selectionForm}
+                        data-selection
+                        data-one={selection.count.one}
+                        data-many={selection.count.many}
+                        data-print-label={selection.print}
+                        class="sticky bottom-2.5 mx-2.5 mb-2.5 rounded-2xl bg-chrome p-2.5 text-chrome-foreground lg:static"
+                    >
+                        <p
+                            data-needs-script
+                            hidden
+                            class="mb-1.5 flex items-center justify-between px-2"
+                        >
+                            <span data-selected aria-live="polite" />
+                            <button
+                                type="button"
+                                data-clear-selection
+                                class="min-h-9 font-semibold underline underline-offset-4"
+                            >
+                                {selection.clear}
+                            </button>
+                        </p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button
+                                type="submit"
+                                formaction="/painel/imprimir"
+                                class={cn(
+                                    buttonVariants({ size: "compact" }),
+                                    "grow basis-0 gap-2"
+                                )}
+                            >
+                                <PrintIcon class="size-5" aria-hidden="true" />
+                                <span data-print-count>{selection.print}</span>
+                            </button>
+                            <button
+                                type="submit"
+                                formaction="/painel/exportar"
+                                class={cn(
+                                    buttonVariants({
+                                        look: "soft",
+                                        size: "compact",
+                                    }),
+                                    "grow basis-0"
+                                )}
+                            >
+                                {selection.export}
+                            </button>
+                        </div>
+                    </form>
+                </>
+            )
+        }
+    </div>
+</aside>

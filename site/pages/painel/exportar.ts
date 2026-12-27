@@ -1,16 +1,15 @@
 import type { APIRoute } from "astro"
 import { registrationExport } from "@/site/data/panel.data"
-import { readFilter } from "@/site/lib/panel-filter"
+import { readSelection } from "@/site/lib/panel-filter"
 import { exportFile } from "@/site/lib/server/export-file"
 
 export const prerender = false
 
-/** Only by POST: the filter has personal data, and each export is registered. */
-export const POST: APIRoute = async ({ request, locals }) => {
+/** Only by POST: personal data leaves the Painel, and each export is registered. */
+export const POST: APIRoute = async ({ request, locals, redirect }) => {
     const { store, identity } = locals.panel
-    const registrations = await store.export(
-        readFilter(await request.formData()),
-        identity.email
-    )
+    const ids = readSelection(await request.formData())
+    if (ids.length === 0) return redirect("/painel", 303)
+    const registrations = await store.export({ ids }, identity.email)
     return exportFile(registrationExport, registrations)
 }

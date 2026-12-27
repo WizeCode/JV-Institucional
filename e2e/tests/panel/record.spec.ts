@@ -7,7 +7,9 @@ import {
     openRecord,
     PANEL,
     randomCpf,
+    recordOf,
     requireLocalSite,
+    rowOf,
     signIn,
 } from "../../support/panel"
 import { expectContrast, expectNoSideScroll } from "../../support/readability"
@@ -15,19 +17,17 @@ import { body, fullName, post } from "../../support/registration"
 import { expect, test } from "../../support/test"
 
 const LABELS = [
-    "Nome",
-    "Sobrenome",
-    "Data de nascimento",
     "CPF",
-    "Endereço",
-    "CEP",
-    "Cidade",
-    "E-mail",
     "Telefone",
     "Instagram",
+    "E-mail",
+    "Endereço",
+    "Cidade",
+    "CEP",
     "Restrição no SPC/Serasa",
     "CNH",
-    "Sobre a Candidata",
+    "Data de nascimento",
+    "O que escreveu",
 ]
 
 test.beforeEach(requireLocalSite)
@@ -55,18 +55,16 @@ test("a ficha mostra o que a Candidata preencheu, inclusive o CPF", async ({
     ).toBeVisible()
     await expect(page.getByRole("term")).toHaveText(LABELS)
     await expect(page.getByRole("definition")).toHaveText([
-        data.firstName,
-        data.lastName,
-        "20/05/1990",
         "529.982.247-25",
-        data.address,
-        "38300-000",
-        data.city,
-        data.email,
         "(34) 90000-0000",
         data.instagram,
+        data.email,
+        data.address,
+        data.city,
+        "38300-000",
         "Não",
         "Sim",
+        "20/05/1990",
         data.about,
     ])
 })
@@ -84,7 +82,7 @@ test("um Cadastro antigo, sem os campos novos, mostra o que falta", async ({
         page.getByRole("definition").filter({ hasText: "Não informado" })
     ).toHaveCount(7)
     await expect(
-        page.getByText("Menor de 18").filter({ visible: true })
+        recordOf(page).getByText("Menor de 18").filter({ visible: true })
     ).toHaveCount(0)
 })
 
@@ -107,25 +105,23 @@ test("sinaliza quem era menor de 18 anos no envio", async ({
     const adult = await send(request, { birthDate: bornToTurn18In(0) })
 
     await page.goto(PANEL)
-    const row = (data: typeof minor) =>
-        page.getByRole("row").filter({ hasText: data.lastName })
-    await expect(row(minor)).toContainText("Menor de 18")
-    await expect(row(adult)).not.toContainText("Menor de 18")
+    await expect(rowOf(page, minor)).toContainText("Menor de 18")
+    await expect(rowOf(page, adult)).not.toContainText("Menor de 18")
 
     await openRecord(page, minor)
     await expect(
-        page.getByText("Menor de 18").filter({ visible: true })
+        recordOf(page).getByText("Menor de 18").filter({ visible: true })
     ).toBeVisible()
     await openRecord(page, adult)
     await expect(
-        page.getByText("Menor de 18").filter({ visible: true })
+        recordOf(page).getByText("Menor de 18").filter({ visible: true })
     ).toHaveCount(0)
 })
 
 test("a ficha abre o WhatsApp da Candidata", async ({ page, request }) => {
     const data = await send(request)
     await openRecord(page, data)
-    const link = page.getByRole("link", { name: "Abrir o WhatsApp" })
+    const link = page.getByRole("link", { name: "WhatsApp" })
     await expect(link).toHaveAttribute("href", "https://wa.me/5534900000000")
     await expect(link).toHaveAttribute("target", "_blank")
     await expect(link).toHaveAttribute("rel", "noopener noreferrer")
@@ -169,35 +165,33 @@ test("a lista filtra por status", async ({ page, request }) => {
 
     await page.goto(PANEL)
     const filter = page.getByRole("navigation", { name: "Filtrar por status" })
-    const row = (data: typeof fresh) =>
-        page.getByRole("row").filter({ hasText: data.lastName })
     await expect(filter.getByRole("link", { name: "Todas" })).toHaveAttribute(
         "aria-current",
         "page"
     )
 
     await filter.getByRole("link", { name: "Aprovada" }).click()
-    await expect(row(approved)).toHaveCount(1)
-    await expect(row(fresh)).toHaveCount(0)
+    await expect(rowOf(page, approved)).toHaveCount(1)
+    await expect(rowOf(page, fresh)).toHaveCount(0)
     await expect(
         filter.getByRole("link", { name: "Aprovada" })
     ).toHaveAttribute("aria-current", "page")
 
     await filter.getByRole("link", { name: "Nova" }).click()
-    await expect(row(fresh)).toHaveCount(1)
-    await expect(row(approved)).toHaveCount(0)
+    await expect(rowOf(page, fresh)).toHaveCount(1)
+    await expect(rowOf(page, approved)).toHaveCount(0)
 })
 
 test("um filtro sem Cadastros explica a lista vazia", async ({ page }) => {
     await page.goto(`${PANEL}?status=rejected`)
     // Other tests reject Cadastros in the same database, one at a time.
-    const table = page.getByRole("table")
+    const rows = page.getByRole("checkbox", { name: /^Selecionar todos/ })
     const empty = page.getByRole("heading", {
         name: "Nenhum Cadastro com este status",
     })
-    await expect(table.or(empty)).toBeVisible()
+    await expect(rows.or(empty)).toBeVisible()
     await page.goto(`${PANEL}?status=qualquer`)
-    await expect(page.getByRole("table")).toBeVisible()
+    await expect(rows).toBeVisible()
 })
 
 test("marca quem já enviou antes e leva aos outros Cadastros", async ({
@@ -210,15 +204,13 @@ test("marca quem já enviou antes e leva aos outros Cadastros", async ({
     const alone = await send(request)
 
     await page.goto(PANEL)
-    const row = (data: typeof first) =>
-        page.getByRole("row").filter({ hasText: data.lastName })
-    await expect(row(second)).toContainText("Já enviou antes")
-    await expect(row(first)).not.toContainText("Já enviou antes")
-    await expect(row(alone)).not.toContainText("Já enviou antes")
+    await expect(rowOf(page, second)).toContainText("Já enviou antes")
+    await expect(rowOf(page, first)).not.toContainText("Já enviou antes")
+    await expect(rowOf(page, alone)).not.toContainText("Já enviou antes")
 
     await openRecord(page, second)
     await expect(
-        page.getByText("Já enviou antes").filter({ visible: true })
+        recordOf(page).getByText("Já enviou antes").filter({ visible: true })
     ).toBeVisible()
     const others = page.getByRole("region", {
         name: "Outros Cadastros deste CPF",
@@ -230,7 +222,7 @@ test("marca quem já enviou antes e leva aos outros Cadastros", async ({
     ).toBeVisible()
     // The first one did not send before, but the later one is still reachable.
     await expect(
-        page.getByText("Já enviou antes").filter({ visible: true })
+        recordOf(page).getByText("Já enviou antes").filter({ visible: true })
     ).toHaveCount(0)
     await expect(others.getByRole("link")).toHaveCount(1)
 

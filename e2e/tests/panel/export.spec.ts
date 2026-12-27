@@ -10,6 +10,8 @@ import {
     PANEL,
     randomCpf,
     requireLocalSite,
+    search,
+    selectAll,
 } from "../../support/panel"
 import { body, post, type Candidate } from "../../support/registration"
 import { expect, test } from "../../support/test"
@@ -53,15 +55,12 @@ async function send(request: APIRequestContext, ...all: Candidate[]) {
         )
 }
 
-async function search(page: Page, text: string) {
-    await page.getByRole("searchbox", { name: "Buscar" }).fill(text)
-    await page.getByRole("button", { name: "Buscar" }).click()
-}
-
-async function download(page: Page) {
+/** Everything that the list shows, once it shows that many. */
+async function download(page: Page, count = 1) {
+    await selectAll(page, count)
     const [file] = await Promise.all([
         page.waitForEvent("download"),
-        page.getByRole("button", { name: "Exportar para Excel" }).click(),
+        page.getByRole("button", { name: "Baixar Excel" }).click(),
     ])
     return {
         name: file.suggestedFilename(),
@@ -81,7 +80,7 @@ function lines(text: string) {
     return rows.slice(0, -1)
 }
 
-test("leva o que está na tela, com acentos e colunas para o Excel em português", async ({
+test("leva o que está selecionado, com acentos e colunas para o Excel em português", async ({
     page,
     request,
 }) => {
@@ -186,7 +185,7 @@ test("registra quem exportou, quando e quantos, sem nada da Candidata", async ({
     await page.goto(PANEL)
     await search(page, tag)
     const before = Date.now()
-    await download(page)
+    await download(page, 2)
     const [line, ...rest] = auditOf(email)
     expect(rest).toEqual([])
     expect(Object.keys(line!).sort()).toEqual([
@@ -225,6 +224,6 @@ test("sem nada na tela, não há o que exportar", async ({ page }) => {
     await page.goto(PANEL)
     await search(page, randomUUID())
     await expect(
-        page.getByRole("button", { name: "Exportar para Excel" })
+        page.getByRole("button", { name: "Baixar Excel" })
     ).toHaveCount(0)
 })
