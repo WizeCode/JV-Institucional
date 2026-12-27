@@ -2,6 +2,7 @@ import { waitUntil } from "cloudflare:workers"
 import type { APIRoute } from "astro"
 import { registrationSchema } from "@/lib/registration/schema"
 import { tokenRefusal, UNAVAILABLE } from "@/lib/turnstile/verify"
+import { POLICY_VERSION } from "@/site/data/privacy-policy.data"
 import type { FormFailure, FormResult } from "@/site/lib/forms"
 import { isPreview, readFormConfig } from "./config"
 import { errorName, log } from "./log"
@@ -83,7 +84,10 @@ async function handle(request: Request) {
     }
 
     try {
-        const saved = config.store.add(data)
+        const saved = config.store.add({
+            ...data,
+            policyVersion: POLICY_VERSION,
+        })
         // Goes on even if the visitor leaves before the answer. The failure is
         // handled below: here, the runtime would log its message.
         waitUntil(saved.catch(() => {}))

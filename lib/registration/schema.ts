@@ -1,5 +1,7 @@
 import { z } from "zod"
+import { cepDigits, isCep } from "@/lib/cep"
 import { cpfDigits, isCpf } from "@/lib/cpf"
+import { birthDateToIso } from "@/lib/date"
 import { isBrazilianPhone, phoneDigits } from "@/lib/phone"
 
 /** Why a field was refused. The text of each one is in the form's `.data.ts`. */
@@ -9,16 +11,31 @@ const problem = (code: FieldProblem) => code
 const text = (max: number) =>
     z.string().trim().min(1, problem("required")).max(max, problem("tooLong"))
 
+/** A question of yes or no, with nothing chosen at first. */
+const yesOrNo = z
+    .enum(["yes", "no"], problem("required"))
+    .transform((answer) => answer === "yes")
+
 /** The same rules in the browser and in the server. */
 export const registrationSchema = z.object({
     firstName: text(100),
     lastName: text(100),
+    birthDate: text(20)
+        .refine((value) => birthDateToIso(value) !== null, problem("invalid"))
+        .transform((value) => birthDateToIso(value) ?? ""),
     cpf: text(20).refine(isCpf, problem("invalid")).transform(cpfDigits),
+    address: text(200),
+    zipCode: text(12).refine(isCep, problem("invalid")).transform(cepDigits),
     city: text(100),
     email: text(254).pipe(z.email(problem("invalid"))),
     phone: text(30)
         .refine(isBrazilianPhone, problem("invalid"))
         .transform(phoneDigits),
+    instagram: text(100),
+    hasCreditRestriction: yesOrNo,
+    hasDriversLicense: yesOrNo,
+    // The only field that may be left empty.
+    about: z.string().trim().max(2000, problem("tooLong")).default(""),
     consent: z.boolean().refine(Boolean, problem("required")),
 })
 

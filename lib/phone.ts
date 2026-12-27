@@ -1,3 +1,5 @@
+import { applyPattern } from "./mask"
+
 /** The area codes in use, then nine digits (mobile) or eight (landline). */
 const NATIONAL =
     /^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])(9\d{8}|[2-5]\d{7})$/
@@ -22,3 +24,14 @@ export function phoneDigits(value: string) {
 
 export const isBrazilianPhone = (value: string) =>
     /^[\d\s().+-]*$/.test(value) && NATIONAL.test(phoneDigits(value))
+
+/**
+ * `(34) 90000-0000` or `(34) 3000-0000`, also while it is being typed. A number
+ * with a country code is left as it is.
+ */
+export function formatPhone(value: string) {
+    if (/^\D*\+/.test(value)) return value
+    // After the area code, only a mobile number starts with 9.
+    const isMobile = value.replace(/\D/g, "")[2] === "9"
+    return applyPattern(value, isMobile ? "(00) 00000-0000" : "(00) 0000-0000")
+}

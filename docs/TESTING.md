@@ -55,7 +55,9 @@ e2e/
 
 A suíte sobe, ao lado do site, um D1 local com as migrações do repositório e um serviço
 que faz o papel do Turnstile e do emissor do Access (`e2e/site/stub.mjs`). Cada execução
-começa com o banco vazio. Só os sites que a suíte sobe recebem formulário; o envio para
+começa com o banco vazio. O que nenhuma tela mostra (formato gravado, versão da Política,
+origem) é lido direto desse D1, por `e2e/support/database.ts`; o que uma tela mostra é
+conferido na tela. Só os sites que a suíte sobe recebem formulário; o envio para
 qualquer outro endereço é bloqueado.
 
 | Endereço | O que é |
