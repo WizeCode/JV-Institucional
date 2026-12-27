@@ -78,10 +78,19 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
    `staging.site.jadevine.com.br/painel` e `/painel/*`, com login só por código no
    e-mail (*One-time PIN*) e sessão de 7 dias. Os e-mails autorizados ficam só na
    política do Access.
-8. Cadastre no Preview `staging` os segredos que o formulário e o Painel pedem
-   ([`CADASTROS.md`](CADASTROS.md)), depois da primeira publicação. Os da *Previews
-   Base* não chegaram a ela. Cada publicação herda os da anterior; apagar o Preview
-   apaga os segredos.
+8. Cadastre no Preview `staging` os segredos que o formulário, o Painel e os e-mails
+   pedem ([`CADASTROS.md`](CADASTROS.md#configuração)), depois da primeira publicação.
+   Os da *Previews Base* não chegaram a ela. Cada publicação herda os da anterior;
+   apagar o Preview apaga os segredos.
+
+### E-mails
+
+1. No Email Service, ligue ao **Email Sending** um subdomínio só para os avisos. Não use
+   a raiz: a ligação cria um registro DMARC `p=reject`, que recusaria o e-mail que outro
+   servidor mande em nome dela.
+2. Em *Destination addresses*, cadastre o e-mail da JadeVine e o da WizeCode. Cada um
+   recebe um link e precisa confirmar. Para endereços confirmados o envio é gratuito;
+   sem a confirmação, o plano gratuito não envia.
 
 ## Conferir depois de publicar
 

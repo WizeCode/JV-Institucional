@@ -35,8 +35,13 @@ export const signIn = async (page: Page) =>
     page.context().setExtraHTTPHeaders(await identity())
 
 /** The HTML of the Painel, for someone who may see it. */
-export async function readPanel(request: APIRequestContext) {
-    const response = await request.get(PANEL, { headers: await identity() })
+export async function readPanel(
+    request: APIRequestContext,
+    site = STAGING_URL
+) {
+    const response = await request.get(`${site}/painel`, {
+        headers: await identity(),
+    })
     expect(response.status()).toBe(200)
     return response.text()
 }

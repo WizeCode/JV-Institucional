@@ -21,7 +21,9 @@ import {
     FAKE_AUDIENCE,
     FAKE_TURNSTILE_SECRET,
     INCOMPLETE_URL,
+    MAIL,
     NO_DATABASE_URL,
+    NO_MAIL_URL,
     SITE_LOG,
     SITE_URL,
     STAGING_URL,
@@ -37,6 +39,7 @@ const PRODUCTION_ROOT = ".cloudflare/e2e/production"
 const STAGING_ROOT = ".cloudflare/e2e/staging"
 const NO_DATABASE_ROOT = ".cloudflare/e2e/no-database"
 const EMPTY_ROOT = ".cloudflare/e2e/empty"
+const NO_MAIL_ROOT = ".cloudflare/e2e/no-mail"
 const INCOMPLETE_ROOT = ".cloudflare/e2e/incomplete"
 const TEST_ISSUER_ROOT = ".cloudflare/e2e/test-issuer"
 /** The CLI only migrates a database that has one. Nothing uses it remotely. */
@@ -103,7 +106,7 @@ async function copyBuild(from, to) {
  * Puts simulated values in the configuration of a build, where the account keeps
  * the real ones. `null` leaves one out, as in an incomplete configuration.
  */
-async function configure(root, changes = {}) {
+async function configure(root, changes = {}, emailBinding = {}) {
     const file = `${root}/${WORKER_CONFIG}`
     const config = JSON.parse(await readFile(file, "utf8"))
     const values = {
@@ -111,12 +114,16 @@ async function configure(root, changes = {}) {
         TURNSTILE_VERIFY_URL: `${STUB_URL}/siteverify`,
         ACCESS_ISSUER: STUB_URL,
         ACCESS_AUDIENCE: FAKE_AUDIENCE,
+        NOTICE_SENDER: MAIL.sender,
+        NOTICE_RECIPIENT: MAIL.client,
+        ALERT_RECIPIENT: MAIL.wizecode,
         ...changes,
     }
     for (const [name, value] of Object.entries(values))
         if (value === null) delete config.env[name]
         else config.env[name] = { type: "text", value }
     config.env.DB.id = LOCAL_DATABASE_ID
+    Object.assign(config.env.EMAIL, emailBinding)
     await writeFile(file, JSON.stringify(config))
 }
 
@@ -156,6 +163,7 @@ if (skipBuild) {
 }
 await copyBuild(STAGING_ROOT, NO_DATABASE_ROOT)
 await copyBuild(STAGING_ROOT, EMPTY_ROOT)
+await copyBuild(STAGING_ROOT, NO_MAIL_ROOT)
 await copyBuild(PRODUCTION_ROOT, INCOMPLETE_ROOT)
 await copyBuild(PRODUCTION_ROOT, TEST_ISSUER_ROOT)
 
@@ -163,6 +171,11 @@ await startStub()
 await configure(STAGING_ROOT)
 await configure(NO_DATABASE_ROOT)
 await configure(EMPTY_ROOT)
+await configure(
+    NO_MAIL_ROOT,
+    {},
+    { allowedDestinationAddresses: ["ninguem@example.com"] }
+)
 // An address that belongs to nobody: the tests never reach it.
 const ACCESS_ISSUER = "https://e2e-teste.cloudflareaccess.com"
 await configure(PRODUCTION_ROOT, { ACCESS_ISSUER })
@@ -175,6 +188,7 @@ await configure(TEST_ISSUER_ROOT)
 for (const root of [
     STAGING_ROOT,
     EMPTY_ROOT,
+    NO_MAIL_ROOT,
     PRODUCTION_ROOT,
     INCOMPLETE_ROOT,
     TEST_ISSUER_ROOT,
@@ -185,6 +199,7 @@ for (const root of [
 await serve(STAGING_URL, STAGING_ROOT)
 await serve(NO_DATABASE_URL, NO_DATABASE_ROOT)
 await serve(EMPTY_URL, EMPTY_ROOT)
+await serve(NO_MAIL_URL, NO_MAIL_ROOT)
 await serve(INCOMPLETE_URL, INCOMPLETE_ROOT)
 await serve(TEST_ISSUER_URL, TEST_ISSUER_ROOT)
 // Last: `run.mjs` takes this address answering as everything being ready.
