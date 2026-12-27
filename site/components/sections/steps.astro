@@ -1,0 +1,61 @@
+---
+import Photo, { type PhotoData } from "@/site/components/ui/photo.astro"
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+
+/**
+ * Numbered steps beside a photo.
+ *
+ * ```astro
+ * <Steps data={content} />
+ * ```
+ */
+export interface StepsData {
+    /** Name of the section in the address. */
+    id: string
+    title: string
+    photo: PhotoData
+    steps: { title: string; description: string }[]
+}
+
+interface Props {
+    data: StepsData
+}
+
+const { id, title, photo, steps } = Astro.props.data
+---
+
+<section id={id} class="content-width py-[clamp(3.75rem,8vw,7.5rem)]">
+    <div
+        class="grid items-start gap-[clamp(1.75rem,6vw,5.625rem)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]"
+    >
+        <div
+            class="aspect-square overflow-hidden rounded-[1.25rem] lg:aspect-4/5"
+        >
+            <Photo
+                data={photo}
+                sizes="(min-width: 51.3125rem) min(36vw, 33rem), 92vw"
+            />
+        </div>
+        <div>
+            <SectionHeading>{title}</SectionHeading>
+            <ol class="mt-9">
+                {
+                    steps.map(({ title, description }, index) => (
+                        <li class="grid grid-cols-[3.625rem_minmax(0,1fr)] border-t border-border py-5">
+                            {/* The list already says the number. */}
+                            <span
+                                aria-hidden="true"
+                                data-number={index + 1}
+                                class="text-[2.125rem] leading-none font-semibold text-accent before:content-[attr(data-number)]"
+                            />
+                            <div>
+                                <h3 class="mb-1.5 text-[1.375rem]">{title}</h3>
+                                <p>{description}</p>
+                            </div>
+                        </li>
+                    ))
+                }
+            </ol>
+        </div>
+    </div>
+</section>

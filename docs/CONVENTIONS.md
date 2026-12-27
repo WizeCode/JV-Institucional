@@ -70,6 +70,7 @@ tinha o seu, e um deles abria um número inválido.
 ### De onde vem o texto
 
 A home, o cabeçalho e o rodapé seguem a versão A do protótipo, aprovada pelo Pedro.
+As perguntas da home são a exceção: mantêm o texto do WordPress (#5).
 Nas outras páginas, o texto é idêntico ao do WordPress, com os erros conhecidos:
 correção de texto é outro trabalho, pedido pela cliente. O que muda de propósito é
 declarado no teste (`docs/TESTING.md`).
@@ -110,7 +111,7 @@ barra é redirecionado de forma permanente (308). A Cloudflare responderia 307, 
 é temporário, então `site/integrations/edge-rules.ts` gera no build uma regra para
 cada página. Página nova não precisa de nada: a regra dela sai sozinha.
 
-As seções `#faq` e `#contato` da home (#5) precisam ter o nome que tinham no
+As seções `#faq` e `#contato` da home mantêm o nome que tinham no
 WordPress, porque há links para elas.
 
 ## 8. Idioma e comentários

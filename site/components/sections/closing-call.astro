@@ -1,0 +1,34 @@
+---
+import type { Link } from "@/lib/link"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+
+/**
+ * Last block of a page: a short message and one thing to do.
+ *
+ * ```astro
+ * <ClosingCall data={content} />
+ * ```
+ */
+export interface ClosingCallData {
+    title: string
+    description: string
+    link: Link
+}
+
+interface Props {
+    data: ClosingCallData
+}
+
+const { title, description, link } = Astro.props.data
+---
+
+<section
+    class="bg-chrome py-[clamp(4rem,9vw,8.125rem)] text-center text-chrome-foreground"
+>
+    <div class="content-width">
+        <SectionHeading>{title}</SectionHeading>
+        <p class="mt-4.5 mb-8 text-xl text-chrome-muted">{description}</p>
+        <ButtonLink href={link.href}>{link.label}</ButtonLink>
+    </div>
+</section>

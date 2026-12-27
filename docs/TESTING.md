@@ -18,7 +18,7 @@ npm run test:e2e
 | --- | --- |
 | `npm run test:e2e` | build e suíte inteira |
 | `npm run test:e2e:pages` | rotas, textos, metadados, contraste, redirecionamento e 404 |
-| `npm run test:e2e:interaction` | menus, rodapé e teclado |
+| `npm run test:e2e:interaction` | menus, rodapé, Maleta, perguntas e teclado |
 | `npm run test:e2e -- -- --headed` | o que vem depois do segundo `--` vai para o Playwright |
 | `npm run e2e:site` | só o site, para repetir testes sem novo build |
 
@@ -55,7 +55,8 @@ diferença; se difere sem querer, corrija o site.
 | Referência | De onde veio |
 | --- | --- |
 | `politica-de-privacidade` | WordPress, lido da página pública em dezembro de 2026: o `innerText` do conteúdo principal numa janela de 1440 px |
-| `header`, `footer` | versão A do protótipo aprovado |
+| `home`, `header`, `footer` | versão A do protótipo aprovado |
+| `home-faq` | WordPress, dezembro de 2026: as perguntas e respostas da home, todas abertas |
 
 ### Como ligar a comparação de uma página
 
@@ -104,6 +105,8 @@ As que não são texto, e por isso não aparecem nessa lista:
 | --- | --- |
 | Na Política de Privacidade, o título é `h1` | a página não tinha `h1` |
 | O protótipo não tinha menu no celular; o site tem | a spec pede navegação no celular (#2) |
+| Na home, a faixa de 30% usa um tom mais escuro que o do protótipo | texto branco sobre o tom original não chegava a 4,5:1 |
+| Na home, o botão da Maleta fica abaixo do desenho, e não sobre a sombra | ele encostava na alça em telas pequenas |
 | O telefone da Política não é diferença | o texto do WordPress não cita telefone |
 
 ## CI

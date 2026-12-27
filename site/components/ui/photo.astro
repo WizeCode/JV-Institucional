@@ -1,0 +1,45 @@
+---
+import type { ImageMetadata } from "astro"
+import { Image } from "astro:assets"
+
+/**
+ * Photo that fills the box it is in, cropped, in the size each screen needs.
+ *
+ * ```astro
+ * <Photo data={photo} sizes="(min-width: 51.3125rem) 50vw, 100vw" />
+ * ```
+ */
+export interface PhotoData {
+    image: ImageMetadata
+    /** What the photo shows. */
+    alt: string
+    /** Point of the photo that stays in view, as in `object-position`. */
+    focus?: string
+}
+
+interface Props {
+    data: PhotoData
+    /** Width it is shown at, as in the HTML attribute. */
+    sizes: string
+    /** For photos at the top of the page: do not wait for the scroll. */
+    eager?: boolean
+    style?: string
+}
+
+const { data, sizes, eager = false, style } = Astro.props
+const { image, alt, focus } = data
+const WIDTHS = [160, 240, 320, 480, 640, 800, 1100, 1400]
+const widths = [...WIDTHS.filter((width) => width < image.width), image.width]
+---
+
+<Image
+    src={image}
+    alt={alt}
+    widths={widths}
+    sizes={sizes}
+    loading={eager ? "eager" : "lazy"}
+    class="block size-full object-cover"
+    style={[focus && `object-position: ${focus}`, style]
+        .filter(Boolean)
+        .join("; ") || undefined}
+/>
