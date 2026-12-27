@@ -20,6 +20,9 @@ test("cada falha deixa um código no log, sem nenhum dado da Candidata nem de qu
         lastName: `Sobrenome ${randomUUID()}`,
         city: `Cidade ${randomUUID()}`,
         email: `${randomUUID()}@example.com`,
+        address: `Endereço ${randomUUID()}`,
+        instagram: `@${randomUUID()}`,
+        about: `Sobre ${randomUUID()}`,
     })
     const [saved, lost, refused, unavailable, invalid] = Array.from(
         { length: 5 },
@@ -55,6 +58,10 @@ test("cada falha deixa um código no log, sem nenhum dado da Candidata nem de qu
         "12345678909",
         "123.456.789-09",
         "34900000000",
+        "1990-05-20",
+        "20/05/1990",
+        "38300000",
+        "38300-000",
         ...[saved, lost, refused, unavailable, invalid].flatMap((data) =>
             Object.values(data)
         ),

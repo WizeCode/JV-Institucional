@@ -4,10 +4,21 @@ export type RegistrationStatus = "new" | "in_review" | "approved" | "rejected"
 export interface NewRegistration {
     firstName: string
     lastName: string
+    /** `YYYY-MM-DD`. */
+    birthDate: string
     cpf: string
+    address: string
+    zipCode: string
     city: string
     email: string
     phone: string
+    instagram: string
+    hasCreditRestriction: boolean
+    hasDriversLicense: boolean
+    /** Empty when the Candidata wrote nothing. */
+    about: string
+    /** Version of the Política de Privacidade that was accepted. */
+    policyVersion: string
 }
 
 /** One line of the list. The CPF stays out of it on purpose (#2). */

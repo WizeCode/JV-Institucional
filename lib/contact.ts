@@ -2,7 +2,8 @@
 
 /** As the visitor reads it. Every WhatsApp link is made from it. */
 const PHONE = "34 98434-5298"
-const ADDRESS = "Av. Minas Gerais, 1017, Ituiutaba (MG)"
+const STREET = "Av. Minas Gerais, 1017"
+const ADDRESS = `${STREET}, Ituiutaba (MG)`
 
 /** WhatsApp link with the message already filled in. */
 export function whatsappUrl(message: string): string {
@@ -18,6 +19,7 @@ export const siteContact = {
     },
     address: {
         display: ADDRESS,
+        street: STREET,
         href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`JadeVine Semijoias, ${ADDRESS}`)}`,
     },
 }

@@ -25,23 +25,31 @@ interface SummaryRow {
 /** The tables are in `migrations/`. */
 export const createD1Store = (database: D1Binding): RegistrationStore => ({
     async add(registration: NewRegistration) {
-        const { firstName, lastName, cpf, city, email, phone } = registration
+        const columns = {
+            id: crypto.randomUUID(),
+            sent_at: new Date().toISOString(),
+            first_name: registration.firstName,
+            last_name: registration.lastName,
+            birth_date: registration.birthDate,
+            cpf: registration.cpf,
+            address: registration.address,
+            zip_code: registration.zipCode,
+            city: registration.city,
+            email: registration.email,
+            phone: registration.phone,
+            instagram: registration.instagram,
+            has_credit_restriction: Number(registration.hasCreditRestriction),
+            has_drivers_license: Number(registration.hasDriversLicense),
+            about: registration.about || null,
+            policy_version: registration.policyVersion,
+        }
+        const names = Object.keys(columns)
         await database
             .prepare(
-                `INSERT INTO registrations
-                    (id, sent_at, first_name, last_name, cpf, city, email, phone)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+                `INSERT INTO registrations (${names.join(", ")})
+                 VALUES (${names.map(() => "?").join(", ")})`
             )
-            .bind(
-                crypto.randomUUID(),
-                new Date().toISOString(),
-                firstName,
-                lastName,
-                cpf,
-                city,
-                email,
-                phone
-            )
+            .bind(...Object.values(columns))
             .run()
     },
 
