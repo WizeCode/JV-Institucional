@@ -10,9 +10,12 @@
     let record = workspace.querySelector("[data-record]")
     let results = workspace.querySelector("[data-results]")
     let review
-    // Of the open Cadastro: the browser changes its own before the page does.
+    // Of what is open: going back, the browser changes its own before the page does.
     let address = location.href
+    // What the list is asked for: this and what is in the search box.
+    let status = search.form.elements.status.value
     let recordRequest
+    // Only while the list is on its way.
     let listRequest
     let typing
     // On a phone, where the list was when a Cadastro took its place.
@@ -21,15 +24,10 @@
     const isWide = () => matchMedia("(width >= 51.3125rem)").matches
     const links = () => [...results.querySelectorAll("[data-rows] [data-open]")]
     const boxes = () => [...results.querySelectorAll("input[name=id]")]
-    const isOpen = (link) => link.pathname === location.pathname
+    const isOpen = ({ pathname }) => pathname === new URL(address).pathname
 
-    async function read(url, options) {
-        const response = await fetch(url, options)
-        return new DOMParser().parseFromString(
-            await response.text(),
-            "text/html"
-        )
-    }
+    const parse = async (response) =>
+        new DOMParser().parseFromString(await response.text(), "text/html")
 
     /** The buttons for the Cadastros around the open one, as the list shows them. */
     function updateSteps() {
@@ -92,21 +90,33 @@
     function changeStatus(id, from, to, page) {
         const old = document.getElementById(`status-${id}`)
         const fresh = page.getElementById(`status-${id}`)
-        if (!old || !fresh) return
+        // What is on its way may be older, and a Cadastro that is not in the list
+        // may still count.
+        if (listRequest || !old || !fresh) return updateList()
+        if (old.textContent === fresh.textContent) return
         old.replaceWith(fresh)
-        for (const [status, change] of [
+        for (const [each, change] of [
             [from, -1],
             [to, 1],
         ]) {
-            const count = results.querySelector(`[data-count=${status}]`)
+            const count = results.querySelector(`[data-count=${each}]`)
             count.textContent = String(Number(count.textContent) + change)
         }
+    }
+
+    /** Whether nothing of the open Cadastro would be lost by leaving it. */
+    async function settle() {
+        while (review?.isUnsaved()) {
+            await review.save()
+            if (review.isFailing()) return false
+        }
+        return true
     }
 
     function startRecord() {
         enableScript(record)
         const form = record.querySelector("[data-review]")
-        const id = location.pathname.split("/").pop()
+        const id = new URL(address).pathname.split("/").pop()
         review =
             form && startReview(form, (...change) => changeStatus(id, ...change))
         updateToggle()
@@ -117,16 +127,25 @@
         recordRequest?.abort()
         const request = (recordRequest = new AbortController())
         try {
-            const page = await read(url, { signal: request.signal })
+            const page = await parse(
+                await fetch(url, { signal: request.signal })
+            )
             const fresh = page.querySelector("[data-record]")
             if (!fresh) throw new Error("not a page of the Painel")
+            // Something may have been written while the other one was coming.
+            const isSettled = await settle()
             if (request.signal.aborted) return
+            if (!isSettled) {
+                if (isBack) history.pushState(null, "", address)
+                return
+            }
             const focused = document.activeElement
             const wasInRecord = record.contains(focused)
+            const left = links().find(isOpen)
             const { view } = page.querySelector("[data-workspace]").dataset
             if (workspace.dataset.view === "list") listScroll = scrollY
             if (!isBack) history.pushState(null, "", url)
-            address = location.href
+            address = url
             record.replaceWith(fresh)
             record = fresh
             workspace.dataset.view = view
@@ -140,7 +159,9 @@
                 const same = document.getElementById(focused.id || "none")
                 const isUsable =
                     same?.checkVisibility() && same.matches("[href], button")
-                const target = isUsable ? same : record.querySelector("h1")
+                const target = isUsable
+                    ? same
+                    : (record.querySelector("h1") ?? left)
                 target?.focus({ preventScroll: true })
             }
         } catch {
@@ -149,18 +170,30 @@
         }
     }
 
-    async function updateList(url, options) {
+    /** Asks for the list again, as the search box and the filter are now. */
+    async function updateList() {
         clearTimeout(typing)
         listRequest?.abort()
         const request = (listRequest = new AbortController())
         try {
-            const page = await read(url, { ...options, signal: request.signal })
+            const response = await fetch("/painel", {
+                method: "POST",
+                body: new URLSearchParams({ q: search.value, status }),
+                redirect: "manual",
+                signal: request.signal,
+            })
+            // The sign in expired: the browser goes by itself to do it again.
+            if (
+                response.type === "opaqueredirect" ||
+                [401, 403].includes(response.status)
+            )
+                return location.reload()
+            const page = await parse(response)
             const fresh = page.querySelector("[data-results]")
             if (!fresh) throw new Error("not a page of the Painel")
             if (request.signal.aborted) return
-            const focusedId =
-                results.contains(document.activeElement) &&
-                document.activeElement.id
+            const focused = document.activeElement
+            const hadFocus = results.contains(focused)
             const selected = new Set(
                 boxes()
                     .filter((box) => box.checked)
@@ -173,10 +206,20 @@
             for (const box of boxes()) box.checked = selected.has(box.value)
             updateSelection()
             markOpen()
-            if (focusedId) document.getElementById(focusedId)?.focus()
+            if (hadFocus)
+                (document.getElementById(focused.id) ?? search).focus()
             failure.hidden = true
+            // With a Cadastro open, the address is the one of the Cadastro.
+            if (new URL(address).pathname === "/painel") {
+                const query =
+                    status && !search.value.trim() ? `?status=${status}` : ""
+                address = new URL(`/painel${query}`, address).href
+                history.replaceState(null, "", address)
+            }
         } catch {
             if (!request.signal.aborted) failure.hidden = false
+        } finally {
+            if (listRequest === request) listRequest = undefined
         }
     }
 
@@ -186,42 +229,40 @@
         "click",
         async (event) => {
             const target = event.target.closest(
-                "a[href]:not([target]), [data-print], [type=submit]"
+                "a[href]:not([target], [href^='#']), [data-print], [type=submit]"
             )
             const isNewTab = event.ctrlKey || event.metaKey || event.shiftKey
             if (!target || isNewTab) return
-            if (review?.isUnsaved()) {
+            // The list changes without leaving the Cadastro.
+            if (target.form?.matches("[data-list-form]")) return
+            if (target.matches("[data-clear-search]")) {
+                event.preventDefault()
+                search.value = ""
+                updateList()
+            } else if (target.matches("[data-open]") && isOpen(target)) {
+                event.preventDefault()
+                recordRequest?.abort()
+            } else if (review?.isUnsaved()) {
                 if (review.isFailing()) return
                 event.preventDefault()
                 event.stopImmediatePropagation()
-                await review.save()
-                if (!review.isFailing()) target.click()
+                if (await settle()) target.click()
             } else if (target.matches("[data-open]")) {
                 event.preventDefault()
                 openRecord(target.href)
-            } else if (target.matches("[data-list-link]")) {
-                event.preventDefault()
-                if (target.matches("[data-clear-search]")) search.value = ""
-                // With a Cadastro open, the address is the one of the Cadastro.
-                if (location.pathname === "/painel")
-                    history.replaceState(null, "", target.href)
-                updateList(target.href)
             }
         },
         { capture: true }
     )
     document.addEventListener("submit", (event) => {
-        const form = event.target
-        if (!form.matches("[data-list-form]")) return
+        if (!event.target.matches("[data-list-form]")) return
         event.preventDefault()
-        updateList(form.action, {
-            method: "POST",
-            body: new URLSearchParams(new FormData(form, event.submitter)),
-        })
+        if (event.submitter?.name === "status") status = event.submitter.value
+        updateList()
     })
     search.addEventListener("input", () => {
         clearTimeout(typing)
-        typing = setTimeout(() => search.form.requestSubmit(), TYPING_PAUSE)
+        typing = setTimeout(updateList, TYPING_PAUSE)
     })
 
     workspace.addEventListener("click", (event) => {
@@ -243,10 +284,14 @@
     })
 
     window.addEventListener("popstate", async () => {
-        await review?.save()
+        const url = location.href
+        // Only another part of the same page, or giving up on another one.
+        if (isOpen(location)) {
+            recordRequest?.abort()
+            address = url
+        } else if (await settle()) openRecord(url, { isBack: true })
         // It could not be saved: the Cadastro stays open, with the text.
-        if (review?.isUnsaved()) history.pushState(null, "", address)
-        else openRecord(location.href, { isBack: true })
+        else history.pushState(null, "", address)
     })
     window.addEventListener("beforeunload", (event) => {
         if (review?.isAtRisk()) event.preventDefault()

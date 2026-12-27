@@ -165,19 +165,19 @@ test("a lista filtra por status", async ({ page, request }) => {
 
     await page.goto(PANEL)
     const filter = page.getByRole("navigation", { name: "Filtrar por status" })
-    await expect(filter.getByRole("link", { name: "Todas" })).toHaveAttribute(
+    await expect(filter.getByRole("button", { name: "Todas" })).toHaveAttribute(
         "aria-current",
         "page"
     )
 
-    await filter.getByRole("link", { name: "Aprovada" }).click()
+    await filter.getByRole("button", { name: "Aprovada" }).click()
     await expect(rowOf(page, approved)).toHaveCount(1)
     await expect(rowOf(page, fresh)).toHaveCount(0)
     await expect(
-        filter.getByRole("link", { name: "Aprovada" })
+        filter.getByRole("button", { name: "Aprovada" })
     ).toHaveAttribute("aria-current", "page")
 
-    await filter.getByRole("link", { name: "Nova" }).click()
+    await filter.getByRole("button", { name: "Nova" }).click()
     await expect(rowOf(page, fresh)).toHaveCount(1)
     await expect(rowOf(page, approved)).toHaveCount(0)
 })

@@ -33,7 +33,7 @@ const HEADER = [
     "Instagram",
     "Restrição no SPC/Serasa",
     "CNH",
-    "Sobre a Candidata",
+    "O que escreveu",
     "Observação",
     "Menor de 18",
     "Já enviou antes",

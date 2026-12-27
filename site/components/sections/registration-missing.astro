@@ -20,7 +20,7 @@ const { title, description, back } = Astro.props.data
 ---
 
 <div class="mx-auto max-w-250 space-y-3 island p-6 lg:p-8">
-    <h1 class="text-3xl">{title}</h1>
+    <h1 tabindex="-1" class="text-3xl outline-none">{title}</h1>
     <p>{description}</p>
     <p>
         <a

@@ -61,8 +61,7 @@ A lista fecha para focar em uma ficha.
 - Uma ficha que muda de status continua na lista, mesmo fora do filtro, até a próxima
   busca ou filtro. As contagens mudam na hora.
 - Trocar de ficha espera salvar a que está aberta. Se não salvar, ela fica.
-- Se a página que o servidor manda não servir (o login venceu, por exemplo), o navegador
-  vai até ela.
+- Se o login venceu, o navegador recarrega a página para pedi-lo de novo.
 - **Sem JavaScript** tudo vira link e formulário, com os botões Buscar e Salvar.
 - A lista não leva CPF, e-mail nem telefone.
 
@@ -94,8 +93,8 @@ não gravado, e a ficha leva a todos os outros do mesmo CPF, inclusive os mais n
 
 **Busca:** por nome, cidade ou e-mail, sem ligar para acentos, maiúsculas e pontuação, ou
 por um pedaço do CPF ou do telefone. O que se busca vai no corpo de um `POST`, nunca no
-endereço, que fica no histórico e em logs; a lista acompanha a digitação; por isso, com uma busca ativa, o filtro por
-status também é um formulário. A comparação é feita em `lib/registration/search.ts`, e não
+endereço, que fica no histórico e em logs; por isso, com uma busca ativa, o filtro por
+status também vai por `POST`. A comparação é feita em `lib/registration/search.ts`, e não
 no SQL, que não ignora acentos.
 
 **Selecionar:** imprimir e baixar valem só para as marcadas na lista. "Selecionar todos"
@@ -114,7 +113,8 @@ Cadastro, com o status e a Observação (`registration-sheet.astro`). Mostra o q
 salvo; o botão espera salvar o que acabou de ser digitado.
 
 **Várias:** "Imprimir", na lista, manda por `POST /painel/imprimir` as marcadas, uma por
-folha. É registrada como exportação.
+folha, em outra aba, para a lista não perder a busca nem as marcadas. É registrada como
+exportação.
 
 **Script:** o Painel só tem um, no fim de cada página, feito dos arquivos `.client.js`
 (`site/lib/panel-script.ts`). A política da trava libera só esse texto, pelo hash. Sem

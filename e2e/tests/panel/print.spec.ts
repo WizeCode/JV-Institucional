@@ -27,7 +27,7 @@ async function send(request: APIRequestContext, change = {}) {
 
 /** Counts the calls instead of opening the dialog of the browser. */
 const watchPrint = (page: Page) =>
-    page.addInitScript(() => {
+    page.context().addInitScript(() => {
         window.print = () => {
             document.body.dataset.printed = "yes"
         }
@@ -81,17 +81,24 @@ async function listOf(page: Page, request: APIRequestContext, count: number) {
     return sent
 }
 
-const printSheets = (page: Page, count: number) =>
-    page.getByRole("button", { name: `Imprimir ${count}` }).click()
+/** The sheets open beside, and the list stays as it was. */
+async function printSheets(page: Page, count: number) {
+    const [sheetsPage] = await Promise.all([
+        page.waitForEvent("popup"),
+        page.getByRole("button", { name: `Imprimir ${count}` }).click(),
+    ])
+    await expect(page.getByText(`${count} selecionados`)).toBeVisible()
+    return sheetsPage
+}
 
 test("Selecionar todos imprime todas as da busca, uma por folha", async ({
-    page,
+    page: list,
     request,
 }) => {
-    await watchPrint(page)
-    const sent = await listOf(page, request, 3)
-    await selectAll(page, 3)
-    await printSheets(page, 3)
+    await watchPrint(list)
+    const sent = await listOf(list, request, 3)
+    await selectAll(list, 3)
+    const page = await printSheets(list, 3)
 
     for (const data of sent)
         await expect(
@@ -105,19 +112,19 @@ test("Selecionar todos imprime todas as da busca, uma por folha", async ({
 })
 
 test("com fichas marcadas, imprime só elas e registra quantas", async ({
-    page,
+    page: list,
     request,
 }) => {
-    const [first, second, third] = await listOf(page, request, 3)
+    const [first, second, third] = await listOf(list, request, 3)
     const email = `impressao.${randomCpf()}@example.com`
-    await page
+    await list
         .context()
         .setExtraHTTPHeaders(await identity({ claims: { email } }))
     for (const data of [first, third])
-        await page
+        await list
             .getByRole("checkbox", { name: `Selecionar ${fullName(data)}` })
             .check()
-    await printSheets(page, 2)
+    const page = await printSheets(list, 2)
 
     await expect(page.getByText("2 fichas")).toBeVisible()
     await expect(

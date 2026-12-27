@@ -83,8 +83,6 @@ const empty = search
     : current
       ? data.emptyFilter
       : data.empty
-const hrefOf = (status: string) =>
-    status ? `/painel?status=${status}` : "/painel"
 const filters = [["", filter.all], ...Object.entries(statuses)].map(
     ([status, label]) => ({
         id: `filter-${status || "all"}`,
@@ -169,44 +167,22 @@ const box = "size-5 accent-chrome"
             disabled={!current}
         />
         <nav aria-label={filter.label} class="px-2 pt-2">
-            {
-                /* With a search on, the filter is a form too: a link would lose it. */
-                search ? (
-                    <form method="post" action="/painel" data-list-form>
-                        <input type="hidden" name="q" value={search} />
-                        <ul class="flex justify-between">
-                            {filters.map((each) => (
-                                <li>
-                                    <button
-                                        type="submit"
-                                        id={each.id}
-                                        name="status"
-                                        value={each.status}
-                                        aria-current={
-                                            each.isCurrent ? "page" : undefined
-                                        }
-                                        class={filterClass(each.isCurrent)}
-                                    >
-                                        {each.label}
-                                        <span
-                                            data-count={each.status}
-                                            class="font-normal"
-                                        >
-                                            {each.count}
-                                        </span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </form>
-                ) : (
-                    <ul class="flex justify-between">
-                        {filters.map((each) => (
+            {/* By POST with a search on, which cannot go to the address. */}
+            <form
+                method={search ? "post" : "get"}
+                action="/painel"
+                data-list-form
+            >
+                {search && <input type="hidden" name="q" value={search} />}
+                <ul class="flex justify-between">
+                    {
+                        filters.map((each) => (
                             <li>
-                                <a
-                                    href={hrefOf(each.status)}
+                                <button
+                                    type="submit"
                                     id={each.id}
-                                    data-list-link
+                                    name="status"
+                                    value={each.status}
                                     aria-current={
                                         each.isCurrent ? "page" : undefined
                                     }
@@ -219,12 +195,12 @@ const box = "size-5 accent-chrome"
                                     >
                                         {each.count}
                                     </span>
-                                </a>
+                                </button>
                             </li>
-                        ))}
-                    </ul>
-                )
-            }
+                        ))
+                    }
+                </ul>
+            </form>
         </nav>
         {
             shown.length === 0 ? (
@@ -234,8 +210,11 @@ const box = "size-5 accent-chrome"
                     {search && (
                         <p>
                             <a
-                                href={hrefOf(current ?? "")}
-                                data-list-link
+                                href={
+                                    current
+                                        ? `/painel?status=${current}`
+                                        : "/painel"
+                                }
                                 data-clear-search
                                 class="inline-flex min-h-11 items-center underline underline-offset-4"
                             >
@@ -281,6 +260,7 @@ const box = "size-5 accent-chrome"
                                         <input
                                             type="checkbox"
                                             name="id"
+                                            id={`select-${id}`}
                                             value={id}
                                             form={selectionForm}
                                             aria-labelledby={`${selectId} name-${id}`}
@@ -290,6 +270,7 @@ const box = "size-5 accent-chrome"
                                     <a
                                         href={`/painel/cadastros/${id}`}
                                         data-open
+                                        id={`open-${id}`}
                                         aria-current={
                                             id === currentId
                                                 ? "page"
@@ -363,6 +344,7 @@ const box = "size-5 accent-chrome"
                             <button
                                 type="submit"
                                 formaction="/painel/imprimir"
+                                formtarget="_blank"
                                 class={cn(
                                     buttonVariants({ size: "compact" }),
                                     "grow basis-0 gap-2"

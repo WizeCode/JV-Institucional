@@ -228,6 +228,94 @@ test("sem conseguir salvar, nem a lista nem o Voltar trocam de ficha", async ({
     await expect(title(page)).toHaveText(fullName(sent[1]))
 })
 
+/** Holds the next request of that kind until it is let go. */
+async function hold(page: Page, url: string, method: string) {
+    let release = () => {}
+    const released = new Promise<void>((resolve) => (release = resolve))
+    let arrive = () => {}
+    const arrived = new Promise<void>((resolve) => (arrive = resolve))
+    await page.route(url, async (route) => {
+        if (route.request().method() !== method) return route.fallback()
+        arrive()
+        await released
+        await route.fallback()
+    })
+    return { arrived, release }
+}
+
+test("o que se digita enquanto a outra ficha não chega não se perde", async ({
+    page,
+    request,
+}) => {
+    const { sent } = await listOf(page, request, 2)
+    await open(page, sent[0])
+    await expect(title(page)).toHaveText(fullName(sent[0]))
+    const address = page.url()
+    const slow = await hold(page, "**/painel/cadastros/*", "GET")
+    await open(page, sent[1])
+    await slow.arrived
+    await cutConnection(page)
+    await note(page).fill("Digitado no meio da troca.")
+    slow.release()
+    // It could not be saved: the Cadastro stays, with the text.
+    await expect(recordOf(page).getByRole("status")).toContainText("Não salvou")
+    await expect(page).toHaveURL(address)
+    await expect(note(page)).toHaveValue("Digitado no meio da troca.")
+})
+
+test("filtrar logo depois de digitar vale junto com a busca", async ({
+    page,
+    request,
+}) => {
+    const { sent } = await listOf(page, request, 2)
+    const filter = page.getByRole("navigation", { name: "Filtrar por status" })
+    const slow = await hold(page, PANEL, "POST")
+    await search(page, sent[0].lastName)
+    await slow.arrived
+    await filter.getByRole("button", { name: "Nova" }).click()
+    slow.release()
+    await expect(page.getByText("Selecionar todos (1)")).toBeVisible()
+    await expect(filter.getByRole("button", { name: "Nova" })).toHaveAttribute(
+        "aria-current",
+        "page"
+    )
+    await expect(rowOf(page, sent[0])).toBeVisible()
+})
+
+test("com o login vencido, a busca leva a entrar de novo", async ({
+    page,
+    request,
+}) => {
+    await listOf(page, request, 1)
+    await page.route(PANEL, (route) =>
+        route.request().method() === "POST"
+            ? route.fulfill({ status: 403, body: "" })
+            : route.fallback()
+    )
+    const reloaded = page.waitForRequest(
+        (sent) => sent.isNavigationRequest() && sent.url() === PANEL
+    )
+    await search(page, "outra")
+    await reloaded
+})
+
+test("a contagem acompanha uma ficha que já saiu do filtro", async ({
+    page,
+    request,
+}) => {
+    const { sent } = await listOf(page, request, 2)
+    const filter = page.getByRole("navigation", { name: "Filtrar por status" })
+    const filterNew = filter.getByRole("button", { name: "Nova" })
+    await open(page, sent[0])
+    await page.getByRole("radio", { name: "Recusada" }).check()
+    await expectSaved(page)
+    await filterNew.click()
+    await expect(rowOf(page, sent[0])).toHaveCount(0)
+    await page.getByRole("button", { name: "Voltar para Nova" }).click()
+    await expect(filterNew).toHaveText("Nova2")
+    await expect(rowOf(page, sent[0])).toHaveCount(1)
+})
+
 test("quando a lista não atualiza, avisa e volta sozinha", async ({
     page,
     request,
@@ -265,6 +353,8 @@ test.describe("no celular", () => {
         await expect(recordOf(page)).toBeHidden()
         await expect(page.getByRole("searchbox")).toHaveValue(city)
         await expect(page.getByText("2 selecionados")).toBeVisible()
+        // The keyboard goes on from the one that was open.
+        await expect(rowOf(page, sent[0]).getByRole("link")).toBeFocused()
     })
 })
 
@@ -299,8 +389,11 @@ test.describe("sem JavaScript", () => {
             page.getByRole("complementary").getByRole("checkbox")
         ).toHaveCount(1)
         await box(page, data).check()
-        await page.getByRole("button", { name: "Imprimir" }).click()
-        await expect(page.getByText("1 ficha")).toBeVisible()
+        const [sheets] = await Promise.all([
+            page.waitForEvent("popup"),
+            page.getByRole("button", { name: "Imprimir" }).click(),
+        ])
+        await expect(sheets.getByText("1 ficha")).toBeVisible()
         await page.goto(PANEL)
         await open(page, data)
         await expect(title(page)).toHaveText(fullName(data))
