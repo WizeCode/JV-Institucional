@@ -21,7 +21,7 @@ O que a Candidata envia em um preenchimento do formulário. A mesma pessoa pode 
 _Avoid_: Lead, envio, submissão, inscrição
 
 **Análise**:
-Verificação, feita pela JadeVine, de que a Candidata é confiável para receber peças em consignação. O Cadastro passa por nova, em análise, aprovada ou recusada.
+Verificação, feita pela JadeVine, de que a Candidata é confiável para receber peças em consignação. O Cadastro é nova até alguém abrir a ficha, em análise a partir daí, e depois aprovada ou recusada.
 _Avoid_: Triagem, validação
 
 **Observação**:

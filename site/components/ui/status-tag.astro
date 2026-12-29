@@ -33,4 +33,8 @@ const variants = cva(
 const { status, class: className, ...props } = Astro.props
 ---
 
-<span class={cn(variants({ status }), className)} {...props}><slot /></span>
+<span
+    data-status={status}
+    class={cn(variants({ status }), className)}
+    {...props}><slot /></span
+>

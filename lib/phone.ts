@@ -36,10 +36,14 @@ export function formatPhone(value: string) {
     return applyPattern(value, isMobile ? "(00) 00000-0000" : "(00) 0000-0000")
 }
 
-/** WhatsApp of a Candidata, or `null` when the number cannot have one. */
-export function phoneWhatsappUrl(digits: string) {
-    if (NATIONAL.test(digits)) return `https://wa.me/55${digits}`
+/**
+ * WhatsApp of a Candidata with the message already filled in, or `null` when the
+ * number cannot have one.
+ */
+export function phoneWhatsappUrl(digits: string, message: string) {
+    const text = `?text=${encodeURIComponent(message)}`
+    if (NATIONAL.test(digits)) return `https://wa.me/55${digits}${text}`
     return /^\+\d{8,15}$/.test(digits)
-        ? `https://wa.me/${digits.slice(1)}`
+        ? `https://wa.me/${digits.slice(1)}${text}`
         : null
 }

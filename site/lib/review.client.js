@@ -1,7 +1,7 @@
 /**
  * Saves the Análise by itself: the status at once, the Observação when the typing
  * stops. Only what changed is sent. See registration-record.astro.
- * `onStatus(from, to, page)` hears of each status saved, with the page answered.
+ * `onStatus(page)` hears of each status saved, with the page answered.
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by workspace.client.js
 function startReview(form, onStatus) {
@@ -9,26 +9,21 @@ function startReview(form, onStatus) {
 
     const root = form.closest("[data-record]")
     const note = form.elements.note
+    const options = form.querySelectorAll("[type=radio]")
     const message = form.querySelector("[role=status]")
     const retryButton = form.querySelector("[data-retry]")
-    const undoButton = form.querySelector("[data-undo-status]")
+    const reopenButton = form.querySelector("[data-reopen]")
+    const whatsapp = root.querySelector("[data-whatsapp]")
     const unapproval = root.querySelector("[data-unapproval]")
 
-    const optionOf = (status) =>
-        form.querySelector(`[name=status][value=${status}]`)
-    const labelOf = (status) =>
-        optionOf(status).parentElement.textContent.trim()
-
     // What was asked for. The one marked may still be waiting for the dialog.
-    let chosen = form.elements.status.value
+    // In review, none is.
+    let chosen = form.dataset.status
     const read = () => ({ status: chosen, note: note.value })
 
     // What the server has. A field is unknown from when it is sent until the answer
     // comes, and it stays so after a failure: it may have been saved all the same.
     let saved = read()
-    let savedStatus = chosen
-    // Before the last change of status, to go back to it.
-    let previousStatus
     let state = "saved"
     let hasFailed = false
     let timer
@@ -43,9 +38,6 @@ function startReview(form, onStatus) {
         message.textContent = form.dataset[state]
         message.toggleAttribute("data-failed", state === "failed")
         retryButton.hidden = state !== "failed"
-        undoButton.hidden = state !== "saved" || !previousStatus
-        if (previousStatus)
-            undoButton.textContent = `${form.dataset.undo} ${labelOf(previousStatus)}`
     }
 
     function send(entries, isLeaving = false) {
@@ -85,11 +77,7 @@ function startReview(form, onStatus) {
                 for (const [name] of entries) saved[name] = undefined
                 const page = await refresh(await send(entries))
                 Object.assign(saved, Object.fromEntries(entries))
-                if (saved.status !== savedStatus) {
-                    previousStatus = savedStatus
-                    savedStatus = saved.status
-                    onStatus(previousStatus, savedStatus, page)
-                }
+                if (entries.some(([name]) => name === "status")) onStatus(page)
             }
             hasFailed = false
             show("saved")
@@ -124,8 +112,11 @@ function startReview(form, onStatus) {
     note.addEventListener("change", save)
 
     function choose(status) {
-        form.elements.status.value = status
+        for (const option of options) option.checked = option.value === status
         chosen = status
+        reopenButton.hidden = status === "in_review"
+        // Never the message of another status, not even before it is saved.
+        if (whatsapp) whatsapp.href = whatsapp.dataset[status]
         save()
     }
     function changeStatus(status) {
@@ -140,13 +131,13 @@ function startReview(form, onStatus) {
             { once: true }
         )
     }
-    for (const option of form.elements.status)
+    for (const option of options)
         option.addEventListener("change", () => changeStatus(option.value))
-    undoButton.addEventListener("click", () => {
-        const status = previousStatus
+    reopenButton.addEventListener("click", (event) => {
+        event.preventDefault()
         // The button goes away, and the focus with it.
-        optionOf(status).focus()
-        changeStatus(status)
+        message.focus()
+        changeStatus("in_review")
     })
     retryButton.addEventListener("click", () => {
         message.focus()

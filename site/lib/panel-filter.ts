@@ -1,5 +1,5 @@
 import type { RegistrationFilter } from "@/lib/registration"
-import { reviewSchema } from "@/lib/registration/schema"
+import { statusSchema } from "@/lib/registration/schema"
 
 export const SEARCH_MAX = 254
 
@@ -12,7 +12,7 @@ export function readFilter(sent: {
 }): RegistrationFilter {
     const typed = sent.get("q")
     return {
-        status: reviewSchema.shape.status.safeParse(sent.get("status")).data,
+        status: statusSchema.safeParse(sent.get("status")).data,
         search:
             (typeof typed === "string" && typed.trim().slice(0, SEARCH_MAX)) ||
             undefined,

@@ -1,7 +1,11 @@
 ---
 import { buttonVariants } from "@/lib/button-variants"
 import { phoneWhatsappUrl } from "@/lib/phone"
-import type { RegistrationRecord, RegistrationStatus } from "@/lib/registration"
+import type {
+    RegistrationRecord,
+    RegistrationStatus,
+    SeenStatus,
+} from "@/lib/registration"
 import { NOTE_MAX } from "@/lib/registration/schema"
 import { cn } from "@/lib/utils"
 import CopyIcon from "@/site/assets/icons/copy.svg"
@@ -30,7 +34,11 @@ import { recordFacts } from "@/site/lib/panel-record"
  */
 export interface RegistrationRecordData {
     sentAt: string
-    whatsapp: string
+    whatsapp: {
+        label: string
+        /** `{nome}` becomes her first name. */
+        messages: Record<SeenStatus, string>
+    }
     print: string
     /** What the button says, before and after. */
     copyCpf: Record<"label" | "done" | "failed", string>
@@ -51,7 +59,6 @@ export interface RegistrationRecordData {
     >
     answers: { yes: string; no: string; missing: string }
     review: Record<
-        | "title"
         | "status"
         | "note"
         | "noteHint"
@@ -61,7 +68,7 @@ export interface RegistrationRecordData {
         | "saving"
         | "failed"
         | "retry"
-        | "undo",
+        | "reopen",
         string
     >
     /** Asked before an approved Cadastro past its deadline stops being so. */
@@ -83,7 +90,16 @@ interface Props {
 
 const { data, record, href, isSaved = false } = Astro.props
 const { review, deletion, unapproval, statuses, flags } = data
-const whatsapp = phoneWhatsappUrl(record.phone)
+// Opening it is what takes a Cadastro out of `new`.
+const status = record.status === "new" ? "in_review" : record.status
+const whatsappFor = (each: SeenStatus) =>
+    phoneWhatsappUrl(
+        record.phone,
+        data.whatsapp.messages[each].replace("{nome}", () =>
+            record.firstName.trim()
+        )
+    )
+const whatsapp = whatsappFor(status)
 const facts = recordFacts(data, record)
 const isOverdue = record.deadline !== null && record.deadline <= new Date()
 const deadline =
@@ -98,16 +114,14 @@ const isEnding =
     record.deadline !== null && record.deadline.getTime() <= Date.now() + DAY
 const block = "island p-5 lg:p-7"
 const subtitle = "text-[1.1875rem]"
-// The chosen status takes its color.
-const chosen: Record<RegistrationStatus, string> = {
-    new: "has-checked:bg-primary",
-    in_review:
-        "has-checked:bg-status-in-review has-checked:text-status-in-review-foreground",
-    approved: "has-checked:bg-chrome has-checked:text-chrome-foreground",
-    rejected:
+// What the client chooses. The chosen one takes its color.
+const options = [
+    ["approved", "has-checked:bg-chrome has-checked:text-chrome-foreground"],
+    [
+        "rejected",
         "has-checked:bg-status-rejected has-checked:text-status-rejected-foreground",
-}
-const options = Object.entries(statuses) as [RegistrationStatus, string][]
+    ],
+] as const
 const quiet = "min-h-11 font-semibold underline underline-offset-4"
 ---
 
@@ -144,10 +158,14 @@ const quiet = "min-h-11 font-semibold underline underline-offset-4"
                             size="compact"
                             target="_blank"
                             rel="noopener noreferrer"
+                            data-whatsapp
+                            data-in_review={whatsappFor("in_review")}
+                            data-approved={whatsappFor("approved")}
+                            data-rejected={whatsappFor("rejected")}
                             class="gap-2 max-sm:grow"
                         >
                             <MessageIcon class="size-5" aria-hidden="true" />
-                            {data.whatsapp}
+                            {data.whatsapp.label}
                         </ButtonLink>
                     )
                 }
@@ -189,39 +207,41 @@ const quiet = "min-h-11 font-semibold underline underline-offset-4"
     </div>
 
     <section aria-labelledby="review-title" class={block}>
-        <h2 id="review-title" class={subtitle}>{review.title}</h2>
+        <h2 id="review-title" class={subtitle}>{review.status}</h2>
+        {/* Apart from the other one, where Enter would press this button. */}
+        <form id="reopen" method="post" action={href}></form>
         <form
             method="post"
             action={href}
             autocomplete="off"
             class="mt-3.5"
             data-review
+            data-status={status}
             data-auto={review.auto}
             data-saving={review.saving}
             data-saved={review.saved}
             data-failed={review.failed}
-            data-undo={review.undo}
         >
             <fieldset
-                class="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1 sm:grid-cols-4"
+                aria-labelledby="review-title"
+                class="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1"
             >
-                <legend class="sr-only">{review.status}</legend>
                 {
-                    options.map(([value, label]) => (
+                    options.map(([value, color]) => (
                         <label
                             class:list={[
                                 "relative grid min-h-11.5 cursor-pointer place-items-center rounded-xl px-2 text-[0.9375rem] font-semibold whitespace-nowrap hover:bg-background/60 has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
-                                chosen[value],
+                                color,
                             ]}
                         >
                             <input
                                 type="radio"
                                 name="status"
                                 value={value}
-                                checked={value === record.status}
+                                checked={value === status}
                                 class="absolute inset-0 size-full cursor-pointer opacity-0"
                             />
-                            {label}
+                            {statuses[value]}
                         </label>
                     ))
                 }
@@ -237,8 +257,16 @@ const quiet = "min-h-11 font-semibold underline underline-offset-4"
                 <button type="button" hidden data-retry class={quiet}>
                     {review.retry}
                 </button>
-                <button type="button" hidden data-undo-status class={quiet}
-                ></button>
+                <button
+                    form="reopen"
+                    name="status"
+                    value="in_review"
+                    hidden={status === "in_review"}
+                    data-reopen
+                    class={quiet}
+                >
+                    {review.reopen}
+                </button>
             </div>
             <div>
                 <label for="note" class="font-semibold">{review.note}</label>

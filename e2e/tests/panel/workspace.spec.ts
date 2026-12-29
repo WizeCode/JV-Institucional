@@ -5,6 +5,7 @@ import {
     PANEL,
     randomCpf,
     recordOf,
+    reopenButton,
     requireLocalSite,
     rowOf,
     search,
@@ -153,14 +154,23 @@ test("mudar o status atualiza a lista sem tirar a ficha do lugar", async ({
         "Recusada0",
     ])
     await open(page, sent[0])
-    await page.getByRole("radio", { name: "Em análise" }).check()
-    await expectSaved(page)
+    // Opening it is enough, and it stays in the list of the new ones.
     await expect(rowOf(page, sent[0])).toContainText("Em análise")
     await expect(filter.getByRole("button")).toHaveText([
         "Todas2",
         "Nova1",
         "Em análise1",
         "Aprovada0",
+        "Recusada0",
+    ])
+    await page.getByRole("radio", { name: "Aprovada" }).check()
+    await expectSaved(page)
+    await expect(rowOf(page, sent[0])).toContainText("Aprovada")
+    await expect(filter.getByRole("button")).toHaveText([
+        "Todas2",
+        "Nova1",
+        "Em análise0",
+        "Aprovada1",
         "Recusada0",
     ])
 })
@@ -305,14 +315,14 @@ test("a contagem acompanha uma ficha que já saiu do filtro", async ({
 }) => {
     const { sent } = await listOf(page, request, 2)
     const filter = page.getByRole("navigation", { name: "Filtrar por status" })
-    const filterNew = filter.getByRole("button", { name: "Nova" })
+    const inReview = filter.getByRole("button", { name: "Em análise" })
     await open(page, sent[0])
     await page.getByRole("radio", { name: "Recusada" }).check()
     await expectSaved(page)
-    await filterNew.click()
+    await inReview.click()
     await expect(rowOf(page, sent[0])).toHaveCount(0)
-    await page.getByRole("button", { name: "Voltar para Nova" }).click()
-    await expect(filterNew).toHaveText("Nova2")
+    await reopenButton(page).click()
+    await expect(inReview).toHaveText("Em análise1")
     await expect(rowOf(page, sent[0])).toHaveCount(1)
 })
 

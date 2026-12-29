@@ -2,12 +2,14 @@ import type { APIRequestContext } from "@playwright/test"
 import { NO_DATABASE_URL, STAGING_URL } from "../../site/ports.mjs"
 import { eraseNewFields } from "../../support/database"
 import {
+    expectInReview,
     expectSaved,
     identity,
     openRecord,
     PANEL,
     randomCpf,
     recordOf,
+    reopenButton,
     requireLocalSite,
     rowOf,
     signIn,
@@ -118,11 +120,34 @@ test("sinaliza quem era menor de 18 anos no envio", async ({
     ).toHaveCount(0)
 })
 
-test("a ficha abre o WhatsApp da Candidata", async ({ page, request }) => {
-    const data = await send(request)
+test("o WhatsApp da Candidata abre com a mensagem do status", async ({
+    page,
+    request,
+}) => {
+    const data = await send(request, { firstName: " Ana & $& Bia " })
     await openRecord(page, data)
     const link = page.getByRole("link", { name: "WhatsApp" })
-    await expect(link).toHaveAttribute("href", "https://wa.me/5534900000000")
+    const expectMessage = async (part: string) => {
+        const url = new URL((await link.getAttribute("href"))!)
+        expect(url.origin + url.pathname).toBe("https://wa.me/5534900000000")
+        const text = url.searchParams.get("text")
+        expect(text).toContain("Olá, Ana & $& Bia! Aqui é da JadeVine")
+        expect(text).toContain(part)
+    }
+    await expectMessage("ele está em análise")
+    for (const [status, part] of [
+        ["Aprovada", "foi aprovado"],
+        ["Recusada", "não vamos seguir com o seu cadastro"],
+    ]) {
+        // At once, before it is saved, and the same after loading again.
+        await page.getByRole("radio", { name: status }).check()
+        await expectMessage(part)
+        await expectSaved(page)
+        await page.reload()
+        await expectMessage(part)
+    }
+    await reopenButton(page).click()
+    await expectMessage("ele está em análise")
     await expect(link).toHaveAttribute("target", "_blank")
     await expect(link).toHaveAttribute("rel", "noopener noreferrer")
 })
@@ -130,14 +155,44 @@ test("a ficha abre o WhatsApp da Candidata", async ({ page, request }) => {
 test("o status muda em qualquer direção", async ({ page, request }) => {
     const data = await send(request)
     await openRecord(page, data)
-    await expect(page.getByRole("radio", { name: "Nova" })).toBeChecked()
+    await expectInReview(page)
+    await expect(page.getByRole("radio")).toHaveCount(2)
 
-    for (const status of ["Aprovada", "Recusada", "Em análise", "Nova"]) {
+    for (const status of ["Aprovada", "Recusada", "Aprovada"]) {
         await page.getByRole("radio", { name: status }).check()
         await expectSaved(page)
         await page.reload()
         await expect(page.getByRole("radio", { name: status })).toBeChecked()
     }
+})
+
+test("abrir a ficha tira o Cadastro das novas, e só ele", async ({
+    page,
+    request,
+}) => {
+    const seen = await send(request)
+    const unseen = await send(request)
+    await page.goto(PANEL)
+    await expect(rowOf(page, seen)).toContainText("Nova")
+    await openRecord(page, seen)
+    // The page of the record itself, and the list when it is loaded again.
+    await expect(rowOf(page, seen)).toContainText("Em análise")
+    await page.goto(PANEL)
+    await expect(rowOf(page, seen)).toContainText("Em análise")
+    await expect(rowOf(page, unseen)).toContainText("Nova")
+})
+
+test("abrir de novo não muda quem já foi aprovada", async ({
+    page,
+    request,
+}) => {
+    const data = await send(request)
+    await openRecord(page, data)
+    await page.getByRole("radio", { name: "Aprovada" }).check()
+    await expectSaved(page)
+    await openRecord(page, data)
+    await expect(page.getByRole("radio", { name: "Aprovada" })).toBeChecked()
+    await expect(rowOf(page, data)).toContainText("Aprovada")
 })
 
 test("a Observação é salva e reaparece na ficha", async ({ page, request }) => {
@@ -254,7 +309,7 @@ test("a ficha e a alteração pedem identidade", async ({ page, request }) => {
         expect(await answer.text()).not.toContain(data.lastName)
     }
     await page.reload()
-    await expect(page.getByRole("radio", { name: "Nova" })).toBeChecked()
+    await expectInReview(page)
 })
 
 for (const { name, origin } of [
@@ -276,7 +331,7 @@ for (const { name, origin } of [
         ])
             expect(answer.status()).toBe(403)
         await page.reload()
-        await expect(page.getByRole("radio", { name: "Nova" })).toBeChecked()
+        await expectInReview(page)
     })
 
 test("recusa um status que não existe e uma Observação longa demais", async ({
@@ -288,6 +343,7 @@ test("recusa um status que não existe e uma Observação longa demais", async (
     const headers = { ...(await identity()), Origin: STAGING_URL }
     const refused: Record<string, string>[] = [
         { status: "deleted", note: "" },
+        { status: "new", note: "" },
         { status: "approved", note: "a".repeat(5001) },
         {},
     ]
@@ -296,7 +352,7 @@ test("recusa um status que não existe e uma Observação longa demais", async (
         expect(answer.status()).toBe(400)
     }
     await page.reload()
-    await expect(page.getByRole("radio", { name: "Nova" })).toBeChecked()
+    await expectInReview(page)
 })
 
 test("quando o banco falha, avisa que a alteração não foi salva", async ({
@@ -316,13 +372,18 @@ test("a Análise é feita só com o teclado", async ({ page, request }) => {
     await page.getByRole("link", { name: fullName(data) }).focus()
     await page.keyboard.press("Enter")
 
-    await page.getByRole("radio", { name: "Nova" }).focus()
+    await page.getByRole("radio", { name: "Aprovada" }).focus()
     await page.keyboard.press("ArrowRight")
+    // Enter saves, and must not press the button that takes it back.
+    await page.keyboard.press("Enter")
+    await expectSaved(page)
+    await expect(reopenButton(page)).toBeVisible()
+    await page.keyboard.press("Tab")
     await page.keyboard.press("Tab")
     await page.keyboard.type("Feita pelo teclado.")
     await expectSaved(page)
     await page.reload()
-    await expect(page.getByRole("radio", { name: "Em análise" })).toBeChecked()
+    await expect(page.getByRole("radio", { name: "Recusada" })).toBeChecked()
 })
 
 for (const width of [1440, 360])

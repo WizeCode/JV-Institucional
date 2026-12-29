@@ -57,6 +57,8 @@ function fileOfOne(lastName: string, separator = ",") {
 
 const local = ["--local", STAGING_STATE]
 
+// In order: opening a Cadastro changes its status, and these share the same ones.
+test.describe.configure({ mode: "default" })
 test.beforeEach(requireLocalSite)
 test.beforeEach(({ page }) => signIn(page))
 
