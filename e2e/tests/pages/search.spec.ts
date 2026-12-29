@@ -42,13 +42,12 @@ test("o sitemap lista só as páginas públicas, e todas abrem", async ({
     }
 })
 
-test("o robots.txt aponta o sitemap e não cria regra para robôs de IA", async ({
+test("o robots.txt aponta o sitemap e não bloqueia robôs de IA", async ({
     request,
 }) => {
     const response = await request.get("/robots.txt", { maxRedirects: 0 })
     expect(response.status()).toBe(200)
-    // The rules for AI crawlers are the ones Cloudflare adds in front of this
-    // file, as on the site it replaces (#2).
+    // Nothing is blocked: the company wants to be found through AI too.
     const rules = (await response.text())
         .split("\n")
         .filter((line) => line && !line.startsWith("#"))
@@ -79,3 +78,43 @@ for (const path of [
     "/category/sem-categoria/",
 ])
     redirectsTo(path, "/")
+
+test("a home diz aos buscadores quem é a empresa, com o que a página mostra", async ({
+    page,
+    request,
+}) => {
+    await page.goto("/")
+    const data = page.locator('script[type="application/ld+json"]')
+    await expect(data).toHaveCount(1)
+    const graph = JSON.parse((await data.textContent()) ?? "")["@graph"]
+    const [business, site] = graph
+    expect(business).toMatchObject({
+        "@type": "JewelryStore",
+        name: "JadeVine Semijoias",
+        url: `${ORIGIN}/`,
+        taxID: "38.614.550/0001-73",
+        telephone: "+5534984345298",
+        address: {
+            streetAddress: "Av. Minas Gerais, 1017",
+            addressLocality: "Ituiutaba",
+            addressRegion: "MG",
+            addressCountry: "BR",
+        },
+        sameAs: ["https://www.instagram.com/jadevinesemijoia/"],
+    })
+    expect(site).toMatchObject({
+        "@type": "WebSite",
+        name: "JadeVine Semijoias",
+        publisher: { "@id": business["@id"] },
+    })
+    for (const image of [business.logo, business.image]) {
+        const { origin, pathname } = new URL(image)
+        expect(origin).toBe(ORIGIN)
+        const response = await request.get(pathname)
+        expect(response.status(), image).toBe(200)
+        expect(response.headers()["content-type"]).toMatch(/^image\//)
+    }
+    const footer = page.getByRole("contentinfo")
+    await expect(footer).toContainText("34 98434-5298")
+    await expect(footer).toContainText("Av. Minas Gerais, 1017, Ituiutaba (MG)")
+})

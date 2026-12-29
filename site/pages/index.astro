@@ -7,6 +7,7 @@ import Founder from "@/site/components/sections/founder.astro"
 import PhotoMosaic from "@/site/components/sections/photo-mosaic.astro"
 import Showroom from "@/site/components/sections/showroom.astro"
 import Steps from "@/site/components/sections/steps.astro"
+import BusinessData from "@/site/components/seo/business-data.astro"
 import {
     closing,
     commission,
@@ -18,10 +19,12 @@ import {
     steps,
     top,
 } from "@/site/data/home.data"
+import { business } from "@/site/data/site.data"
 import BaseLayout from "@/site/layouts/base-layout.astro"
 ---
 
 <BaseLayout {...metadata} canonical="/">
+    <BusinessData slot="head" data={business} />
     <CaseTop data={top} />
     <Steps data={steps} />
     <CommissionTiers data={commission} />

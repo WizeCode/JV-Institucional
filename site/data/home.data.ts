@@ -26,9 +26,9 @@ import type { StepsData } from "@/site/components/sections/steps.astro"
 const formLink = { label: "Quero revender", href: "/formulario" }
 
 export const metadata = {
-    title: "JadeVine Semijoias",
+    title: "Revenda de semijoias em consignação - JadeVine Semijoias",
     description:
-        "Torne-se uma revendedora JadeVine: você recebe a maleta de semijoias em consignação, vende e fica com até 40% de comissão.",
+        "Torne-se uma revendedora JadeVine: receba a maleta de semijoias em consignação, sem pagar nada para começar, e fique com até 40% de comissão. Showroom em Ituiutaba (MG).",
 }
 
 export const top: CaseTopData = {
