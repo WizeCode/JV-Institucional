@@ -122,8 +122,8 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
 
 ## Virada
 
-O `www` passa do WordPress para o Worker por uma **rota**, sem mudar o DNS. O registro
-antigo continua lá, e por isso a volta é imediata.
+O `www` passa a ser um domínio do Worker, e o domínio sem `www` só redireciona para ele.
+Depois dela, nenhum registro do domínio aponta para a hospedagem do WordPress.
 
 Antes:
 
@@ -137,28 +137,33 @@ Antes:
 
 A virada, na zona `jadevine.com.br`:
 
-1. Regra de configuração do `www`: Rocket Loader e ofuscação de e-mail desligados, como
+1. Anote o tipo, o valor e o proxy dos registros de DNS da raiz e do `www`, fora do
+   repositório: sem eles não há volta. Confira se algum registro de e-mail usa a mesma
+   hospedagem.
+2. Exporte os Cadastros do WordPress uma última vez e importe: os que já vieram não se
+   repetem. Depois da troca, a tela dele não abre mais por este domínio.
+3. Regra de configuração do `www`: Rocket Loader e ofuscação de e-mail desligados, como
    na homologação.
-2. Regra de redirecionamento 301 para `https://www.jadevine.com.br`, com o caminho e a
+4. Regra de redirecionamento 301 para `https://www.jadevine.com.br`, com o caminho e a
    busca, do domínio sem `www` e de todo pedido em `http`.
-3. Rota `www.jadevine.com.br/*` para o Worker `jadevine-institucional`.
-4. Limpar o cache da zona.
-
-Logo depois: exporte e importe de novo, para trazer o Cadastro que tenha chegado ao site
-antigo no meio (os que já vieram não se repetem). A tela do WordPress só abre com a rota
-desligada, então, se precisar dela, exporte **antes** do passo 3 e confira a quantidade.
+5. No Worker, adicione o domínio `www.jadevine.com.br`, de produção, no lugar do registro
+   que existe.
+6. Troque o registro da raiz por um `AAAA` para `100::`, com proxy. Ele não leva a
+   servidor nenhum: quem responde é a regra de redirecionamento.
+7. Limpe o cache da zona.
 
 Confira os endereços antigos, o `robots.txt`, o login do Painel e um Cadastro de teste do
 envio à exclusão. No dia seguinte, confira a primeira execução da rotina diária.
 
 ### Voltar ao WordPress
 
-1. Apague a rota `www.jadevine.com.br/*`.
-2. Apague a regra de redirecionamento. O WordPress volta a cuidar do domínio sem `www`.
-3. Limpe o cache da zona.
+1. No Worker, remova o domínio `www.jadevine.com.br`.
+2. Recrie os registros anotados da raiz e do `www`, com proxy.
+3. Apague a regra de redirecionamento. O WordPress volta a cuidar do domínio sem `www`.
+4. Limpe o cache da zona.
 
-Os Cadastros que chegaram ao site novo continuam no banco e no Painel, que só abre com a
-rota ligada. A hospedagem do WordPress só é cancelada depois de tudo conferido.
+Os Cadastros que chegaram ao site novo continuam no banco, mas o Painel só abre com o
+domínio no Worker. A hospedagem do WordPress só é cancelada depois de tudo conferido.
 
 ## Conferir depois de publicar
 
