@@ -41,7 +41,9 @@ export default defineConfig(({ isPreview, mode }) => ({
                     : "jadevine-cadastros",
                 // `cf previews deploy --prebuilt` silently drops a D1 binding
                 // without an ID. It comes from a build variable, not from here.
-                id: isPreview ? process.env.D1_STAGING_ID : undefined,
+                id: isPreview
+                    ? process.env.D1_STAGING_ID
+                    : process.env.D1_PRODUCTION_ID,
             }),
             // Declared without a value: this repository is public. Production
             // refuses to deploy if any is missing. A Preview does not check: it

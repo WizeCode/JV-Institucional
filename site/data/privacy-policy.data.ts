@@ -4,7 +4,7 @@ import type { LegalPageData } from "@/site/components/templates/legal-page.astro
  * Saved with each Cadastro, to know which text was accepted. Change it in the
  * same commit that changes what the Política says.
  */
-export const POLICY_VERSION = "2026-12-27.3"
+export const POLICY_VERSION = "2026-12-28.1"
 
 export const metadata = {
     title: "Política de Privacidade - JadeVine Semijoias",
@@ -147,7 +147,7 @@ export const content: LegalPageData = {
             paragraph:
                 "Nossa Política de Privacidade pode ser atualizada periodicamente. A versão mais atual será sempre publicada em nosso site, indicando a data da última revisão. Encorajamos você a revisar regularmente nossa política para estar sempre informado sobre como estamos protegendo seus dados.",
         },
-        { paragraph: "Última revisão: 27 de dezembro de 2026." },
+        { paragraph: "Última revisão: 28 de dezembro de 2026." },
         { heading: "Contato" },
         {
             paragraph:

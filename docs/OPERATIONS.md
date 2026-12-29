@@ -12,19 +12,19 @@ Derivada:
 
 | | Homologação | Produção |
 | --- | --- | --- |
-| Endereço | `https://staging.site.jadevine.com.br` | nenhum: o `www` continua no WordPress |
-| Quando | push na `development` | ainda não configurado; vem na virada |
+| Endereço | `https://staging.site.jadevine.com.br` | `https://www.jadevine.com.br`, depois da [virada](#virada) |
+| Quando | push na `development` | push na `main` |
 | Build | `npm run build:preview` | `npm run build` |
 | Buscadores | bloqueados em toda resposta (`X-Robots-Tag`) | liberados |
 | Banco D1 | `jadevine-cadastros-staging` | `jadevine-cadastros` |
 
-Comando de build:
+Comando de build da homologação:
 
 ```bash
 [ "$WORKERS_CI_BRANCH" != development ] || npm run build:preview
 ```
 
-Comando de deploy:
+Comando de deploy da homologação:
 
 ```bash
 [ "$WORKERS_CI_BRANCH" != development ] || { { [ ! -d migrations ] || npx cf d1 migrations apply "$D1_STAGING_ID"; } && npx cf previews deploy --prebuilt --preview-name staging; }
@@ -33,6 +33,19 @@ Comando de deploy:
 `D1_STAGING_ID` é uma variável de **build**, cadastrada no Workers Builds com o ID do
 banco de homologação. Sem ela o build para: o `cf` publicaria o Preview sem banco, sem
 avisar.
+
+Na produção, os comandos são outros:
+
+```bash
+[ "$WORKERS_CI_BRANCH" != main ] || npm run build
+```
+
+```bash
+[ "$WORKERS_CI_BRANCH" != main ] || { npx cf d1 migrations apply "$D1_PRODUCTION_ID" && npx cf deploy --prebuilt; }
+```
+
+Ela pede duas variáveis de build: `D1_PRODUCTION_ID`, o ID do banco, e
+`TURNSTILE_SITE_KEY`, a chave pública do Turnstile. Sem uma delas o build para.
 
 As migrações rodam antes da publicação. Para isso, o token do Workers Builds precisa
 da permissão **D1: Edit**, que o token criado automaticamente não traz.
@@ -74,8 +87,7 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
 1. Crie o banco D1 `jadevine-cadastros-staging`.
 2. Crie o Worker `jadevine-institucional`, ligue-o a este repositório, com `main`
    como branch de produção, os builds de prévia **ligados** e os comandos acima. O
-   Node vem do `.nvmrc`. A `main` ainda não publica nada: os dois comandos terminam
-   sem fazer nada fora da `development`.
+   Node vem do `.nvmrc`.
 3. Desligue o `workers.dev`, de produção e de Preview. Não ligue rota nem domínio de
    produção.
 4. Publique uma versão provisória em produção, que só responde 404 com `noindex` e não
@@ -108,18 +120,54 @@ Feita uma vez, à mão, na conta que tem a zona `jadevine.com.br`.
    recebe um link e precisa confirmar. Para endereços confirmados o envio é gratuito;
    sem a confirmação, o plano gratuito não envia.
 
+## Virada
+
+O `www` passa do WordPress para o Worker por uma **rota**, sem mudar o DNS. O registro
+antigo continua lá, e por isso a volta é imediata.
+
+Antes:
+
+1. Banco `jadevine-cadastros`, widget do Turnstile para `www.jadevine.com.br`,
+   aplicativo do Access para `www.jadevine.com.br/painel` e `/painel/*` (código no
+   e-mail, 7 dias, **Disable MFA**) e os seis segredos de produção
+   ([`CADASTROS.md`](CADASTROS.md#configuração)).
+2. Merge da `development` na `main`, e a publicação sem erro.
+3. Cadastros antigos importados ([`IMPORTACAO.md`](IMPORTACAO.md)).
+4. Correspondência avançada automática **desligada** no Gerenciador de Eventos da Meta.
+
+A virada, na zona `jadevine.com.br`:
+
+1. Regra de configuração do `www`: Rocket Loader e ofuscação de e-mail desligados, como
+   na homologação.
+2. Regra de redirecionamento 301 para `https://www.jadevine.com.br`, com o caminho e a
+   busca, do domínio sem `www` e de todo pedido em `http`.
+3. Rota `www.jadevine.com.br/*` para o Worker `jadevine-institucional`.
+4. Limpar o cache da zona.
+
+Logo depois: exporte e importe de novo, para trazer o Cadastro que tenha chegado ao site
+antigo no meio (os que já vieram não se repetem). A tela do WordPress só abre com a rota
+desligada, então, se precisar dela, exporte **antes** do passo 3 e confira a quantidade.
+
+Confira os endereços antigos, o `robots.txt`, o login do Painel e um Cadastro de teste do
+envio à exclusão. No dia seguinte, confira a primeira execução da rotina diária.
+
+### Voltar ao WordPress
+
+1. Apague a rota `www.jadevine.com.br/*`.
+2. Apague a regra de redirecionamento. O WordPress volta a cuidar do domínio sem `www`.
+3. Limpe o cache da zona.
+
+Os Cadastros que chegaram ao site novo continuam no banco e no Painel, que só abre com a
+rota ligada. A hospedagem do WordPress só é cancelada depois de tudo conferido.
+
 ## Conferir depois de publicar
 
 ```bash
 curl -sI https://staging.site.jadevine.com.br | grep -i x-robots-tag
 ```
 
-Deve mostrar `noindex, nofollow`. O `www` precisa continuar no WordPress: este comando
-deve imprimir um número maior que zero.
-
-```bash
-curl -s https://www.jadevine.com.br/ | grep -o wp-content | wc -l
-```
+Deve mostrar `noindex, nofollow`. Na produção, o mesmo comando com o `www` não pode
+mostrar nada.
 
 ## Cadastros apagados
 
@@ -150,6 +198,10 @@ Faça isso num horário calmo: entre os passos 2 e 4, o que chegar pelo site se 
 
 ## Voltar uma versão
 
-Reverta a mudança por PR na `development`. O merge publica a versão revertida. O
-Rollback do painel não serve: ele age sobre a produção, e um Preview sempre mostra a
-última publicação dele.
+**Homologação:** reverta a mudança por PR na `development`. O merge publica a versão
+revertida. O Rollback do painel não serve: um Preview sempre mostra a última publicação
+dele.
+
+**Produção:** o Rollback do painel, em *Deployments*, volta a versão anterior na hora. Ele
+não desfaz migração do banco. Depois, reverta também por PR, senão a próxima publicação
+traz o problema de volta.
