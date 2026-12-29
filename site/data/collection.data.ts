@@ -30,8 +30,9 @@ import photo26 from "@/site/assets/collection/26.jpg"
 import photo27 from "@/site/assets/collection/27.jpg"
 
 export const metadata = {
-    title: "Coleção - JadeVine Semijoias",
-    description: "Nossa coleção que inspira",
+    title: "Coleção de semijoias: colares, brincos e pulseiras - JadeVine",
+    description:
+        "Veja fotos das semijoias da JadeVine: colares, gargantilhas, brincos, pulseiras e anéis, em tons dourados e prateados, para revender em consignação.",
 }
 
 export const pageTop = { title: "Nossa coleção que inspira" }

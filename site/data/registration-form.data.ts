@@ -2,8 +2,9 @@ import { siteContact } from "@/lib/contact"
 import type { RegistrationFormData } from "@/site/components/forms/registration-form"
 
 export const metadata = {
-    title: "Formulário - JadeVine Semijoias",
-    description: "Você está a um passo de se tornar uma revendedora!",
+    title: "Cadastro de revendedora de semijoias - JadeVine Semijoias",
+    description:
+        "Faça o cadastro para revender semijoias JadeVine em consignação. A JadeVine analisa os seus dados e responde pelo WhatsApp.",
 }
 
 export const pageTitle = "Você está a um passo de se tornar uma revendedora!"

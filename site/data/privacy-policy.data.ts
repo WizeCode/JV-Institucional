@@ -9,7 +9,7 @@ export const POLICY_VERSION = "2026-12-28.1"
 export const metadata = {
     title: "Política de Privacidade - JadeVine Semijoias",
     description:
-        "Política de Privacidade da JadeVine Semijoias Bem-vindo à JadeVine Semijoias, inscrita no CNPJ 38.614.550/0001-73, com sede na Av. Minas Gerais, 1017 – Gerônimo Mendonça, Ituiutaba, Minas Gerais. Nosso compromisso é com a integridade e a segurança dos dados pessoais dos nossos usuários e clientes. Esta Política de Privacidade aplica-se a todas as interações digitais realizadas […]",
+        "Saiba como a JadeVine Semijoias coleta, usa e protege os dados pessoais de quem visita o site ou envia o cadastro de revendedora.",
 }
 
 export const content: LegalPageData = {
