@@ -3,7 +3,8 @@ import Photo, { type PhotoData } from "@/site/components/ui/photo.astro"
 import SectionHeading from "@/site/components/ui/section-heading.astro"
 
 /**
- * Who is behind the company, with a tall photo and the numbers.
+ * Who is behind the company, with a tall photo and the numbers, which count up
+ * when they come into view.
  *
  * ```astro
  * <Founder data={content} />
@@ -43,6 +44,7 @@ const { title, photo, paragraphs, numbers } = Astro.props.data
                 ))
             }
             <dl
+                data-numbers
                 class="mt-8.5 grid grid-cols-[repeat(2,auto)] justify-start gap-x-13 gap-y-5 max-lg:justify-center"
             >
                 {
@@ -59,3 +61,13 @@ const { title, photo, paragraphs, numbers } = Astro.props.data
         </div>
     </div>
 </section>
+
+<script>
+    import { countUp, onEntrance } from "@/site/lib/entrance"
+
+    for (const list of document.querySelectorAll<HTMLElement>("[data-numbers]"))
+        onEntrance(list, 0.35, () => {
+            for (const value of list.querySelectorAll("dd"))
+                countUp(value, 1600)
+        })
+</script>
