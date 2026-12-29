@@ -131,7 +131,9 @@ test("o WhatsApp da Candidata abre com a mensagem do status", async ({
         const url = new URL((await link.getAttribute("href"))!)
         expect(url.origin + url.pathname).toBe("https://wa.me/5534900000000")
         const text = url.searchParams.get("text")
-        expect(text).toContain("Olá, Ana & $& Bia! Aqui é da JadeVine")
+        expect(text).toContain(
+            "Olá, Ana & $& Bia! Aqui é a Fernanda da JadeVine Semijoias."
+        )
         expect(text).toContain(part)
     }
     await expectMessage("ele está em análise")
