@@ -122,7 +122,7 @@ palavra, o contraste e a ausência de rolagem lateral em três larguras (1440, 8
 360 px), o título, a descrição, o endereço canônico, os dados de compartilhamento e o
 redirecionamento da barra final.
 
-O contraste é medido pelo axe: 4,5:1 no texto comum e 3:1 no grande. Texto que ele
+O contraste é medido com o movimento reduzido, com tudo já no lugar, pelo axe: 4,5:1 no texto comum e 3:1 no grande. Texto que ele
 não consegue medir, como o que fica sobre uma foto, também falha.
 
 ## Diferenças propositais
@@ -152,6 +152,7 @@ As que não são texto, e por isso não aparecem nessa lista:
 | Na home, a foto do showroom segue a margem do conteúdo, com espaço acima, em vez de ocupar a largura toda | ela encostava na seção da Fernanda (pedido do Pedro) |
 | No celular, títulos, frases curtas, botões e rodapé ficam centralizados; parágrafos da Política, perguntas, passos e formulário seguem à esquerda | pedido do Pedro; no protótipo, tudo ficava à esquerda |
 | O menu do celular e as perguntas abrem e fecham com movimento, menos para quem pede menos movimento no aparelho | pedido do Pedro |
+| Na home e em "Revender semijoias", as barras da comissão sobem, os números contam e os passos entram ao aparecer na tela, menos para quem pede menos movimento no aparelho | pedido do Pedro |
 | Na home, o botão da Maleta fica abaixo do desenho, e não sobre a sombra | ele encostava na alça em telas pequenas |
 | No formulário, o exemplo de e-mail é fictício | o do WordPress era um endereço real |
 | Título e descrição de busca da home, da Coleção e do Formulário, e a descrição da Política, são novos | os do WordPress não diziam o que a empresa faz, e o da Política vinha cortado (pedido do Pedro) |

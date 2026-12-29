@@ -2,7 +2,8 @@
 import SectionHeading from "@/site/components/ui/section-heading.astro"
 
 /**
- * The three commission tiers, as bars that grow.
+ * The three commission tiers, as bars that grow. When they come into view they rise
+ * from the base, one after the other, and the rates count up with them.
  *
  * ```astro
  * <CommissionTiers data={content} />
@@ -43,6 +44,7 @@ const BARS = [
             </p>
         </div>
         <ul
+            data-tiers
             class="grid h-[clamp(18.75rem,32vw,25.625rem)] grid-cols-3 items-end gap-2.5"
         >
             {
@@ -63,3 +65,31 @@ const BARS = [
         </ul>
     </div>
 </section>
+
+<script>
+    import { countUp, EASING, onEntrance } from "@/site/lib/entrance"
+
+    const DURATION = 1100
+    const STAGGER = 180
+
+    for (const chart of document.querySelectorAll<HTMLElement>("[data-tiers]"))
+        onEntrance(chart, 0.35, async () => {
+            // Only while they rise: enlarged text must never be cut.
+            chart.style.overflowY = "clip"
+            const bars = [...chart.querySelectorAll("li")].map((bar, index) => {
+                const delay = index * STAGGER
+                countUp(bar.querySelector("strong")!, DURATION, delay)
+                return bar.animate(
+                    { transform: ["translateY(100%)", "none"] },
+                    {
+                        duration: DURATION,
+                        delay,
+                        easing: EASING,
+                        fill: "backwards",
+                    }
+                ).finished
+            })
+            await Promise.allSettled(bars)
+            chart.style.overflowY = ""
+        })
+</script>
