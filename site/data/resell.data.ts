@@ -84,7 +84,11 @@ export const faq: FaqData = {
         },
         {
             question: "Existe venda mínima?",
-            answer: "Sim, a maleta tem um valor mínimo de venda. Pergunte qual é pelo WhatsApp antes de começar.",
+            answer: "Sim, a partir de R$ 500 por maleta. O valor é flexível: converse com a JadeVine sobre o seu caso, principalmente se você está começando.",
+        },
+        {
+            question: "Como recebo a maleta?",
+            answer: "A JadeVine entrega na sua casa, de preferência em Ituiutaba e região. Se preferir, você retira no showroom, em Ituiutaba.",
         },
         {
             question: "E se uma peça der defeito?",
@@ -92,7 +96,7 @@ export const faq: FaqData = {
         },
         {
             question: "De que são feitas as semijoias?",
-            answer: "São peças com banho de ouro 18k ou de prata 925.",
+            answer: "São peças com banho de ouro 18k ou de prata 925, sem níquel e hipoalergênicas.",
         },
         {
             question: "Quais cidades a JadeVine atende?",

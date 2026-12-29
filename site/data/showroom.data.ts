@@ -40,6 +40,7 @@ export const visit: TextBlockData = {
     title: "Para quem é o showroom",
     paragraphs: [
         "O showroom é voltado para quem revende ou quer começar a revender. Nele você vê de perto colares, brincos, pulseiras e anéis e tira as suas dúvidas sobre a consignação.",
+        "A maleta pode ser retirada aqui ou entregue na sua casa, de preferência em Ituiutaba e região.",
     ],
     link: {
         label: "Entender como funciona a consignação",

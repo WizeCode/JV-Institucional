@@ -43,7 +43,8 @@ export const comparison: ComparisonTableData = {
 export const plating: TextBlockData = {
     title: "O banho das peças da JadeVine",
     paragraphs: [
-        "As semijoias da JadeVine têm banho de ouro 18k ou de prata 925. Se uma peça der defeito dentro da garantia, ela é trocada ou recebe um novo banho.",
+        "As semijoias da JadeVine têm banho de ouro 18k ou de prata 925, não têm níquel e são hipoalergênicas.",
+        "Se uma peça der defeito dentro da garantia, ela é trocada ou recebe um novo banho.",
     ],
 }
 
