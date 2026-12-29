@@ -1,0 +1,66 @@
+---
+import type { Link } from "@/lib/link"
+import Logo, { type LogoData } from "@/site/components/ui/logo.astro"
+
+/** Footer of every page. The links to other sites open in a new tab. */
+export interface FooterData {
+    logo: LogoData
+    channels: Link[]
+    copyright: string
+    credit: { before: string; link: Link }
+    privacyPolicy: Link
+    /** Always there, so that the choice about cookies can change. */
+    openCookieNoticeLabel: string
+}
+
+interface Props {
+    data: FooterData
+}
+
+const {
+    logo,
+    channels,
+    copyright,
+    credit,
+    privacyPolicy,
+    openCookieNoticeLabel,
+} = Astro.props.data
+const newTab = { target: "_blank", rel: "noopener noreferrer" }
+---
+
+<footer
+    class="content-width flex flex-wrap items-center gap-x-16 gap-y-7 py-11 max-lg:flex-col max-lg:text-center"
+>
+    <Logo data={logo} width={150} class="h-29.5 w-37.5" />
+    <ul class="space-y-1">
+        {
+            channels.map(({ label, href }) => (
+                <li>
+                    <a
+                        href={href}
+                        class="block underline-offset-4 hover:underline"
+                        {...newTab}
+                    >
+                        {label}
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+    <p class="text-sm lg:basis-full">
+        {copyright}{" "}{credit.before}{" "}<a
+            href={credit.link.href}
+            class="underline underline-offset-3"
+            {...newTab}>{credit.link.label}</a
+        >.{" "}<a href={privacyPolicy.href} class="underline underline-offset-3"
+            >{privacyPolicy.label}</a
+        >.
+    </p>
+    <button
+        type="button"
+        data-open-cookie-notice
+        class="-mt-5 py-1 text-sm underline underline-offset-3"
+    >
+        {openCookieNoticeLabel}
+    </button>
+</footer>

@@ -1,0 +1,22 @@
+---
+import Logo, { type LogoData } from "@/site/components/ui/logo.astro"
+
+/** Header of every page of the Painel. */
+export interface PanelHeaderData {
+    logo: LogoData
+    name: string
+}
+
+interface Props {
+    data: PanelHeaderData
+}
+
+const { logo, name } = Astro.props.data
+---
+
+<header class="rounded-3xl bg-chrome text-chrome-foreground">
+    <div class="flex items-center gap-4 px-5.5 py-2.5">
+        <Logo data={logo} width={92} class="h-10 w-17.5" />
+        <p class="text-lg font-semibold">{name}</p>
+    </div>
+</header>

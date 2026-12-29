@@ -1,0 +1,68 @@
+---
+import type { ExportedRegistration } from "@/lib/registration"
+import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
+import RegistrationSheet from "@/site/components/sections/registration-sheet.astro"
+import PrintButton from "@/site/components/ui/print-button.astro"
+
+/**
+ * The sheets to be printed, one Cadastro on each, after a bar that only shows on
+ * the screen.
+ *
+ * ```astro
+ * <RegistrationPrint
+ *     data={registrationPrint}
+ *     sheet={registrationRecord}
+ *     registrations={registrations}
+ * />
+ * ```
+ */
+export interface RegistrationPrintData {
+    title: string
+    back: { label: string; href: string }
+    /** After the number of sheets. */
+    count: { one: string; many: string }
+    submit: string
+    empty: string
+}
+
+interface Props {
+    data: RegistrationPrintData
+    sheet: RegistrationRecordData
+    registrations: ExportedRegistration[]
+}
+
+const { data, sheet, registrations } = Astro.props
+const total = registrations.length
+---
+
+<div
+    class="mx-auto flex w-full max-w-210 flex-wrap items-center justify-between gap-x-6 gap-y-3 island p-6 print:hidden"
+>
+    <div>
+        <p>
+            <a href={data.back.href} class="underline underline-offset-4"
+                >{data.back.label}</a
+            >
+        </p>
+        <h1 class="mt-3 text-[clamp(1.75rem,3vw,2.5rem)] tracking-[-0.02em]">
+            {data.title}
+        </h1>
+        {
+            total > 0 ? (
+                <p class="mt-2">{`${total} ${total === 1 ? data.count.one : data.count.many}`}</p>
+            ) : (
+                <p class="mt-2">{data.empty}</p>
+            )
+        }
+    </div>
+    {total > 0 && <PrintButton size="default">{data.submit}</PrintButton>}
+</div>
+{
+    registrations.map((record) => (
+        <RegistrationSheet
+            data={sheet}
+            record={record}
+            class="mx-auto mt-3.5 w-full max-w-210 break-after-page island p-6 last:break-after-auto sm:p-12 print:mt-0 print:max-w-none print:p-0"
+        />
+    ))
+}

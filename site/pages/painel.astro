@@ -1,0 +1,36 @@
+---
+import RegistrationNone from "@/site/components/sections/registration-none.astro"
+import PanelWorkspace from "@/site/components/templates/panel-workspace.astro"
+import {
+    metadata,
+    panelWorkspace,
+    registrationList,
+    registrationNone,
+} from "@/site/data/panel.data"
+import PanelLayout from "@/site/layouts/panel-layout.astro"
+import { readFilter } from "@/site/lib/panel-filter"
+
+export const prerender = false
+
+// A search comes in the body: a CPF, a phone or an e-mail must not go to the
+// address, which stays in the history and in logs.
+const { status, search } =
+    Astro.request.method === "POST"
+        ? readFilter(await Astro.request.formData())
+        : // The address gives only the status: a search written in it is ignored.
+          { status: readFilter(Astro.url.searchParams).status }
+const registrations = await Astro.locals.panel.store.list({ search })
+---
+
+<PanelLayout {...metadata}>
+    <PanelWorkspace
+        data={panelWorkspace}
+        list={registrationList}
+        registrations={registrations}
+        status={status}
+        search={search}
+        isDeleted={Astro.url.searchParams.has("excluido")}
+    >
+        <RegistrationNone data={registrationNone} />
+    </PanelWorkspace>
+</PanelLayout>

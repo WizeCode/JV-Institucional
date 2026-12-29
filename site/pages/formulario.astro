@@ -1,0 +1,15 @@
+---
+import RegistrationForm from "@/site/components/forms/registration-form.astro"
+import PageTop from "@/site/components/sections/page-top.astro"
+import { metadata, pageTitle } from "@/site/data/registration-form.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout {...metadata} canonical="/formulario">
+    <PageTop title={pageTitle} align="center" />
+    <div class="content-width py-12 lg:py-20">
+        <div class="mx-auto max-w-3xl">
+            <RegistrationForm />
+        </div>
+    </div>
+</BaseLayout>

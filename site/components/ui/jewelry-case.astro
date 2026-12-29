@@ -1,0 +1,425 @@
+---
+import type { ImageMetadata } from "astro"
+import { getImage } from "astro:assets"
+import Photo, { type PhotoData } from "@/site/components/ui/photo.astro"
+
+/**
+ * The case drawn in CSS, with photos in its compartments. It starts closed, opens
+ * once when it comes into view, and the button closes and opens it again. With
+ * reduced motion or without JavaScript it is simply open.
+ *
+ * ```astro
+ * <JewelryCase data={jewelryCase} />
+ * ```
+ */
+export interface JewelryCaseData {
+    /** The file only gives the shape of the logo. */
+    logo: ImageMetadata
+    openLabel: string
+    closeLabel: string
+    /** In the order of the compartments: see COMPARTMENTS. */
+    photos: [Piece, Piece, Piece, Piece, Piece, Piece, Piece]
+}
+
+interface Piece extends PhotoData {
+    /** Closer view of the piece: scale, and the point it grows from. */
+    zoom?: { scale: number; from: string }
+}
+
+interface Props {
+    data: JewelryCaseData
+}
+
+const { logo, openLabel, closeLabel, photos } = Astro.props.data
+const { src } = await getImage({ src: logo, width: 640, format: "webp" })
+
+const TALL = { class: "tall", sizes: "(min-width: 51.3125rem) 15rem, 36vw" }
+const WIDE = { class: "wide", sizes: "(min-width: 51.3125rem) 14rem, 36vw" }
+const SMALL = { class: "small", sizes: "(min-width: 51.3125rem) 10rem, 24vw" }
+const COMPARTMENTS = [TALL, WIDE, TALL, SMALL, SMALL, SMALL, SMALL]
+
+// CSS cannot extrude rounded corners: the thickness is a stack of layers.
+const layers = (count: number, step: number) =>
+    Array.from({ length: count }, (_, index) => (index * step).toFixed(2))
+const BASE_LAYERS = layers(14, -0.7).slice(1)
+const LID_LAYERS = layers(8, 0.6)
+---
+
+<div class="stage" style={`--logo: url("${src}")`}>
+    <div class="box">
+        <div class="floor"></div>
+        <div class="case">
+            {
+                BASE_LAYERS.map((depth, index) => (
+                    <i
+                        class="layer"
+                        style={`--depth: ${depth}cqw; --shade: ${15 + Math.round(index * 4.5)}%`}
+                    />
+                ))
+            }
+            <div class="rim">
+                <div class="compartments">
+                    {
+                        photos.map(({ zoom, ...photo }, index) => (
+                            <div class={COMPARTMENTS[index].class}>
+                                <Photo
+                                    data={photo}
+                                    sizes={COMPARTMENTS[index].sizes}
+                                    eager
+                                    style={
+                                        zoom &&
+                                        `transform: scale(${zoom.scale}); transform-origin: ${zoom.from}`
+                                    }
+                                />
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+            <div class="front">
+                <span class="clasp left"></span>
+                <span class="clasp right"></span>
+                <span class="handle"></span>
+            </div>
+            <div class="lid">
+                {
+                    LID_LAYERS.map((depth) => (
+                        <i
+                            class="layer"
+                            style={`--depth: ${depth}cqw; --shade: 18%`}
+                        />
+                    ))
+                }
+                <div class="outside"><span class="logo"></span></div>
+                <div class="inside">
+                    <div><span class="logo"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button
+        type="button"
+        class="toggle"
+        data-open-label={openLabel}
+        data-close-label={closeLabel}
+        hidden>{closeLabel}</button
+    >
+</div>
+{
+    /* Inline and right here: the case must be closed before it is first painted. */
+}
+<script is:inline>
+    {
+        const stage = document.currentScript.previousElementSibling
+        const box = stage.querySelector(".case")
+        const lid = stage.querySelector(".lid")
+        const button = stage.querySelector("button")
+
+        /** Share of the case in view that makes it open. */
+        const SHOWN = 0.35
+        const setOpen = (open, motion) => {
+            stage.dataset.state = open ? "open" : "closed"
+            stage.dataset.motion = motion
+            button.textContent = open
+                ? button.dataset.closeLabel
+                : button.dataset.openLabel
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (!entries.some((entry) => entry.intersectionRatio >= SHOWN))
+                    return
+                observer.disconnect()
+                setOpen(true, "first")
+            },
+            { threshold: SHOWN }
+        )
+        const toggle = () => {
+            observer.disconnect()
+            const isClosed = stage.dataset.state === "closed"
+            // A click during the first opening goes on from where the lid is.
+            lid.style.transform = getComputedStyle(lid).transform
+            stage.dataset.motion = "none"
+            lid.getBoundingClientRect()
+            lid.style.transform = ""
+            setOpen(isClosed, "toggle")
+        }
+
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+            setOpen(true, "none")
+        else {
+            setOpen(false, "none")
+            observer.observe(box)
+        }
+        button.hidden = false
+        button.addEventListener("click", toggle)
+        box.addEventListener("click", toggle)
+    }
+</script>
+
+<style>
+    /* Every measure is a share of the width of the case (`cqw`). */
+    .stage {
+        container-type: inline-size;
+    }
+    .box {
+        position: relative;
+        height: 122cqw;
+        perspective: 230cqw;
+        perspective-origin: 50% 35%;
+    }
+    .floor {
+        position: absolute;
+        inset: auto 3cqw 0;
+        height: 12cqw;
+        border-radius: 50%;
+        background: var(--case-shadow);
+        filter: blur(3cqw);
+        opacity: 0.75;
+    }
+    .case {
+        position: absolute;
+        inset: auto 3cqw 11cqw;
+        height: 58cqw;
+        transform: rotateX(30deg);
+        transform-style: preserve-3d;
+    }
+    .stage[data-state] .case {
+        cursor: pointer;
+    }
+    .layer,
+    .rim,
+    .lid,
+    .outside,
+    .inside {
+        position: absolute;
+        inset: 0;
+        border-radius: 3cqw;
+    }
+    .layer {
+        background: color-mix(
+            in srgb,
+            var(--case-shell),
+            var(--case-shell-dark) var(--shade)
+        );
+        transform: translateZ(var(--depth));
+    }
+
+    .rim {
+        padding: 1.9cqw;
+        background: linear-gradient(var(--case-shell-light), var(--case-shell));
+        box-shadow: inset 0 0 0 0.25cqw var(--case-shell-edge);
+    }
+    .compartments {
+        display: grid;
+        grid-template: 1fr 1fr / 1.05fr 1fr 1fr 0.95fr 1.05fr;
+        gap: 1.1cqw;
+        height: 100%;
+        padding: 1.3cqw;
+        border-radius: 1.6cqw;
+        background: linear-gradient(
+            var(--case-velvet),
+            var(--case-velvet-light)
+        );
+        box-shadow:
+            inset 0 1.4cqw 2.4cqw var(--case-shadow),
+            inset 0 0 0 0.3cqw var(--case-velvet-dark);
+    }
+    .compartments > div {
+        position: relative;
+        overflow: hidden;
+        min-width: 0;
+        min-height: 0;
+        border-radius: 1cqw;
+        background: var(--case-velvet-dark);
+        box-shadow: 0 0.25cqw 0
+            color-mix(in srgb, var(--case-velvet-light), var(--case-shell));
+    }
+    .compartments > div::after {
+        --side: color-mix(in srgb, var(--case-shadow) 60%, transparent);
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        box-shadow:
+            inset 0 1.5cqw 1.8cqw -0.4cqw
+                color-mix(in srgb, var(--case-shadow) 88%, transparent),
+            inset 0.7cqw 0 1cqw -0.4cqw var(--side),
+            inset -0.7cqw 0 1cqw -0.4cqw var(--side);
+    }
+    .compartments > .tall {
+        grid-row: span 2;
+    }
+    .compartments > .wide {
+        grid-column: span 2;
+    }
+
+    .front {
+        position: absolute;
+        inset: 100% 0 auto;
+        height: 9cqw;
+        transform: translateY(0.1cqw) rotateX(-90deg);
+        transform-origin: top;
+        transform-style: preserve-3d;
+    }
+    .clasp {
+        position: absolute;
+        top: -0.2cqw;
+        width: 7cqw;
+        height: 6cqw;
+        border-radius: 0.8cqw;
+        background: linear-gradient(
+            var(--case-metal-light),
+            var(--case-metal) 55%,
+            var(--case-metal-dark)
+        );
+        box-shadow: 0 0.2cqw 0.5cqw
+            color-mix(in srgb, var(--case-shadow) 40%, transparent);
+    }
+    .clasp.left {
+        left: 17%;
+    }
+    .clasp.right {
+        right: 17%;
+    }
+    .clasp::after {
+        content: "";
+        position: absolute;
+        inset: auto 28% 18%;
+        height: 22%;
+        border-radius: 9cqw;
+        background: color-mix(
+            in srgb,
+            var(--case-metal-dark),
+            var(--case-shadow) 25%
+        );
+    }
+    .handle {
+        position: absolute;
+        top: 3cqw;
+        left: 37%;
+        width: 26%;
+        height: 8cqw;
+        border: 1.9cqw solid var(--case-metal);
+        border-top: 0;
+        border-bottom-color: color-mix(
+            in srgb,
+            var(--case-metal),
+            var(--case-metal-dark) 50%
+        );
+        border-radius: 0 0 3.4cqw 3.4cqw;
+        transform: rotateX(62deg);
+        transform-origin: top;
+    }
+
+    .lid {
+        transform: translateZ(0.3cqw) rotateX(138deg);
+        transform-origin: top;
+        transform-style: preserve-3d;
+    }
+    .stage[data-state="closed"] .lid {
+        transform: translateZ(0.3cqw) rotateX(0deg);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .stage[data-motion="first"] .lid {
+            animation: open 1.9s cubic-bezier(0.45, 0.05, 0.2, 1) 0.55s
+                backwards;
+        }
+        .stage[data-motion="toggle"] .lid {
+            transition: transform 1.5s cubic-bezier(0.45, 0.05, 0.2, 1);
+        }
+    }
+    /* The clasps give way, and then the lid goes up. */
+    @keyframes open {
+        0% {
+            transform: translateZ(0.3cqw) rotateX(0deg);
+        }
+        9% {
+            transform: translateZ(0.3cqw) rotateX(5deg);
+        }
+        16% {
+            transform: translateZ(0.3cqw) rotateX(4deg);
+        }
+    }
+
+    .outside,
+    .inside,
+    .inside > div {
+        display: grid;
+        place-items: center;
+    }
+    .outside,
+    .inside {
+        backface-visibility: hidden;
+    }
+    .outside {
+        color: var(--primary-foreground);
+        background: radial-gradient(
+            120% 130% at 30% 0,
+            var(--primary-hover),
+            var(--case-shell) 60%,
+            color-mix(in srgb, var(--case-shell), var(--case-shell-dark) 20%)
+        );
+        box-shadow: inset 0 0 0 0.3cqw var(--case-shell-edge);
+        transform: translateZ(4.7cqw);
+    }
+    .inside {
+        padding: 1.9cqw;
+        background: linear-gradient(var(--case-shell), var(--case-shell-light));
+        transform: translateZ(-0.15cqw) rotateX(180deg);
+    }
+    .inside > div {
+        width: 100%;
+        height: 100%;
+        border-radius: 1.6cqw;
+        color: var(--case-logo);
+        background: radial-gradient(
+            90% 110% at 50% 25%,
+            var(--case-velvet-light),
+            color-mix(in srgb, var(--case-velvet), var(--case-velvet-dark) 50%)
+                70%,
+            var(--case-velvet-dark)
+        );
+        box-shadow:
+            inset 0 0 0 0.3cqw var(--case-velvet-dark),
+            inset 0 0 3cqw var(--case-shadow);
+    }
+    .logo {
+        width: 26cqw;
+        height: 24cqw;
+        background: currentColor;
+        mask: var(--logo) center / contain no-repeat;
+    }
+    .inside .logo {
+        width: 34cqw;
+        height: 31cqw;
+    }
+
+    /* Below the drawing, never over it. */
+    .toggle:not([hidden]) {
+        display: block;
+        min-height: 2.75rem;
+        margin: 0.25rem auto 0;
+        padding-inline: 0.25rem;
+        font-size: 0.9375rem;
+        color: var(--chrome-muted);
+        text-decoration: underline;
+        text-underline-offset: 5px;
+    }
+    .toggle:hover {
+        color: var(--chrome-foreground);
+    }
+
+    @media (min-width: 51.3125rem) {
+        .box {
+            height: 101cqw;
+        }
+        .case {
+            inset: auto 4cqw 7cqw;
+            height: 51cqw;
+        }
+        .toggle:not([hidden]) {
+            margin-right: 4cqw;
+        }
+    }
+</style>

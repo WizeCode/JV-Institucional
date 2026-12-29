@@ -1,0 +1,54 @@
+---
+import type { Link } from "@/lib/link"
+import Photo, { type PhotoData } from "@/site/components/ui/photo.astro"
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+import TextLink from "@/site/components/ui/text-link.astro"
+
+/**
+ * Photo of the place, with the address and how to book a visit. The links
+ * open in a new tab: they leave the site.
+ *
+ * ```astro
+ * <Showroom data={content} />
+ * ```
+ */
+export interface ShowroomData {
+    /** Name of the section in the address. */
+    id: string
+    title: string
+    photo: PhotoData
+    /** Opens the map. Nothing from it is loaded here. */
+    address: Link
+    /** Comes right after the address, in the same paragraph. */
+    invitation: string
+    link: Link
+}
+
+interface Props {
+    data: ShowroomData
+}
+
+const { id, title, photo, address, invitation, link } = Astro.props.data
+const newTab = { target: "_blank", rel: "noopener noreferrer" }
+---
+
+<section id={id} class="content-width pt-[clamp(3.75rem,8vw,7.5rem)]">
+    <div
+        class="h-[clamp(18.75rem,42vw,35rem)] overflow-hidden rounded-[1.25rem]"
+    >
+        <Photo data={photo} sizes="min(92vw, 77.5rem)" />
+    </div>
+    <div
+        class="relative -mt-22.5 w-[min(36rem,92%)] rounded-tr-[1.25rem] bg-background pt-8 max-lg:mx-auto max-lg:rounded-tl-[1.25rem] max-lg:px-4 max-lg:text-center max-lg:text-balance lg:-mt-30 lg:pr-[clamp(1.375rem,4vw,3rem)]"
+    >
+        <SectionHeading>{title}</SectionHeading>
+        <p class="my-3">
+            <a
+                href={address.href}
+                class="underline underline-offset-4"
+                {...newTab}>{address.label}</a
+            >. {invitation}
+        </p>
+        <TextLink href={link.href} {...newTab}>{link.label}</TextLink>
+    </div>
+</section>

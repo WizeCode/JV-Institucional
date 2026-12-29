@@ -1,0 +1,71 @@
+---
+import type { ExportedRegistration } from "@/lib/registration"
+import brandMark from "@/site/assets/brand-mark.png"
+import type { RegistrationRecordData } from "@/site/components/sections/registration-record.astro"
+import Facts from "@/site/components/ui/facts.astro"
+import Flag from "@/site/components/ui/flag.astro"
+import LogoMark from "@/site/components/ui/logo-mark.astro"
+import { formatMoment } from "@/site/lib/panel-format"
+import { recordFacts, type Fact } from "@/site/lib/panel-record"
+
+/**
+ * One Cadastro as it goes to paper: everything about it, the Análise included,
+ * and nothing to click. The class says when it shows and where the page breaks.
+ *
+ * ```astro
+ * <RegistrationSheet
+ *     data={registrationRecord}
+ *     record={record}
+ *     class="hidden print:block"
+ * />
+ * ```
+ */
+interface Props {
+    data: RegistrationRecordData
+    record: ExportedRegistration
+    class?: string
+}
+
+const { data, record, class: className } = Astro.props
+const { sentAt, review, answers, statuses, flags } = data
+const facts = recordFacts(data, record)
+// The short ones first, so that they share the lines.
+const all: Fact[] = [
+    ...facts.contact,
+    ...facts.answers,
+    [review.note, record.note || answers.missing, true],
+]
+---
+
+<article class:list={["wrap-anywhere", className]}>
+    <div
+        class="flex items-center justify-between gap-4 border-b-2 border-chrome pb-3"
+    >
+        <div>
+            <h2 class="text-[1.625rem]">
+                {`${record.firstName} ${record.lastName}`}
+            </h2>
+            <p class="mt-1">{`${sentAt} ${formatMoment(record.sentAt)}`}</p>
+            <p class="flex flex-wrap gap-x-3">
+                {record.isMinor && <Flag>{flags.minor}</Flag>}
+                {record.sentBefore && <Flag>{flags.sentBefore}</Flag>}
+            </p>
+        </div>
+        <LogoMark
+            image={brandMark}
+            width={74}
+            class="h-11 w-18.5 shrink-0 text-chrome"
+        />
+    </div>
+    <Facts
+        items={[facts.cpf, [review.status, statuses[record.status]]]}
+        class="mt-4 grid-cols-2 text-xl font-semibold [&_dt]:font-normal"
+    />
+    <Facts
+        items={[
+            ...all.filter(([, , isWide]) => !isWide),
+            ...all.filter(([, , isWide]) => isWide),
+        ]}
+        class="mt-4 grid-cols-2 sm:grid-cols-3"
+    />
+</article>

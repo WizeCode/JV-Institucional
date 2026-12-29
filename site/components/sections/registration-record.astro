@@ -1,0 +1,368 @@
+---
+import { buttonVariants } from "@/lib/button-variants"
+import { phoneWhatsappUrl } from "@/lib/phone"
+import type {
+    RegistrationRecord,
+    RegistrationStatus,
+    SeenStatus,
+} from "@/lib/registration"
+import { NOTE_MAX } from "@/lib/registration/schema"
+import { cn } from "@/lib/utils"
+import CopyIcon from "@/site/assets/icons/copy.svg"
+import MessageIcon from "@/site/assets/icons/message.svg"
+import RegistrationSheet from "@/site/components/sections/registration-sheet.astro"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import Facts from "@/site/components/ui/facts.astro"
+import Flag from "@/site/components/ui/flag.astro"
+import PrintButton from "@/site/components/ui/print-button.astro"
+import { formatDay, formatMoment } from "@/site/lib/panel-format"
+import { recordFacts } from "@/site/lib/panel-record"
+
+/**
+ * One Cadastro: what the Candidata sent, the Análise and the other Cadastros of
+ * the same CPF. The Análise is saved by itself, by `review.client.js`; without
+ * JavaScript it is a plain form, sent to the same address. After each saving, the
+ * parts with `data-refresh` are replaced by the ones that the server sends.
+ *
+ * ```astro
+ * <RegistrationRecord
+ *     data={registrationRecord}
+ *     record={record}
+ *     href="/painel/cadastros/1"
+ * />
+ * ```
+ */
+export interface RegistrationRecordData {
+    sentAt: string
+    whatsapp: {
+        label: string
+        /** `{nome}` becomes her first name. */
+        messages: Record<SeenStatus, string>
+    }
+    print: string
+    /** What the button says, before and after. */
+    copyCpf: Record<"label" | "done" | "failed", string>
+    contactTitle: string
+    answersTitle: string
+    fields: Record<
+        Exclude<
+            keyof RegistrationRecord,
+            | "note"
+            | "status"
+            | "sentAt"
+            | "sentBefore"
+            | "isMinor"
+            | "deadline"
+            | "others"
+        >,
+        string
+    >
+    answers: { yes: string; no: string; missing: string }
+    review: Record<
+        | "status"
+        | "note"
+        | "noteHint"
+        | "submit"
+        | "saved"
+        | "auto"
+        | "saving"
+        | "failed"
+        | "retry"
+        | "reopen",
+        string
+    >
+    /** Asked before an approved Cadastro past its deadline stops being so. */
+    unapproval: Record<"title" | "warning" | "confirm" | "cancel", string>
+    deletion: Record<"deadline" | "overdue" | "never" | "link", string>
+    others: string
+    statuses: Record<RegistrationStatus, string>
+    flags: { sentBefore: string; minor: string }
+}
+
+interface Props {
+    data: RegistrationRecordData
+    record: RegistrationRecord
+    /** Its address. The one that deletes it is under it. */
+    href: string
+    /** The Análise has just been saved. */
+    isSaved?: boolean
+}
+
+const { data, record, href, isSaved = false } = Astro.props
+const { review, deletion, unapproval, statuses, flags } = data
+// Opening it is what takes a Cadastro out of `new`.
+const status = record.status === "new" ? "in_review" : record.status
+const whatsappFor = (each: SeenStatus) =>
+    phoneWhatsappUrl(
+        record.phone,
+        data.whatsapp.messages[each].replace("{nome}", () =>
+            record.firstName.trim()
+        )
+    )
+const whatsapp = whatsappFor(status)
+const facts = recordFacts(data, record)
+const isOverdue = record.deadline !== null && record.deadline <= new Date()
+const deadline =
+    record.status === "approved" || !record.deadline
+        ? deletion.never
+        : isOverdue
+          ? deletion.overdue
+          : `${deletion.deadline} ${formatDay(record.deadline)}.`
+// The routine runs once a day: one about to be overdue also needs the question.
+const DAY = 24 * 60 * 60 * 1000
+const isEnding =
+    record.deadline !== null && record.deadline.getTime() <= Date.now() + DAY
+const block = "island p-5 lg:p-7"
+const subtitle = "text-[1.1875rem]"
+// What the client chooses. The chosen one takes its color.
+const options = [
+    ["approved", "has-checked:bg-chrome has-checked:text-chrome-foreground"],
+    [
+        "rejected",
+        "has-checked:bg-status-rejected has-checked:text-status-rejected-foreground",
+    ],
+] as const
+const quiet = "min-h-11 font-semibold underline underline-offset-4"
+---
+
+<div data-refresh="sheet">
+    <RegistrationSheet data={data} record={record} class="hidden print:block" />
+</div>
+
+<div class="mx-auto grid max-w-250 gap-3.5 print:hidden">
+    <div class:list={[block, "grid gap-5"]}>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0">
+                <h1
+                    tabindex="-1"
+                    class="text-[clamp(1.75rem,3vw,2.5rem)] tracking-[-0.02em] wrap-anywhere outline-none"
+                >
+                    {`${record.firstName} ${record.lastName}`}
+                </h1>
+                <p class="mt-2">
+                    {`${data.sentAt} `}
+                    <time datetime={record.sentAt.toISOString()}>
+                        {formatMoment(record.sentAt)}
+                    </time>
+                </p>
+                <p class="flex flex-wrap gap-x-3">
+                    {record.isMinor && <Flag>{flags.minor}</Flag>}
+                    {record.sentBefore && <Flag>{flags.sentBefore}</Flag>}
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 max-sm:w-full">
+                {
+                    whatsapp && (
+                        <ButtonLink
+                            href={whatsapp}
+                            size="compact"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-whatsapp
+                            data-in_review={whatsappFor("in_review")}
+                            data-approved={whatsappFor("approved")}
+                            data-rejected={whatsappFor("rejected")}
+                            class="gap-2 max-sm:grow"
+                        >
+                            <MessageIcon class="size-5" aria-hidden="true" />
+                            {data.whatsapp.label}
+                        </ButtonLink>
+                    )
+                }
+                <PrintButton look="soft" class="max-sm:grow">
+                    {data.print}
+                </PrintButton>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-end gap-x-4.5 gap-y-2">
+            <dl>
+                <dt class="text-sm text-muted-foreground">{facts.cpf[0]}</dt>
+                <dd
+                    data-cpf
+                    class="text-[1.75rem] leading-tight font-semibold tabular-nums"
+                >
+                    {facts.cpf[1]}
+                </dd>
+            </dl>
+            {
+                record.cpf && (
+                    <button
+                        type="button"
+                        data-copy
+                        data-done={data.copyCpf.done}
+                        data-failed={data.copyCpf.failed}
+                        data-needs-script
+                        hidden
+                        class={cn(
+                            buttonVariants({ look: "soft", size: "compact" }),
+                            "gap-2"
+                        )}
+                    >
+                        <CopyIcon class="size-5" aria-hidden="true" />
+                        <span aria-live="polite">{data.copyCpf.label}</span>
+                    </button>
+                )
+            }
+        </div>
+    </div>
+
+    <section aria-labelledby="review-title" class={block}>
+        <h2 id="review-title" class={subtitle}>{review.status}</h2>
+        {/* Apart from the other one, where Enter would press this button. */}
+        <form id="reopen" method="post" action={href}></form>
+        <form
+            method="post"
+            action={href}
+            autocomplete="off"
+            class="mt-3.5"
+            data-review
+            data-status={status}
+            data-auto={review.auto}
+            data-saving={review.saving}
+            data-saved={review.saved}
+            data-failed={review.failed}
+        >
+            <fieldset
+                aria-labelledby="review-title"
+                class="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1"
+            >
+                {
+                    options.map(([value, color]) => (
+                        <label
+                            class:list={[
+                                "relative grid min-h-11.5 cursor-pointer place-items-center rounded-xl px-2 text-[0.9375rem] font-semibold whitespace-nowrap hover:bg-background/60 has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+                                color,
+                            ]}
+                        >
+                            <input
+                                type="radio"
+                                name="status"
+                                value={value}
+                                checked={value === status}
+                                class="absolute inset-0 size-full cursor-pointer opacity-0"
+                            />
+                            {statuses[value]}
+                        </label>
+                    ))
+                }
+            </fieldset>
+            <div class="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
+                <p
+                    role="status"
+                    tabindex="-1"
+                    class="data-failed:font-semibold data-failed:text-destructive"
+                >
+                    {isSaved && review.saved}
+                </p>
+                <button type="button" hidden data-retry class={quiet}>
+                    {review.retry}
+                </button>
+                <button
+                    form="reopen"
+                    name="status"
+                    value="in_review"
+                    hidden={status === "in_review"}
+                    data-reopen
+                    class={quiet}
+                >
+                    {review.reopen}
+                </button>
+            </div>
+            <div>
+                <label for="note" class="font-semibold">{review.note}</label>
+                {
+                    /* The first line break of a textarea is dropped by the browser. */
+                }
+                <textarea
+                    id="note"
+                    name="note"
+                    rows="4"
+                    maxlength={NOTE_MAX}
+                    placeholder={review.noteHint}
+                    class="mt-1.5 block w-full rounded-xl border border-muted-foreground p-3 placeholder:text-muted-foreground"
+                    set:text={`\n${record.note}`}
+                />
+            </div>
+            <button
+                type="submit"
+                data-without-script
+                class={cn(buttonVariants(), "mt-4")}
+            >
+                {review.submit}
+            </button>
+        </form>
+        {
+            isEnding && (
+                <dialog
+                    data-unapproval
+                    aria-labelledby="unapproval-title"
+                    class="m-auto w-[min(30rem,100%-2rem)] rounded-3xl p-6 text-foreground backdrop:bg-chrome/60"
+                >
+                    <h2 id="unapproval-title" class={subtitle}>
+                        {unapproval.title}
+                    </h2>
+                    <p class="mt-3">{unapproval.warning}</p>
+                    <form
+                        method="dialog"
+                        class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"
+                    >
+                        <button class={buttonVariants({ size: "compact" })}>
+                            {unapproval.cancel}
+                        </button>
+                        <button value="confirm" class={quiet}>
+                            {unapproval.confirm}
+                        </button>
+                    </form>
+                </dialog>
+            )
+        }
+    </section>
+
+    <div class="grid gap-3.5 xl:grid-cols-2">
+        <section aria-labelledby="contact-title" class={block}>
+            <h2 id="contact-title" class:list={[subtitle, "mb-3.5"]}>
+                {data.contactTitle}
+            </h2>
+            <Facts items={facts.contact} class="grid-cols-2" />
+        </section>
+        <section aria-labelledby="answers-title" class={block}>
+            <h2 id="answers-title" class:list={[subtitle, "mb-3.5"]}>
+                {data.answersTitle}
+            </h2>
+            <Facts items={facts.answers} class="grid-cols-2" />
+        </section>
+    </div>
+
+    {
+        record.others.length > 0 && (
+            <section aria-labelledby="others-title" class={block}>
+                <h2 id="others-title" class={subtitle}>
+                    {data.others}
+                </h2>
+                <ul class="mt-2">
+                    {record.others.map((other) => (
+                        <li>
+                            <a
+                                href={`/painel/cadastros/${other.id}`}
+                                data-open
+                                class="flex min-h-11 items-center underline underline-offset-4"
+                            >
+                                {formatMoment(other.sentAt)} ·{" "}
+                                {statuses[other.status]}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        )
+    }
+
+    <div class="flex flex-wrap items-center gap-x-4 px-3 pb-2 text-[0.9375rem]">
+        <p data-refresh="deadline">{deadline}</p>
+        <a
+            href={`${href}/excluir`}
+            class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >{deletion.link}</a
+        >
+    </div>
+</div>

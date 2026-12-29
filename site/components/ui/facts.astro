@@ -1,0 +1,29 @@
+---
+import { cn } from "@/lib/utils"
+import type { Fact } from "@/site/lib/panel-record"
+
+/**
+ * Titles and values, side by side. The number of columns comes in `class`.
+ *
+ * ```astro
+ * <Facts items={facts.contact} class="grid-cols-2" />
+ * ```
+ */
+interface Props {
+    items: Fact[]
+    class: string
+}
+
+const { items, class: className } = Astro.props
+---
+
+<dl class={cn("grid gap-x-6 gap-y-3.5", className)}>
+    {
+        items.map(([label, value, isWide]) => (
+            <div class:list={["min-w-0", isWide && "col-span-full"]}>
+                <dt class="text-sm text-muted-foreground">{label}</dt>
+                <dd class="wrap-anywhere whitespace-pre-line">{value}</dd>
+            </div>
+        ))
+    }
+</dl>

@@ -1,0 +1,64 @@
+---
+import { buttonVariants } from "@/lib/button-variants"
+import type { RegistrationRecord } from "@/lib/registration"
+import { formatMoment } from "@/site/lib/panel-format"
+
+/**
+ * Asks before deleting a Cadastro. The answer is a plain form, sent to the same
+ * address.
+ *
+ * ```astro
+ * <RegistrationDeletion
+ *     data={registrationDeletion}
+ *     record={record}
+ *     backHref="/painel/cadastros/1"
+ * />
+ * ```
+ */
+export interface RegistrationDeletionData {
+    title: string
+    sentAt: string
+    warning: string
+    others: string
+    submit: string
+    back: string
+}
+
+interface Props {
+    data: RegistrationDeletionData
+    record: Pick<
+        RegistrationRecord,
+        "firstName" | "lastName" | "sentAt" | "others"
+    >
+    backHref: string
+}
+
+const { data, record, backHref } = Astro.props
+---
+
+<div class="mx-auto w-full max-w-140 space-y-4 island p-6 lg:p-8">
+    <h1 class="text-[clamp(1.75rem,3vw,2.5rem)] tracking-[-0.02em]">
+        {data.title}
+    </h1>
+    <p>
+        <strong class="block wrap-anywhere">
+            {`${record.firstName} ${record.lastName}`}
+        </strong>
+        {`${data.sentAt} `}
+        <time datetime={record.sentAt.toISOString()}>
+            {formatMoment(record.sentAt)}
+        </time>
+    </p>
+    <p>{data.warning}</p>
+    {record.others.length > 0 && <p>{data.others}</p>}
+    <form method="post">
+        <button type="submit" class={buttonVariants()}>{data.submit}</button>
+    </form>
+    <p>
+        <a
+            href={backHref}
+            class="inline-flex min-h-11 items-center underline underline-offset-4"
+            >{data.back}</a
+        >
+    </p>
+</div>

@@ -1,0 +1,375 @@
+---
+import { buttonVariants } from "@/lib/button-variants"
+import type {
+    RegistrationStatus,
+    RegistrationSummary,
+} from "@/lib/registration"
+import { cn } from "@/lib/utils"
+import PrintIcon from "@/site/assets/icons/print.svg"
+import SearchIcon from "@/site/assets/icons/search.svg"
+import Flag from "@/site/components/ui/flag.astro"
+import StatusTag from "@/site/components/ui/status-tag.astro"
+import { SEARCH_MAX } from "@/site/lib/panel-filter"
+import { formatDay } from "@/site/lib/panel-format"
+
+/**
+ * The Cadastros in the order they come, the search, the filter by status and what
+ * to do with the selected ones, or why there are none. What is searched only
+ * travels in forms sent by POST. `workspace.client.js` replaces the part with
+ * `data-results` while the client types or filters.
+ *
+ * ```astro
+ * <RegistrationList
+ *     data={registrationList}
+ *     registrations={registrations}
+ *     status={status}
+ *     search={search}
+ *     isDeleted={isDeleted}
+ * />
+ * ```
+ */
+export interface RegistrationListData {
+    title: string
+    statuses: Record<RegistrationStatus, string>
+    flags: { sentBefore: string; minor: string }
+    filter: { label: string; all: string }
+    search: Record<"label" | "hint" | "submit" | "clear" | "failed", string>
+    selection: {
+        all: string
+        /** Before the name, for screen readers. */
+        one: string
+        count: { one: string; many: string }
+        clear: string
+        print: string
+        export: string
+    }
+    /** Shown right after a deletion. */
+    deleted: string
+    empty: { title: string; description: string }
+    emptyFilter: { title: string; description: string }
+    emptySearch: { title: string; description: string }
+}
+
+interface Props {
+    data: RegistrationListData
+    /** Everything the search finds, in any status. */
+    registrations: RegistrationSummary[]
+    /** The one being shown; all of them when absent. */
+    status?: RegistrationStatus
+    /** What is being searched. */
+    search?: string
+    /** The one open beside the list. */
+    currentId?: string
+    /** A Cadastro has just been deleted. */
+    isDeleted?: boolean
+    class?: string
+}
+
+const {
+    data,
+    registrations,
+    status: current,
+    search,
+    currentId,
+    isDeleted = false,
+    class: className,
+} = Astro.props
+const { title, statuses, flags, filter, selection } = data
+const shown = current
+    ? registrations.filter(({ status }) => status === current)
+    : registrations
+const empty = search
+    ? data.emptySearch
+    : current
+      ? data.emptyFilter
+      : data.empty
+const filters = [["", filter.all], ...Object.entries(statuses)].map(
+    ([status, label]) => ({
+        id: `filter-${status || "all"}`,
+        status,
+        label,
+        count: status
+            ? registrations.filter((each) => each.status === status).length
+            : registrations.length,
+        isCurrent: status === (current ?? ""),
+    })
+)
+const filterClass = (isCurrent: boolean) =>
+    cn(
+        "grid cursor-pointer justify-items-center rounded-lg px-1 py-1 text-sm leading-snug font-semibold hover:bg-muted sm:px-1.5",
+        isCurrent && "bg-chrome text-chrome-foreground hover:bg-chrome"
+    )
+const searchForm = "search-form"
+const selectionForm = "selection-form"
+// Each box is named by this word and by the link: the name is written only once.
+const selectId = "select-word"
+const box = "size-5 accent-chrome"
+---
+
+<aside
+    aria-label={title}
+    class={cn("flex min-h-0 flex-col island lg:overflow-hidden", className)}
+>
+    <form
+        method="post"
+        action="/painel"
+        role="search"
+        id={searchForm}
+        data-list-form
+        class="flex gap-2 px-4 pt-4"
+    >
+        <label for="search" class="sr-only">{data.search.label}</label>
+        <div class="relative grow">
+            <SearchIcon
+                class="pointer-events-none absolute top-3 left-3 size-5"
+                aria-hidden="true"
+            />
+            <input
+                id="search"
+                type="search"
+                name="q"
+                value={search}
+                maxlength={SEARCH_MAX}
+                autocomplete="off"
+                placeholder={data.search.hint}
+                class="min-h-11 w-full rounded-xl bg-muted pr-3 pl-10.5 placeholder:text-foreground/85"
+            />
+        </div>
+        <button
+            type="submit"
+            data-without-script
+            class={buttonVariants({ size: "compact" })}
+        >
+            {data.search.submit}
+        </button>
+    </form>
+    <p
+        data-list-failed
+        role="alert"
+        hidden
+        class="px-5 pt-2 text-sm font-semibold text-destructive"
+    >
+        {data.search.failed}
+    </p>
+    {
+        isDeleted && (
+            <p role="status" class="px-5 pt-3 font-semibold">
+                {data.deleted}
+            </p>
+        )
+    }
+    <div data-results class="flex min-h-0 grow flex-col">
+        <input
+            type="hidden"
+            name="status"
+            value={current}
+            form={searchForm}
+            disabled={!current}
+        />
+        <nav aria-label={filter.label} class="px-2 pt-2">
+            {/* By POST with a search on, which cannot go to the address. */}
+            <form
+                method={search ? "post" : "get"}
+                action="/painel"
+                data-list-form
+            >
+                {search && <input type="hidden" name="q" value={search} />}
+                <ul class="flex justify-between">
+                    {
+                        filters.map((each) => (
+                            <li>
+                                <button
+                                    type="submit"
+                                    id={each.id}
+                                    name="status"
+                                    value={each.status}
+                                    aria-current={
+                                        each.isCurrent ? "page" : undefined
+                                    }
+                                    class={filterClass(each.isCurrent)}
+                                >
+                                    {each.label}
+                                    <span
+                                        data-count={each.status}
+                                        class="font-normal"
+                                    >
+                                        {each.count}
+                                    </span>
+                                </button>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </form>
+        </nav>
+        {
+            shown.length === 0 ? (
+                <div class="space-y-3 px-5 py-8">
+                    <h2 class="text-xl">{empty.title}</h2>
+                    <p>{empty.description}</p>
+                    {search && (
+                        <p>
+                            <a
+                                href={
+                                    current
+                                        ? `/painel?status=${current}`
+                                        : "/painel"
+                                }
+                                data-clear-search
+                                class="inline-flex min-h-11 items-center underline underline-offset-4"
+                            >
+                                {data.search.clear}
+                            </a>
+                        </p>
+                    )}
+                </div>
+            ) : (
+                <>
+                    <span id={selectId} hidden>
+                        {selection.one}
+                    </span>
+                    <label
+                        data-needs-script
+                        hidden
+                        class="mx-4 flex min-h-11 cursor-pointer items-center gap-3 border-b border-border pl-3 text-[0.9375rem] font-semibold"
+                    >
+                        <input
+                            type="checkbox"
+                            id="select-all"
+                            data-select-all
+                            class={box}
+                        />
+                        {`${selection.all} (${shown.length})`}
+                    </label>
+                    <ul
+                        data-rows
+                        class="grow px-2 py-1.5 lg:min-h-0 lg:overflow-y-auto"
+                    >
+                        {shown.map(
+                            ({
+                                id,
+                                name,
+                                city,
+                                sentAt,
+                                status,
+                                sentBefore,
+                                isMinor,
+                            }) => (
+                                <li class="flex rounded-xl hover:bg-muted/50 has-aria-[current=page]:bg-muted">
+                                    <label class="grid w-13 shrink-0 cursor-pointer place-items-center pl-2">
+                                        <input
+                                            type="checkbox"
+                                            name="id"
+                                            id={`select-${id}`}
+                                            value={id}
+                                            form={selectionForm}
+                                            aria-labelledby={`${selectId} name-${id}`}
+                                            class={box}
+                                        />
+                                    </label>
+                                    <a
+                                        href={`/painel/cadastros/${id}`}
+                                        data-open
+                                        id={`open-${id}`}
+                                        aria-current={
+                                            id === currentId
+                                                ? "page"
+                                                : undefined
+                                        }
+                                        class="grid grow grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-xl py-2.5 pr-3.5"
+                                    >
+                                        <span
+                                            id={`name-${id}`}
+                                            class="font-semibold wrap-anywhere"
+                                        >
+                                            {name}
+                                        </span>
+                                        <time
+                                            datetime={sentAt.toISOString()}
+                                            class="justify-self-end text-sm"
+                                        >
+                                            {formatDay(sentAt)}
+                                        </time>
+                                        <span class="text-sm wrap-anywhere">
+                                            {city}
+                                        </span>
+                                        <StatusTag
+                                            status={status}
+                                            id={`status-${id}`}
+                                            class="justify-self-end"
+                                        >
+                                            {statuses[status]}
+                                        </StatusTag>
+                                        {(isMinor || sentBefore) && (
+                                            <span class="col-span-full flex flex-wrap gap-x-3">
+                                                {isMinor && (
+                                                    <Flag>{flags.minor}</Flag>
+                                                )}
+                                                {sentBefore && (
+                                                    <Flag>
+                                                        {flags.sentBefore}
+                                                    </Flag>
+                                                )}
+                                            </span>
+                                        )}
+                                    </a>
+                                </li>
+                            )
+                        )}
+                    </ul>
+                    <form
+                        method="post"
+                        id={selectionForm}
+                        data-selection
+                        data-one={selection.count.one}
+                        data-many={selection.count.many}
+                        data-print-label={selection.print}
+                        class="sticky bottom-2.5 mx-2.5 mb-2.5 rounded-2xl bg-chrome p-2.5 text-chrome-foreground lg:static"
+                    >
+                        <p
+                            data-needs-script
+                            hidden
+                            class="mb-1.5 flex items-center justify-between px-2"
+                        >
+                            <span data-selected aria-live="polite" />
+                            <button
+                                type="button"
+                                data-clear-selection
+                                class="min-h-9 font-semibold underline underline-offset-4"
+                            >
+                                {selection.clear}
+                            </button>
+                        </p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button
+                                type="submit"
+                                formaction="/painel/imprimir"
+                                formtarget="_blank"
+                                class={cn(
+                                    buttonVariants({ size: "compact" }),
+                                    "grow basis-0 gap-2"
+                                )}
+                            >
+                                <PrintIcon class="size-5" aria-hidden="true" />
+                                <span data-print-count>{selection.print}</span>
+                            </button>
+                            <button
+                                type="submit"
+                                formaction="/painel/exportar"
+                                class={cn(
+                                    buttonVariants({
+                                        look: "soft",
+                                        size: "compact",
+                                    }),
+                                    "grow basis-0"
+                                )}
+                            >
+                                {selection.export}
+                            </button>
+                        </div>
+                    </form>
+                </>
+            )
+        }
+    </div>
+</aside>

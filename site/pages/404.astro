@@ -1,0 +1,9 @@
+---
+import MessageTop from "@/site/components/sections/message-top.astro"
+import { content, metadata } from "@/site/data/not-found.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout {...metadata}>
+    <MessageTop data={content} />
+</BaseLayout>

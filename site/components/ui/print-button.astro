@@ -1,0 +1,31 @@
+---
+import PrintIcon from "@/site/assets/icons/print.svg"
+import { buttonVariants } from "@/lib/button-variants"
+import { cn } from "@/lib/utils"
+import type { VariantProps } from "class-variance-authority"
+
+/**
+ * Opens the print dialog of the browser. Without JavaScript it stays hidden. The
+ * text comes in the slot.
+ *
+ * ```astro
+ * <PrintButton look="soft">Imprimir</PrintButton>
+ * ```
+ */
+interface Props extends VariantProps<typeof buttonVariants> {
+    class?: string
+}
+
+const { look, size = "compact", class: className } = Astro.props
+---
+
+<button
+    type="button"
+    data-print
+    data-needs-script
+    hidden
+    class={cn(buttonVariants({ look, size }), "gap-2", className)}
+>
+    <PrintIcon class="size-5" aria-hidden="true" />
+    <slot />
+</button>

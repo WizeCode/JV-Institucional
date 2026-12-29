@@ -1,0 +1,61 @@
+---
+import Photo, { type PhotoData } from "@/site/components/ui/photo.astro"
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+
+/**
+ * Who is behind the company, with a tall photo and the numbers.
+ *
+ * ```astro
+ * <Founder data={content} />
+ * ```
+ */
+export interface FounderData {
+    title: string
+    photo: PhotoData
+    paragraphs: string[]
+    numbers: { label: string; value: string }[]
+}
+
+interface Props {
+    data: FounderData
+}
+
+const { title, photo, paragraphs, numbers } = Astro.props.data
+---
+
+<section class="overflow-x-clip bg-panel text-chrome-foreground">
+    <div
+        class="content-width grid items-center gap-[clamp(1.75rem,6vw,5.625rem)] pb-14 lg:grid-cols-2 lg:pb-0"
+    >
+        <div
+            class="mx-[calc(50%-50vw)] h-[112vw] lg:mx-0 lg:h-[clamp(26.25rem,54vw,43.75rem)]"
+        >
+            <Photo
+                data={photo}
+                sizes="(min-width: 51.3125rem) min(45vw, 37rem), 100vw"
+            />
+        </div>
+        <div class="max-lg:text-center max-lg:text-balance">
+            <SectionHeading>{title}</SectionHeading>
+            {
+                paragraphs.map((paragraph) => (
+                    <p class="mt-5 text-[1.1875rem]">{paragraph}</p>
+                ))
+            }
+            <dl
+                class="mt-8.5 grid grid-cols-[repeat(2,auto)] justify-start gap-x-13 gap-y-5 max-lg:justify-center"
+            >
+                {
+                    numbers.map(({ label, value }) => (
+                        <div class="flex flex-col-reverse justify-end">
+                            <dt>{label}</dt>
+                            <dd class="text-[2.375rem] leading-[1.1] font-semibold text-primary">
+                                {value}
+                            </dd>
+                        </div>
+                    ))
+                }
+            </dl>
+        </div>
+    </div>
+</section>

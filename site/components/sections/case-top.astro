@@ -1,0 +1,59 @@
+---
+import type { Link } from "@/lib/link"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+import JewelryCase, {
+    type JewelryCaseData,
+} from "@/site/components/ui/jewelry-case.astro"
+import TextLink from "@/site/components/ui/text-link.astro"
+
+/**
+ * Dark top of a page, right under the header, with the case that opens beside the
+ * message.
+ *
+ * ```astro
+ * <CaseTop data={content} />
+ * ```
+ */
+export interface CaseTopData {
+    title: string
+    description: string
+    action: Link
+    secondaryLink: Link
+    jewelryCase: JewelryCaseData
+}
+
+interface Props {
+    data: CaseTopData
+}
+
+const { title, description, action, secondaryLink, jewelryCase } =
+    Astro.props.data
+---
+
+<section class="overflow-x-clip bg-chrome text-chrome-foreground">
+    <div
+        class="content-width grid items-center gap-3 pt-[clamp(1.5rem,4vw,3.5rem)] pb-[clamp(3rem,7vw,6rem)] lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1fr)] lg:gap-[clamp(1.75rem,5vw,4.75rem)]"
+    >
+        <div class="max-lg:text-center max-lg:text-balance">
+            <h1
+                class="text-[clamp(2.25rem,5.1vw,4.375rem)] tracking-[-0.02em] wrap-break-word"
+            >
+                {title}
+            </h1>
+            <p
+                class="mt-6 mb-8 max-w-[40ch] text-xl text-chrome-muted max-lg:mx-auto"
+            >
+                {description}
+            </p>
+            <div
+                class="flex flex-wrap items-center gap-x-6.5 gap-y-3 max-lg:justify-center"
+            >
+                <ButtonLink href={action.href}>{action.label}</ButtonLink>
+                <TextLink href={secondaryLink.href}>
+                    {secondaryLink.label}
+                </TextLink>
+            </div>
+        </div>
+        <JewelryCase data={jewelryCase} />
+    </div>
+</section>

@@ -1,0 +1,31 @@
+---
+import type { Link } from "@/lib/link"
+import PageTop from "@/site/components/sections/page-top.astro"
+import ButtonLink from "@/site/components/ui/button-link.astro"
+
+/**
+ * Top of a page with a short message and one thing to do.
+ *
+ * ```astro
+ * <MessageTop data={content} />
+ * ```
+ */
+export interface MessageTopData {
+    title: string
+    description: string
+    link: Link
+}
+
+interface Props {
+    data: MessageTopData
+}
+
+const { title, description, link } = Astro.props.data
+---
+
+<PageTop title={title}>
+    <p class="mt-6 mb-8 max-w-[40ch] text-xl text-chrome-muted max-lg:mx-auto">
+        {description}
+    </p>
+    <ButtonLink href={link.href}>{link.label}</ButtonLink>
+</PageTop>

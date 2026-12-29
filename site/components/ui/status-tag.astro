@@ -1,0 +1,40 @@
+---
+import type { HTMLAttributes } from "astro/types"
+import { cva } from "class-variance-authority"
+import type { RegistrationStatus } from "@/lib/registration"
+import { cn } from "@/lib/utils"
+
+/**
+ * Status of a Cadastro, in its color. The text comes in the slot.
+ *
+ * ```astro
+ * <StatusTag status="new">Nova</StatusTag>
+ * ```
+ */
+interface Props extends HTMLAttributes<"span"> {
+    status: RegistrationStatus
+}
+
+const variants = cva(
+    "inline-block rounded-full px-2.5 py-0.5 text-[0.8125rem] leading-normal font-semibold whitespace-nowrap",
+    {
+        variants: {
+            status: {
+                new: "bg-status-new text-chrome",
+                in_review:
+                    "bg-status-in-review text-status-in-review-foreground",
+                approved: "bg-chrome text-chrome-foreground",
+                rejected: "bg-status-rejected text-status-rejected-foreground",
+            },
+        },
+    }
+)
+
+const { status, class: className, ...props } = Astro.props
+---
+
+<span
+    data-status={status}
+    class={cn(variants({ status }), className)}
+    {...props}><slot /></span
+>

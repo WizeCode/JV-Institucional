@@ -1,0 +1,66 @@
+---
+import type { Link } from "@/lib/link"
+import Photo, { type PhotoData } from "@/site/components/ui/photo.astro"
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+import TextLink from "@/site/components/ui/text-link.astro"
+
+/**
+ * Five photos, two large and three small, with a link to see more.
+ *
+ * ```astro
+ * <PhotoMosaic data={content} />
+ * ```
+ */
+export interface PhotoMosaicData {
+    /** Name of the section in the address. */
+    id: string
+    title: string
+    link: Link
+    /** The first two are the large ones. */
+    photos: [PhotoData, PhotoData, PhotoData, PhotoData, PhotoData]
+}
+
+interface Props {
+    data: PhotoMosaicData
+}
+
+const { id, title, link, photos } = Astro.props.data
+const full = "col-span-6 aspect-5/4"
+const half = "col-span-3 aspect-3/4"
+const LARGE = {
+    class: `${full} lg:col-span-3`,
+    sizes: "(min-width: 51.3125rem) min(45vw, 39rem), 92vw",
+}
+const SMALL = {
+    class: `${half} lg:col-span-2`,
+    sizes: "(min-width: 51.3125rem) min(30vw, 26rem), 46vw",
+}
+const LAST = {
+    class: `${full} lg:col-span-2 lg:aspect-3/4`,
+    sizes: "(min-width: 51.3125rem) min(30vw, 26rem), 92vw",
+}
+const PLACES = [LARGE, LARGE, SMALL, SMALL, LAST]
+---
+
+<section id={id} class="content-width py-[clamp(3.75rem,8vw,7.5rem)]">
+    <div
+        class="mb-8 flex flex-wrap items-end justify-between gap-x-7.5 gap-y-4 max-lg:justify-center"
+    >
+        <SectionHeading>{title}</SectionHeading>
+        <TextLink href={link.href}>{link.label}</TextLink>
+    </div>
+    <div class="grid grid-cols-6 gap-3">
+        {
+            photos.map((photo, index) => (
+                <div
+                    class:list={[
+                        "overflow-hidden rounded-2xl",
+                        PLACES[index].class,
+                    ]}
+                >
+                    <Photo data={photo} sizes={PLACES[index].sizes} />
+                </div>
+            ))
+        }
+    </div>
+</section>

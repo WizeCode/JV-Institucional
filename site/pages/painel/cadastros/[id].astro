@@ -1,0 +1,60 @@
+---
+import { reviewChangeSchema } from "@/lib/registration/schema"
+import RegistrationMissing from "@/site/components/sections/registration-missing.astro"
+import RegistrationRecord from "@/site/components/sections/registration-record.astro"
+import PanelWorkspace from "@/site/components/templates/panel-workspace.astro"
+import {
+    metadata,
+    panelWorkspace,
+    refusals,
+    registrationList,
+    registrationMissing,
+    registrationRecord,
+} from "@/site/data/panel.data"
+import PanelLayout from "@/site/layouts/panel-layout.astro"
+
+export const prerender = false
+
+const { store } = Astro.locals.panel
+const { id = "" } = Astro.params
+
+if (Astro.request.method === "POST") {
+    const form = await Astro.request.formData().catch(() => new FormData())
+    // Only what changed comes, so that an old tab does not undo the rest.
+    const review = reviewChangeSchema.safeParse(Object.fromEntries(form))
+    if (!review.success) return new Response(refusals.invalid, { status: 400 })
+    // Reading the page again after saving does not send the form twice.
+    if (await store.review(id, review.data))
+        return Astro.redirect(`/painel/cadastros/${id}?salvo`, 303)
+}
+
+// Before reading, so that the page already shows it as seen.
+if (Astro.request.method === "GET") await store.markSeen(id)
+const [record, registrations] = await Promise.all([
+    store.find(id),
+    store.list(),
+])
+if (!record) Astro.response.status = 404
+---
+
+<PanelLayout {...metadata}>
+    <PanelWorkspace
+        data={panelWorkspace}
+        list={registrationList}
+        registrations={registrations}
+        currentId={id}
+    >
+        {
+            record ? (
+                <RegistrationRecord
+                    data={registrationRecord}
+                    record={record}
+                    href={`/painel/cadastros/${id}`}
+                    isSaved={Astro.url.searchParams.has("salvo")}
+                />
+            ) : (
+                <RegistrationMissing data={registrationMissing} />
+            )
+        }
+    </PanelWorkspace>
+</PanelLayout>

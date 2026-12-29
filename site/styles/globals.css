@@ -1,0 +1,107 @@
+@import "tailwindcss" source("../..");
+
+@theme inline {
+    /* Where the desktop layout takes over, as in the approved prototype. */
+    --breakpoint-lg: 51.3125rem;
+
+    --font-sans: var(--font-gabarito);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-chrome: var(--chrome);
+    --color-chrome-foreground: var(--chrome-foreground);
+    --color-chrome-muted: var(--chrome-muted);
+    --color-panel: var(--panel);
+    --color-muted: var(--muted);
+    --color-accent: var(--accent);
+    --color-border: var(--border);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-destructive: var(--destructive);
+    --color-ring: var(--ring);
+    --color-status-new: var(--status-new);
+    --color-status-in-review: var(--status-in-review);
+    --color-status-in-review-foreground: var(--status-in-review-foreground);
+    --color-status-rejected: var(--status-rejected);
+    --color-status-rejected-foreground: var(--status-rejected-foreground);
+}
+
+:root {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #12353a;
+    /* Brand turquoise. White text on it cannot be read: always use the dark one. */
+    --primary: #5fd9d9;
+    --primary-foreground: #0b4448;
+    --primary-hover: #8ce8e6;
+    /* Dark jade: header and top of the pages. */
+    --chrome: #0b4448;
+    --chrome-foreground: #ffffff;
+    --chrome-muted: #d5f0ee;
+    /* A lighter jade, for a dark block that is not the top of the page. */
+    --panel: #12595c;
+    --muted: #e2f6f5;
+    /* Teal, not the brand turquoise: readable on white and under white text. */
+    --accent: #16807f;
+    --border: #bfdedc;
+    /* Placeholders, field borders and secondary text. */
+    --muted-foreground: #567378;
+    /* Errors. */
+    --destructive: #b3261e;
+    --ring: #e0699a;
+
+    /* Status of a Cadastro, in the Painel. The approved one uses the chrome. */
+    --status-new: #c9f3f1;
+    --status-in-review: #f8ebc8;
+    --status-in-review-foreground: #5c3f10;
+    --status-rejected: #f3e1de;
+    --status-rejected-foreground: #7a3b3a;
+
+    /* The drawn case: shell, velvet and golden metal. */
+    --case-shell: #4fc3c5;
+    --case-shell-light: #7fe0df;
+    --case-shell-edge: #b9f1ef;
+    --case-shell-dark: #0d5a5e;
+    --case-velvet: #1c7470;
+    --case-velvet-light: #2a918a;
+    --case-velvet-dark: #0c4b4a;
+    --case-logo: #a9f0ec;
+    --case-shadow: #021d1f;
+    --case-metal: #c79a4b;
+    --case-metal-light: #f4e2b4;
+    --case-metal-dark: #8d6424;
+}
+
+@layer base {
+    html {
+        @apply font-sans;
+    }
+    body {
+        @apply bg-background text-[1.0625rem] leading-[1.6] text-foreground;
+    }
+    h1,
+    h2,
+    h3 {
+        @apply leading-[1.06] font-semibold text-balance;
+    }
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+    :focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 3px;
+    }
+}
+
+/* Side margins and maximum width of the content, the same on every page. */
+@utility content-width {
+    width: min(77.5rem, 100% - clamp(2rem, 8vw, 7rem));
+    margin-inline: auto;
+}
+
+/* A block of the Painel, loose over the turquoise. On paper it is only its text. */
+@utility island {
+    @apply rounded-3xl bg-background shadow-lg shadow-chrome/8 print:rounded-none print:shadow-none;
+}
