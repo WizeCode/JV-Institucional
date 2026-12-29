@@ -98,6 +98,7 @@ diferença; se difere sem querer, corrija o site.
 | `formulario` | WordPress, lido do mesmo jeito em dezembro de 2026 |
 | `home`, `header`, `footer` | versão A do protótipo aprovado |
 | `home-faq` | versão A do protótipo aprovado: as perguntas e respostas, todas abertas |
+| `revender-semijoias`, `showroom`, `semijoia-ou-bijuteria` | páginas novas, sem versão no WordPress: o texto aprovado pelo Pedro com as respostas da cliente |
 
 ### Como ligar a comparação de uma página
 
@@ -154,6 +155,7 @@ As que não são texto, e por isso não aparecem nessa lista:
 | Na home, o botão da Maleta fica abaixo do desenho, e não sobre a sombra | ele encostava na alça em telas pequenas |
 | No formulário, o exemplo de e-mail é fictício | o do WordPress era um endereço real |
 | Título e descrição de busca da home, da Coleção e do Formulário, e a descrição da Política, são novos | os do WordPress não diziam o que a empresa faz, e o da Política vinha cortado (pedido do Pedro) |
+| Há três páginas que o WordPress não tinha, com links no rodapé | trazer quem procura como revender semijoias (pedido do Pedro) |
 | O telefone da Política não é diferença | o texto do WordPress não cita telefone |
 
 ## CI

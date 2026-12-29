@@ -50,6 +50,14 @@ export const footer: FooterData = {
             href: siteContact.address.href,
         },
     ],
+    pages: {
+        label: "Mais páginas",
+        links: [
+            { label: "Como revender semijoias", href: "/revender-semijoias" },
+            { label: "Showroom e cidades atendidas", href: "/showroom" },
+            { label: "Semijoia ou bijuteria", href: "/semijoia-ou-bijuteria" },
+        ],
+    },
     copyright: "© 2026 JadeVine Semijoias.",
     credit: {
         before: "Desenvolvido por",
