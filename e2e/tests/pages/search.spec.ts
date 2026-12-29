@@ -7,6 +7,9 @@ const PUBLIC_PAGES = [
     "/colecao",
     "/formulario",
     "/politica-de-privacidade",
+    "/revender-semijoias",
+    "/semijoia-ou-bijuteria",
+    "/showroom",
 ]
 /** What answers on the WordPress site today, or leads to it. */
 const OLD_SITEMAPS = [

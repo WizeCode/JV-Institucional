@@ -1,0 +1,29 @@
+---
+import ClosingCall from "@/site/components/sections/closing-call.astro"
+import CommissionTiers from "@/site/components/sections/commission-tiers.astro"
+import Faq from "@/site/components/sections/faq.astro"
+import MessageTop from "@/site/components/sections/message-top.astro"
+import Steps from "@/site/components/sections/steps.astro"
+import TextBlock from "@/site/components/sections/text-block.astro"
+import {
+    closing,
+    commission,
+    comparison,
+    faq,
+    metadata,
+    review,
+    steps,
+    top,
+} from "@/site/data/resell.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout {...metadata} canonical="/revender-semijoias">
+    <MessageTop data={top} />
+    <Steps data={steps} />
+    <CommissionTiers data={commission} />
+    <TextBlock data={comparison} />
+    <TextBlock data={review} />
+    <Faq data={faq} />
+    <ClosingCall data={closing} />
+</BaseLayout>

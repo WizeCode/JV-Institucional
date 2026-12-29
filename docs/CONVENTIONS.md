@@ -74,6 +74,9 @@ Nas outras páginas, o texto é idêntico ao do WordPress, com os erros conhecid
 correção de texto é outro trabalho, pedido pela cliente. O que muda de propósito é
 declarado no teste (`docs/TESTING.md`).
 
+As páginas que o WordPress não tinha (`/revender-semijoias`, `/showroom` e
+`/semijoia-ou-bijuteria`) só afirmam o que a cliente confirmou.
+
 ## 5. Variante ou componente novo? O teste do CVA
 
 > **Se a variação cabe num `cva()`, é uma variante. Se não cabe, é um componente

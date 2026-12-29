@@ -1,0 +1,45 @@
+---
+import type { Link } from "@/lib/link"
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+import TextLink from "@/site/components/ui/text-link.astro"
+
+/**
+ * Title on one side and the text on the other, with a list and a link when
+ * there is one. Two in a row share the same columns.
+ *
+ * ```astro
+ * <TextBlock data={content} />
+ * ```
+ */
+export interface TextBlockData {
+    title: string
+    paragraphs: string[]
+    list?: string[]
+    link?: Link
+}
+
+interface Props {
+    data: TextBlockData
+}
+
+const { title, paragraphs, list, link } = Astro.props.data
+---
+
+<section
+    class="content-width grid gap-x-[clamp(1.75rem,6vw,5.625rem)] gap-y-6 py-[clamp(2.5rem,5vw,4.5rem)] lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)]"
+>
+    <SectionHeading>{title}</SectionHeading>
+    <div class="max-w-[62ch] space-y-4">
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {
+            list && (
+                <ul class="list-disc space-y-3 pl-5 marker:text-primary">
+                    {list.map((item) => (
+                        <li class="pl-1">{item}</li>
+                    ))}
+                </ul>
+            )
+        }
+        {link && <TextLink href={link.href}>{link.label}</TextLink>}
+    </div>
+</section>
