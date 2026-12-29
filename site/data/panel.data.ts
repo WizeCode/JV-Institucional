@@ -86,11 +86,11 @@ export const registrationRecord: RegistrationRecordData = {
         label: "WhatsApp",
         messages: {
             in_review:
-                "Olá, {nome}! Aqui é da JadeVine Semijoias. Recebemos o seu cadastro para revender as nossas peças, e ele está em análise. Assim que terminarmos, avisamos você por aqui. Se tiver alguma dúvida, é só responder esta mensagem.",
+                "Olá, {nome}! Aqui é a Fernanda da JadeVine Semijoias. Recebemos o seu cadastro para revender as nossas peças, e ele está em análise. Assim que terminarmos, avisamos você por aqui. Se tiver alguma dúvida, é só responder esta mensagem.",
             approved:
-                "Olá, {nome}! Aqui é da JadeVine Semijoias. Temos uma ótima notícia: o seu cadastro foi aprovado! Podemos combinar por aqui os próximos passos para você receber a sua maleta?",
+                "Olá, {nome}! Aqui é a Fernanda da JadeVine Semijoias. Temos uma ótima notícia: o seu cadastro foi aprovado! Podemos combinar por aqui os próximos passos para você receber a sua maleta?",
             rejected:
-                "Olá, {nome}! Aqui é da JadeVine Semijoias. Agradecemos o seu interesse em revender as nossas peças. Neste momento, não vamos seguir com o seu cadastro. Desejamos muito sucesso para você!",
+                "Olá, {nome}! Aqui é a Fernanda da JadeVine Semijoias. Agradecemos o seu interesse em revender as nossas peças. Neste momento, não vamos seguir com o seu cadastro. Desejamos muito sucesso para você!",
         },
     },
     print: "Imprimir",
