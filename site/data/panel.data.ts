@@ -82,7 +82,17 @@ const back = { label: "Voltar aos Cadastros", href: "/painel" }
 
 export const registrationRecord: RegistrationRecordData = {
     sentAt: "Enviado em",
-    whatsapp: "WhatsApp",
+    whatsapp: {
+        label: "WhatsApp",
+        messages: {
+            in_review:
+                "Olá, {nome}! Aqui é da JadeVine Semijoias. Recebemos o seu cadastro para revender as nossas peças, e ele está em análise. Assim que terminarmos, avisamos você por aqui. Se tiver alguma dúvida, é só responder esta mensagem.",
+            approved:
+                "Olá, {nome}! Aqui é da JadeVine Semijoias. Temos uma ótima notícia: o seu cadastro foi aprovado! Podemos combinar por aqui os próximos passos para você receber a sua maleta?",
+            rejected:
+                "Olá, {nome}! Aqui é da JadeVine Semijoias. Agradecemos o seu interesse em revender as nossas peças. Neste momento, não vamos seguir com o seu cadastro. Desejamos muito sucesso para você!",
+        },
+    },
     print: "Imprimir",
     copyCpf: { label: "Copiar CPF", done: "CPF copiado", failed: "Não copiou" },
     contactTitle: "Contato e endereço",
@@ -104,17 +114,16 @@ export const registrationRecord: RegistrationRecordData = {
     },
     answers: { yes: "Sim", no: "Não", missing: "Não informado" },
     review: {
-        title: "Análise",
         status: "Status",
         note: "Observação",
         noteHint: "Só quem usa o Painel vê.",
         submit: "Salvar",
-        saved: "Análise salva.",
+        saved: "Salvo.",
         auto: "O que você muda aqui é salvo sozinho.",
         saving: "Salvando…",
         failed: "Não salvou. O que você escreveu continua aqui: confira a internet e tente de novo. Se continuar, abra o Painel em outra aba para entrar outra vez, sem fechar esta.",
         retry: "Tentar de novo",
-        undo: "Voltar para",
+        reopen: "Voltar para Em análise",
     },
     deletion: {
         deadline: "Se não for aprovado, será apagado sozinho a partir de",

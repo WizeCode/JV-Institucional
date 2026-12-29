@@ -49,9 +49,12 @@ export type RegistrationData = z.output<typeof registrationSchema>
 
 export const NOTE_MAX = 5000
 
+export const statusSchema = z.enum(["new", "in_review", "approved", "rejected"])
+
 /** What the Painel sends to save the Análise. */
-export const reviewSchema = z.object({
-    status: z.enum(["new", "in_review", "approved", "rejected"]),
+const reviewSchema = z.object({
+    // Only opening the Cadastro takes it out of `new`, and nothing takes it back.
+    status: statusSchema.exclude(["new"]),
     // A form sends each line break as two characters; the field counts one.
     note: z
         .string()

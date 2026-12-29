@@ -68,13 +68,25 @@ A lista fecha para focar em uma ficha.
 ## Análise
 
 `/painel/cadastros/<id>` é a ficha: os dados da Candidata, o WhatsApp dela, o status e a
-Observação. O status vai de qualquer um para qualquer outro.
+Observação.
+
+**Status:** todo Cadastro chega como nova. Abrir a ficha o passa sozinho para em análise,
+o que separa os vistos dos não vistos, e nada o devolve a nova. À mão, a cliente só marca
+Aprovada ou Recusada; "Voltar para Em análise" desfaz a marcação, na hora ou depois.
+
+- É a visita à ficha que grava (`markSeen`), e vale para quem quer que entre no Painel. Ver a
+  lista, imprimir ou baixar não conta.
+- É a única mudança feita por um `GET`: um link de fora só conseguiria marcar um Cadastro
+  como visto.
+
+**WhatsApp:** o botão abre a conversa com a mensagem do status marcado, que dá para editar
+antes de enviar. Os textos estão em `panel.data.ts`; `{nome}` vira o primeiro nome. A de
+recusa não diz o motivo nem cita crédito.
 
 **Salvamento automático:** o status é salvo no clique, e a Observação, quando a digitação
 para, ao sair do campo e ao sair da página (`site/lib/review.client.js`).
 
 - Vai só o que mudou, para uma aba antiga não desfazer o que outra salvou.
-- A cada mudança de status, um botão volta para o anterior.
 - Se não salvar, a ficha avisa, mantém o texto e oferece tentar de novo; o navegador
   pergunta antes de sair. O texto não é guardado no aparelho.
 - Tirar a aprovação de um Cadastro vencido, que seria apagado na madrugada seguinte, pede

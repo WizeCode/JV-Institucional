@@ -95,4 +95,15 @@ export function randomCpf() {
 
 /** Waits until the Painel says that the Análise was saved. */
 export const expectSaved = (page: Page) =>
-    expect(page.getByRole("status")).toHaveText("Análise salva.")
+    expect(page.getByRole("status")).toHaveText("Salvo.")
+
+/** Opened, and neither approved nor rejected. */
+export async function expectInReview(page: Page) {
+    for (const name of ["Aprovada", "Recusada"])
+        await expect(page.getByRole("radio", { name })).not.toBeChecked()
+    await expect(reopenButton(page)).toBeHidden()
+}
+
+/** Takes the approval or the refusal back. */
+export const reopenButton = (page: Page) =>
+    page.getByRole("button", { name: "Voltar para Em análise" })

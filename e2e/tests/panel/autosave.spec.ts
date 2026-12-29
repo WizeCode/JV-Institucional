@@ -1,10 +1,12 @@
 import type { APIRequestContext, Page } from "@playwright/test"
 import { STAGING_URL } from "../../site/ports.mjs"
 import {
+    expectInReview,
     expectSaved,
     openRecord,
     PANEL,
     randomCpf,
+    reopenButton,
     requireLocalSite,
     signIn,
 } from "../../support/panel"
@@ -43,14 +45,14 @@ test("o status e a Observação são salvos sem clicar em nada", async ({
     await openRecord(page, await send(request))
     await expect(page.getByRole("button", { name: "Salvar" })).toBeHidden()
 
-    await status(page, "Em análise").check()
+    await status(page, "Aprovada").check()
     await expectSaved(page)
     await note(page).fill("Ligar na segunda.\nPediu maleta pequena.")
     await expect(page.getByRole("status")).toHaveText("Salvando…")
     await expectSaved(page)
 
     await page.reload()
-    await expect(status(page, "Em análise")).toBeChecked()
+    await expect(status(page, "Aprovada")).toBeChecked()
     await expect(note(page)).toHaveValue(
         "Ligar na segunda.\nPediu maleta pequena."
     )
@@ -130,10 +132,10 @@ test("sem resposta do servidor, não dá por salvo o que voltou a ser como era",
     await status(page, "Recusada").check()
     await expect(retry(page)).toBeVisible()
     await page.unrouteAll()
-    await status(page, "Nova").check()
+    await reopenButton(page).click()
     await expectSaved(page)
     await page.reload()
-    await expect(status(page, "Nova")).toBeChecked()
+    await expectInReview(page)
 })
 
 test("quem volta atrás antes da resposta e sai fica com a última escolha", async ({
@@ -153,27 +155,32 @@ test("quem volta atrás antes da resposta e sai fica com a última escolha", asy
         { times: 1 }
     )
     await status(page, "Recusada").check()
-    await status(page, "Nova").check()
+    await status(page, "Aprovada").check()
     const leaving = wayOut(page).click()
     arrive()
     await leaving
     await page.waitForURL(PANEL)
     await openRecord(page, data)
-    await expect(status(page, "Nova")).toBeChecked()
+    await expect(status(page, "Aprovada")).toBeChecked()
 })
 
-test("um clique errado no status se desfaz com um botão", async ({
+test("uma marcação errada se desfaz com um botão, na hora ou depois", async ({
     page,
     request,
 }) => {
     await openRecord(page, await send(request))
     await status(page, "Recusada").check()
     await expectSaved(page)
-    await page.getByRole("button", { name: "Voltar para Nova" }).click()
-    await expect(status(page, "Nova")).toBeChecked()
+    await reopenButton(page).click()
+    await expectInReview(page)
+    await expectSaved(page)
+    await status(page, "Aprovada").check()
     await expectSaved(page)
     await page.reload()
-    await expect(status(page, "Nova")).toBeChecked()
+    await reopenButton(page).click()
+    await expectSaved(page)
+    await page.reload()
+    await expectInReview(page)
 })
 
 test("duas abas abertas não apagam o que a outra salvou", async ({
@@ -225,6 +232,10 @@ test.describe("sem JavaScript", () => {
         await expect(
             page.getByRole("heading", { level: 1, name: fullName(data) })
         ).toBeVisible()
+        await reopenButton(page).click()
+        await expectSaved(page)
+        await expectInReview(page)
+        await expect(note(page)).toHaveValue("Sem script.")
     })
 })
 
@@ -235,7 +246,7 @@ for (const width of [1440, 360])
     }) => {
         await page.setViewportSize({ width, height: 800 })
         await openRecord(page, await send(request))
-        await status(page, "Em análise").check()
+        await status(page, "Aprovada").check()
         await expectSaved(page)
         await cutConnection(page)
         await note(page).fill("Falhou.")

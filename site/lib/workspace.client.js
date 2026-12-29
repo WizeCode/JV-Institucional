@@ -87,13 +87,16 @@
     }
 
     /** The list keeps the Cadastro where it was, with the status it has now. */
-    function changeStatus(id, from, to, page) {
+    function changeStatus(page) {
+        const id = new URL(address).pathname.split("/").pop()
         const old = document.getElementById(`status-${id}`)
         const fresh = page.getElementById(`status-${id}`)
         // What is on its way may be older, and a Cadastro that is not in the list
         // may still count.
         if (listRequest || !old || !fresh) return updateList()
-        if (old.textContent === fresh.textContent) return
+        const from = old.dataset.status
+        const to = fresh.dataset.status
+        if (from === to) return
         old.replaceWith(fresh)
         for (const [each, change] of [
             [from, -1],
@@ -116,9 +119,7 @@
     function startRecord() {
         enableScript(record)
         const form = record.querySelector("[data-review]")
-        const id = new URL(address).pathname.split("/").pop()
-        review =
-            form && startReview(form, (...change) => changeStatus(id, ...change))
+        review = form && startReview(form, changeStatus)
         updateToggle()
         markOpen()
     }
@@ -150,6 +151,8 @@
             record = fresh
             workspace.dataset.view = view
             startRecord()
+            // Opening it may have taken it out of the new ones.
+            if (review) changeStatus(page)
 
             if (!isWide()) scrollTo(0, view === "list" ? listScroll : 0)
             const current = links().find(isOpen)

@@ -1,4 +1,7 @@
+/** `new` until the Cadastro is opened in the Painel, and `in_review` from then on. */
 export type RegistrationStatus = "new" | "in_review" | "approved" | "rejected"
+/** The ones a Cadastro can have after it was opened. */
+export type SeenStatus = Exclude<RegistrationStatus, "new">
 
 /** What the Candidata sent, checked and in the format it is kept in. */
 export interface NewRegistration {
@@ -34,9 +37,9 @@ export interface RegistrationSummary {
     isMinor: boolean
 }
 
-/** What the client writes in the Análise. */
+/** What the client writes in the Análise. Nothing goes back to `new`. */
 export interface Review {
-    status: RegistrationStatus
+    status: SeenStatus
     note: string
 }
 
@@ -57,8 +60,14 @@ type LaterFields =
 export type RegistrationRecord = Omit<
     NewRegistration,
     LaterFields | "policyVersion"
-> & { [Field in LaterFields]: NewRegistration[Field] | null } & Review &
-    Pick<RegistrationSummary, "sentAt" | "sentBefore" | "isMinor"> & {
+> & { [Field in LaterFields]: NewRegistration[Field] | null } & Pick<
+        Review,
+        "note"
+    > &
+    Pick<
+        RegistrationSummary,
+        "status" | "sentAt" | "sentBefore" | "isMinor"
+    > & {
         /**
          * From when the daily routine deletes it, unless it is approved. `null`
          * when the date cannot be read: never.
@@ -99,6 +108,8 @@ export interface RegistrationStore {
     ): Promise<ExportedRegistration[]>
     /** `null` when there is no such Cadastro. */
     find(id: string): Promise<RegistrationRecord | null>
+    /** The Cadastro was opened: a new one is now in review. */
+    markSeen(id: string): Promise<void>
     /** Changes only what comes. `false` when there is no such Cadastro. */
     review(id: string, review: Partial<Review>): Promise<boolean>
     /**

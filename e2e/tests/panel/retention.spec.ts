@@ -67,7 +67,7 @@ test("a rotina apaga só o que não foi aprovado e passou de 2 anos", async ({
     const inReview = await sentAt(request, expired)
     const rejected = await sentAt(request, expired)
     const approved = await sentAt(request, twoYearsAgo() - 3000 * DAY)
-    await setStatus(page, inReview, "Em análise")
+    await openRecord(page, inReview)
     await setStatus(page, rejected, "Recusada")
     await setStatus(page, approved, "Aprovada")
 
@@ -201,7 +201,7 @@ test("tirar a aprovação de um Cadastro vencido pede confirmação", async ({
             .getByText("será apagado sozinho na próxima madrugada.")
             .filter({ visible: true })
     ).toBeVisible()
-    await page.getByRole("button", { name: "Voltar para Aprovada" }).click()
+    await page.getByRole("radio", { name: "Aprovada" }).check()
     await expectSaved(page)
     await expect(page.getByText("Aprovado: não será apagado")).toBeVisible()
 })

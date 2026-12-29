@@ -28,6 +28,8 @@ if (Astro.request.method === "POST") {
         return Astro.redirect(`/painel/cadastros/${id}?salvo`, 303)
 }
 
+// Before reading, so that the page already shows it as seen.
+if (Astro.request.method === "GET") await store.markSeen(id)
 const [record, registrations] = await Promise.all([
     store.find(id),
     store.list(),

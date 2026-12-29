@@ -255,6 +255,16 @@ export const createD1Store = (database: D1Binding): RegistrationStore => ({
         ])
     },
 
+    async markSeen(id) {
+        await database
+            .prepare(
+                `UPDATE registrations SET status = 'in_review'
+                 WHERE id = ? AND status = 'new'`
+            )
+            .bind(id)
+            .run()
+    },
+
     async review(id, { status, note }: Partial<Review>) {
         const { results } = await database
             .prepare(
