@@ -200,6 +200,11 @@ test.describe("rodapé", () => {
                 before: "Política de Privacidade.",
                 after: "Política de Privacidade.\nGerenciar cookies",
             },
+            {
+                reason: "O rodapé leva às páginas novas, que não estão no menu (pedido do Pedro).",
+                before: "Ituiutaba (MG)\n",
+                after: "Ituiutaba (MG)\nComo revender semijoias\nShowroom e cidades atendidas\nSemijoia ou bijuteria\n",
+            },
         ])
         for (const { name, href } of [
             { name: "WhatsApp 34 98434-5298", href: WHATSAPP },
@@ -213,6 +218,9 @@ test.describe("rodapé", () => {
             },
             { name: "WizeCode", href: "https://www.instagram.com/wize.code/" },
             { name: "Política de Privacidade", href: PAGE },
+            { name: "Como revender semijoias", href: "/revender-semijoias" },
+            { name: "Showroom e cidades atendidas", href: "/showroom" },
+            { name: "Semijoia ou bijuteria", href: "/semijoia-ou-bijuteria" },
         ])
             await expect(
                 footer(page).getByRole("link", { name, exact: true })

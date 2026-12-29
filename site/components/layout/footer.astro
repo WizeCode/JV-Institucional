@@ -6,6 +6,8 @@ import Logo, { type LogoData } from "@/site/components/ui/logo.astro"
 export interface FooterData {
     logo: LogoData
     channels: Link[]
+    /** Pages that are not in the menu. */
+    pages: { label: string; links: Link[] }
     copyright: string
     credit: { before: string; link: Link }
     privacyPolicy: Link
@@ -20,6 +22,7 @@ interface Props {
 const {
     logo,
     channels,
+    pages,
     copyright,
     credit,
     privacyPolicy,
@@ -47,6 +50,22 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" }
             ))
         }
     </ul>
+    <nav aria-label={pages.label}>
+        <ul class="space-y-1">
+            {
+                pages.links.map(({ label, href }) => (
+                    <li>
+                        <a
+                            href={href}
+                            class="block underline-offset-4 hover:underline"
+                        >
+                            {label}
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+    </nav>
     <p class="text-sm lg:basis-full">
         {copyright}{" "}{credit.before}{" "}<a
             href={credit.link.href}

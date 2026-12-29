@@ -1,0 +1,71 @@
+---
+import SectionHeading from "@/site/components/ui/section-heading.astro"
+
+/**
+ * Two things compared, one aspect for each line.
+ *
+ * ```astro
+ * <ComparisonTable data={content} />
+ * ```
+ */
+export interface ComparisonTableData {
+    title: string
+    description: string
+    /** Names the column of the aspects for screen readers. */
+    aspectLabel: string
+    /** The two things compared. */
+    columns: [string, string]
+    rows: { aspect: string; values: [string, string] }[]
+}
+
+interface Props {
+    data: ComparisonTableData
+}
+
+const { title, description, aspectLabel, columns, rows } = Astro.props.data
+---
+
+<section class="bg-muted py-[clamp(3.75rem,8vw,6.875rem)]">
+    <div class="content-width">
+        <SectionHeading>{title}</SectionHeading>
+        <p class="mt-4.5 max-w-[62ch] max-lg:mx-auto">{description}</p>
+        <table class="mt-9 w-full table-fixed text-left leading-snug">
+            <thead>
+                <tr class="align-bottom">
+                    <th scope="col" class="w-[28%]">
+                        <span class="sr-only">{aspectLabel}</span>
+                    </th>
+                    {
+                        columns.map((column) => (
+                            <th
+                                scope="col"
+                                class="p-2.5 text-lg font-semibold lg:px-5 lg:text-2xl"
+                            >
+                                {column}
+                            </th>
+                        ))
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                {
+                    rows.map(({ aspect, values }) => (
+                        <tr class="border-t border-foreground/25 align-top">
+                            <th
+                                scope="row"
+                                class="py-4 pr-2.5 font-semibold wrap-break-word max-lg:text-[0.9375rem]"
+                            >
+                                {aspect}
+                            </th>
+                            {values.map((value) => (
+                                <td class="px-2.5 py-4 wrap-break-word lg:px-5">
+                                    {value}
+                                </td>
+                            ))}
+                        </tr>
+                    ))
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

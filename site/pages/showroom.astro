@@ -1,0 +1,23 @@
+---
+import ClosingCall from "@/site/components/sections/closing-call.astro"
+import MessageTop from "@/site/components/sections/message-top.astro"
+import Showroom from "@/site/components/sections/showroom.astro"
+import TextBlock from "@/site/components/sections/text-block.astro"
+import {
+    cities,
+    closing,
+    metadata,
+    showroom,
+    top,
+    visit,
+} from "@/site/data/showroom.data"
+import BaseLayout from "@/site/layouts/base-layout.astro"
+---
+
+<BaseLayout {...metadata} canonical="/showroom">
+    <MessageTop data={top} />
+    <Showroom data={showroom} />
+    <TextBlock data={cities} />
+    <TextBlock data={visit} />
+    <ClosingCall data={closing} />
+</BaseLayout>
