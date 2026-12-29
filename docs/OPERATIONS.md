@@ -47,6 +47,11 @@ Na produção, os comandos são outros:
 Ela pede duas variáveis de build: `D1_PRODUCTION_ID`, o ID do banco, e
 `TURNSTILE_SITE_KEY`, a chave pública do Turnstile. Sem uma delas o build para.
 
+Depois de mudar um segredo de produção pelo painel ou pela API, a publicação seguinte
+aborta (`because of conflicts`), para não apagar uma mudança feita fora do código. Confira
+o que mudou, publique **uma vez** com `npx cf deploy --prebuilt --force` no comando de deploy
+e tire o `--force` em seguida. Os segredos continuam.
+
 As migrações rodam antes da publicação. Para isso, o token do Workers Builds precisa
 da permissão **D1: Edit**, que o token criado automaticamente não traz.
 
@@ -160,8 +165,8 @@ A virada, na zona `jadevine.com.br`:
    na homologação.
 4. Regra de redirecionamento 301 para `https://www.jadevine.com.br`, com o caminho e a
    busca, do domínio sem `www` e de todo pedido em `http`.
-5. No Worker, adicione o domínio `www.jadevine.com.br`, de produção, no lugar do registro
-   que existe.
+5. Apague o registro do `www` e, logo em seguida, adicione o domínio `www.jadevine.com.br`
+   de produção no Worker. Com o registro ainda lá, a Cloudflare recusa (erro 100117).
 6. Troque o registro da raiz por um `AAAA` para `100::`, com proxy. Ele não leva a
    servidor nenhum: quem responde é a regra de redirecionamento.
 7. Limpe o cache da zona.
