@@ -93,6 +93,12 @@
         outline: 3px solid var(--ring);
         outline-offset: 3px;
     }
+    /* Out of view, waiting to come in: see site/lib/entrance.ts. Never on paper. */
+    @media screen {
+        [data-waiting] {
+            opacity: 0;
+        }
+    }
 }
 
 /* Side margins and maximum width of the content, the same on every page. */

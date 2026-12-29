@@ -406,6 +406,8 @@ test.describe("sem JavaScript", () => {
         await expect(sheets.getByText("1 ficha")).toBeVisible()
         await page.goto(PANEL)
         await open(page, data)
+        // The whole page, styles included: they hide the title of the list.
+        await page.waitForURL("**/painel/cadastros/*")
         await expect(title(page)).toHaveText(fullName(data))
     })
 })

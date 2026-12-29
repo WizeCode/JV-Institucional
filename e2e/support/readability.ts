@@ -43,7 +43,8 @@ export async function expectNoSideScroll(page: Page) {
 export function checkReadability(path: string) {
     for (const { screen, viewport } of SCREENS)
         test.describe(`no ${screen}`, () => {
-            test.use({ viewport })
+            // Everything in place: what waits to come into view cannot be measured.
+            test.use({ viewport, contextOptions: { reducedMotion: "reduce" } })
 
             test(`${path} tem contraste e não rola para o lado`, async ({
                 page,

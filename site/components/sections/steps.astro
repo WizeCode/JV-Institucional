@@ -3,7 +3,7 @@ import Photo, { type PhotoData } from "@/site/components/ui/photo.astro"
 import SectionHeading from "@/site/components/ui/section-heading.astro"
 
 /**
- * Numbered steps beside a photo.
+ * Numbered steps beside a photo. Each one slides into place as it comes into view.
  *
  * ```astro
  * <Steps data={content} />
@@ -41,7 +41,10 @@ const { id, title, photo, steps } = Astro.props.data
             <ol class="mt-9">
                 {
                     steps.map(({ title, description }, index) => (
-                        <li class="grid grid-cols-[3.625rem_minmax(0,1fr)] border-t border-border py-5">
+                        <li
+                            data-step
+                            class="grid grid-cols-[3.625rem_minmax(0,1fr)] border-t border-border py-5"
+                        >
                             {/* The list already says the number. */}
                             <span
                                 aria-hidden="true"
@@ -59,3 +62,15 @@ const { id, title, photo, steps } = Astro.props.data
         </div>
     </div>
 </section>
+
+<script>
+    import { EASING, onEntrance } from "@/site/lib/entrance"
+
+    for (const step of document.querySelectorAll<HTMLElement>("[data-step]"))
+        onEntrance(step, 0.35, () =>
+            step.animate(
+                { opacity: [0, 1], transform: ["translateY(1.5rem)", "none"] },
+                { duration: 700, easing: EASING }
+            )
+        )
+</script>
