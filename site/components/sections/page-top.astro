@@ -1,26 +1,43 @@
 ---
+import { cva, type VariantProps } from "class-variance-authority"
+
 /**
  * Dark top of a page, right under the header: the title and, in the slot,
- * whatever comes with it.
+ * whatever comes with it. On small screens it is always centered; use
+ * `align="center"` when the content below is centered on every screen.
  *
  * ```astro
  * <PageTop title={content.title} />
  * ```
  */
-interface Props {
+const block = cva("content-width pt-8 pb-14 lg:pt-14 lg:pb-20", {
+    variants: {
+        align: {
+            start: "max-lg:text-center max-lg:text-balance",
+            center: "text-center text-balance",
+        },
+    },
+    defaultVariants: { align: "start" },
+})
+
+const heading = cva(
+    "max-w-[20ch] text-[clamp(2.25rem,5.1vw,4.375rem)] tracking-[-0.02em] wrap-break-word",
+    {
+        variants: { align: { start: "max-lg:mx-auto", center: "mx-auto" } },
+        defaultVariants: { align: "start" },
+    }
+)
+
+interface Props extends VariantProps<typeof block> {
     title: string
 }
 
-const { title } = Astro.props
+const { title, align } = Astro.props
 ---
 
 <section class="bg-chrome text-chrome-foreground">
-    <div
-        class="content-width pt-8 pb-14 max-lg:text-center max-lg:text-balance lg:pt-14 lg:pb-20"
-    >
-        <h1
-            class="max-w-[20ch] text-[clamp(2.25rem,5.1vw,4.375rem)] tracking-[-0.02em] wrap-break-word max-lg:mx-auto"
-        >
+    <div class={block({ align })}>
+        <h1 class={heading({ align })}>
             {title}
         </h1>
         <slot />
