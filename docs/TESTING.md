@@ -153,6 +153,7 @@ As que não são texto, e por isso não aparecem nessa lista:
 | O menu do celular e as perguntas abrem e fecham com movimento, menos para quem pede menos movimento no aparelho | pedido do Pedro |
 | Na home, o botão da Maleta fica abaixo do desenho, e não sobre a sombra | ele encostava na alça em telas pequenas |
 | No formulário, o exemplo de e-mail é fictício | o do WordPress era um endereço real |
+| Título e descrição de busca da home, da Coleção e do Formulário, e a descrição da Política, são novos | os do WordPress não diziam o que a empresa faz, e o da Política vinha cortado (pedido do Pedro) |
 | O telefone da Política não é diferença | o texto do WordPress não cita telefone |
 
 ## CI

@@ -22,8 +22,9 @@ const onePage: Difference = {
 checkPage({
     path: PAGE,
     reference: "colecao",
-    title: "Coleção - JadeVine Semijoias",
-    description: "Nossa coleção que inspira",
+    title: "Coleção de semijoias: colares, brincos e pulseiras - JadeVine",
+    description:
+        "Veja fotos das semijoias da JadeVine: colares, gargantilhas, brincos, pulseiras e anéis, em tons dourados e prateados, para revender em consignação.",
     heading: "Nossa coleção que inspira",
     textDifferences: [onePage],
 })

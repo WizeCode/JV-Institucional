@@ -72,13 +72,27 @@ O build escreve `/sitemap.xml` com as páginas estáticas, menos a 404
 (`site/integrations/sitemap.ts`). O Painel nunca entra. Os endereços dos sitemaps do
 WordPress redirecionam para ele (`site/integrations/edge-rules.ts`).
 
-O `public/robots.txt` não tem regra para robôs de IA: quem as põe é a Cloudflare, na
-zona, na frente do arquivo do site. Não desligue essa opção na virada. Confira que as
-duas partes aparecem, a da Cloudflare (`Managed content`) e a linha `Sitemap`:
+Nenhum robô de IA é bloqueado, nem os de treinamento: a empresa quer ser encontrada
+também por eles (pedido do Pedro, dezembro de 2026). Na zona da Cloudflare, em
+**Security → Settings → AI Crawler and Agent access policies**, as três políticas
+(Search, Agent e Training) ficam em **Allow**. Em outra opção, a Cloudflare põe regras
+na frente do `public/robots.txt` e pode responder 403 a esses robôs. Confira que a
+resposta é igual ao arquivo e que o robô recebe 200:
 
 ```bash
 curl -s https://www.jadevine.com.br/robots.txt
 ```
+
+```bash
+curl -sI -A "GPTBot/1.2" https://www.jadevine.com.br/ | head -1
+```
+
+O **Crawler Hints** (Caching → Configuration) fica ligado: avisa o Bing e outros
+buscadores quando uma página muda.
+
+A home leva os dados da empresa em schema.org (`business`, em
+`site/data/site.data.ts`). Só entra ali o que o site também afirma: nada de avaliação,
+horário ou preço que ninguém confirmou.
 
 ## Configuração na Cloudflare
 
