@@ -102,7 +102,7 @@ const abroadAndTerms: Difference = {
 const revision: Difference = {
     reason: "O texto prometia a data da última revisão e não a mostrava (#15).",
     before: "Contato",
-    after: ["Última revisão: 27 de dezembro de 2026.", "Contato"].join("\n"),
+    after: ["Última revisão: 28 de dezembro de 2026.", "Contato"].join("\n"),
 }
 
 checkPage({

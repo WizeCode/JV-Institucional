@@ -42,10 +42,11 @@ npm run test:e2e
 | `npm run format` | Prettier (`format:check` só confere) |
 | `npm run test:e2e` | build e suíte Playwright ([`docs/TESTING.md`](docs/TESTING.md)) |
 
-## Homologação
+## Publicação
 
-Cada merge na `development` publica `https://staging.site.jadevine.com.br`, um Preview
-do Worker, pelo Workers Builds. Ver [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
+O Workers Builds publica a homologação, `https://staging.site.jadevine.com.br`, a cada
+merge na `development`, e a produção, `https://www.jadevine.com.br`, a cada merge na
+`main`. Ver [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 
 ## Documentação
 

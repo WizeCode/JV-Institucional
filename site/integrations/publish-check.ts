@@ -22,10 +22,16 @@ export function publishCheck(): AstroIntegration {
                     throw new Error(
                         `A branch "${WORKERS_CI_BRANCH}" não publica a ${environment}. Ver docs/OPERATIONS.md.`
                     )
-                // Without it the homologação would publish with no database.
-                if (environment === "homologação" && !process.env.D1_STAGING_ID)
+                // Without them the site would publish with no database, or with
+                // a form that nobody can send.
+                const required =
+                    environment === "homologação"
+                        ? ["D1_STAGING_ID"]
+                        : ["D1_PRODUCTION_ID", "TURNSTILE_SITE_KEY"]
+                const missing = required.filter((name) => !process.env[name])
+                if (missing.length)
                     throw new Error(
-                        "Falta a variável de build D1_STAGING_ID. Ver docs/OPERATIONS.md."
+                        `Falta a variável de build ${missing.join(" e ")}. Ver docs/OPERATIONS.md.`
                     )
             },
         },
