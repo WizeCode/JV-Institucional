@@ -1,5 +1,6 @@
 ---
 import type { Link } from "@/lib/link"
+import CurrentYear from "@/site/components/ui/current-year.astro"
 import Logo, { type LogoData } from "@/site/components/ui/logo.astro"
 
 /** Footer of every page. The links to other sites open in a new tab. */
@@ -8,6 +9,7 @@ export interface FooterData {
     channels: Link[]
     /** Pages that are not in the menu. */
     pages: { label: string; links: Link[] }
+    /** Without the "© year" prefix, which follows the calendar. */
     copyright: string
     credit: { before: string; link: Link }
     privacyPolicy: Link
@@ -67,7 +69,7 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" }
         </ul>
     </nav>
     <p class="text-sm lg:basis-full">
-        {copyright}{" "}{credit.before}{" "}<a
+        © <CurrentYear />{" "}{copyright}{" "}{credit.before}{" "}<a
             href={credit.link.href}
             class="underline underline-offset-3"
             {...newTab}>{credit.link.label}</a

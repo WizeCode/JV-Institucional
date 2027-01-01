@@ -58,7 +58,7 @@ export const footer: FooterData = {
             { label: "Semijoia ou bijuteria", href: "/semijoia-ou-bijuteria" },
         ],
     },
-    copyright: "© 2026 JadeVine Semijoias.",
+    copyright: "JadeVine Semijoias.",
     credit: {
         before: "Desenvolvido por",
         link: {
