@@ -196,6 +196,11 @@ test.describe("rodapé", () => {
         await page.goto(PAGE)
         await expectReferenceText(footer(page), "footer", [
             {
+                reason: "O ano do rodapé acompanha o calendário, sem depender de um novo build.",
+                before: "© 2026 ",
+                after: `© ${new Date().getFullYear()} `,
+            },
+            {
                 reason: "O site pede consentimento e o rodapé reabre a escolha (#14).",
                 before: "Política de Privacidade.",
                 after: "Política de Privacidade.\nGerenciar cookies",
